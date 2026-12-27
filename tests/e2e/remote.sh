@@ -42,10 +42,12 @@ for check in "${@:-video journey load}"; do
         relay) RELAY=yes node video.js 30 || true ;;
         udp)
             # The last port of the video range. If this loses packets too, the network does it and not the school.
-            server python3 - serve 50200 < udp.py &
-            sleep 6
-            python3 udp.py ask "$(cut -d/ -f3 <<< "$SITE")" 50200
-            wait
+            for burst in 1 40 150; do
+                server python3 - serve 50200 < udp.py &
+                sleep 6
+                python3 udp.py ask "$(cut -d/ -f3 <<< "$SITE")" 50200 $burst
+                wait
+            done
             ;;
         journey) node journey.js || true ;;
         load) NIKA_USERS=schueler,test1,test2,test3 node load.js 40 || true ;;

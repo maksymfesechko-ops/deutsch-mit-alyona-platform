@@ -2,7 +2,8 @@
 """Counts packets lost between two machines, without a browser and without the video server.
 
 Server: udp.py serve PORT        sends every packet back for 25 seconds
-Client: udp.py ask HOST PORT     sends 2 Mbit/s for 10 seconds in packets of the size video uses
+Client: udp.py ask HOST PORT [BURST]  sends 2 Mbit/s for 10 seconds in packets of the size video uses,
+                                 BURST packets at once: a new full picture comes as such a burst
 """
 import socket
 import struct
@@ -25,7 +26,7 @@ def serve(port):
         print(f'server got {got} packets')
 
 
-def ask(host, port, rate=200, seconds=10):
+def ask(host, port, burst=1, rate=200, seconds=10):
     link = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
     link.connect((host, port))
     link.setblocking(False)
@@ -33,17 +34,18 @@ def ask(host, port, rate=200, seconds=10):
     start = time.monotonic()
     while (now := time.monotonic() - start) < seconds + 2:
         if now < seconds and sent < now * rate:
-            link.send(bytes(1200))
-            sent += 1
+            for _ in range(burst):
+                link.send(bytes(1200))
+            sent += burst
         try:
             there = max(there, struct.unpack('!I', link.recv(2000)[:4])[0])
             back += 1
         except BlockingIOError:
             time.sleep(0.001)
-    print(f'sent {sent}, arrived at least {there}, came back {back}: lost {100 - 100 * back / sent:.1f}% of round trips')
+    print(f'bursts of {burst}: sent {sent}, arrived at least {there}, came back {back}: lost {100 - 100 * back / sent:.1f}% of round trips')
 
 
 if sys.argv[1] == 'serve':
     serve(int(sys.argv[2]))
 else:
-    ask(sys.argv[2], int(sys.argv[3]))
+    ask(sys.argv[2], int(sys.argv[3]), *map(int, sys.argv[4:]))
