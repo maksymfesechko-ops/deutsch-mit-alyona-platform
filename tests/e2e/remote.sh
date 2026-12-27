@@ -1,6 +1,6 @@
 #!/bin/bash
 # Checks the test server of the school from outside, through the internet. For Google Cloud Shell, after google-test-server.sh install.
-#   bash remote.sh PROJECT [video|relay|journey|load|machines ...]
+#   bash remote.sh PROJECT [video|relay|journey|load|machines|udp ...]
 # Fills the server with invented people first. The password stays in this process and on the server.
 set -euo pipefail
 here=$(cd "$(dirname "$0")" && pwd)
@@ -40,6 +40,13 @@ for check in "${@:-video journey load}"; do
         video) machines; node video.js 60 || true; machines ;;
         machines) machines ;;
         relay) RELAY=yes node video.js 30 || true ;;
+        udp)
+            # The last port of the video range. If this loses packets too, the network does it and not the school.
+            server python3 - serve 50200 < udp.py &
+            sleep 6
+            python3 udp.py ask "$(cut -d/ -f3 <<< "$SITE")" 50200
+            wait
+            ;;
         journey) node journey.js || true ;;
         load) NIKA_USERS=schueler,test1,test2,test3 node load.js 40 || true ;;
         esac
