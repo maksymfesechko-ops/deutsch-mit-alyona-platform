@@ -2,7 +2,11 @@
 # Временный сервер для проверок в Google Cloud, запускать в Cloud Shell. Без данных настоящих учеников.
 #   bash google-test-server.sh ПРОЕКТ          показать квоты и образ, ничего не создавать
 #   bash google-test-server.sh ПРОЕКТ create   создать правило файрвола и машину
-#   bash google-test-server.sh ПРОЕКТ delete   удалить их
+#   bash google-test-server.sh ПРОЕКТ install  поставить школу; папку content взять из ~/content.tar.xz, если она там есть
+#   bash google-test-server.sh ПРОЕКТ log      показать, как идёт установка
+#   bash google-test-server.sh ПРОЕКТ run ...  выполнить команду на сервере от root
+#   bash google-test-server.sh ПРОЕКТ delete   удалить машину и правило
+# Ключ входа записывается только в эту машину, остальные серверы проекта его не получают.
 # Машина удаляется сама вместе с диском через 30 дней. Внешний адрес временный: он живёт, пока машина работает,
 # и отдельной платы после удаления не оставляет.
 set -euo pipefail
@@ -10,7 +14,11 @@ project=${1:?Укажите проект Google Cloud}
 region=europe-west4
 zone=$region-a
 name=schule-test
+key=$HOME/.ssh/$name
+here=$(cd "$(dirname "$0")" && pwd)
 gc() { gcloud --project="$project" "$@"; }
+address() { gc compute instances describe $name --zone=$zone --format='value(networkInterfaces[0].accessConfigs[0].natIP)'; }
+on() { ssh -i "$key" -o StrictHostKeyChecking=accept-new -o ServerAliveInterval=30 "schule@$(address)" "$@"; }
 
 case ${2:-check} in
 check)
@@ -22,16 +30,44 @@ check)
     gc compute instances list
     ;;
 create)
+    mkdir -p -m 700 "$HOME/.ssh"
+    [ -f "$key" ] || ssh-keygen -q -t ed25519 -N '' -C schule -f "$key"
     gc compute firewall-rules create $name --network=default --target-tags=$name \
         --allow=tcp:80,tcp:443,udp:443,tcp:7881,udp:3478,udp:50000-50200
     gc compute instances create $name --zone=$zone --machine-type=e2-custom-4-8192 --tags=$name \
         --image-family=ubuntu-2604-lts-amd64 --image-project=ubuntu-os-cloud \
         --boot-disk-size=30GB --boot-disk-type=pd-balanced --no-service-account --no-scopes \
-        --max-run-duration=30d --instance-termination-action=DELETE
+        --max-run-duration=30d --instance-termination-action=DELETE \
+        --metadata="block-project-ssh-keys=TRUE,ssh-keys=schule:$(cat "$key.pub")"
+    ;;
+install)
+    ip=$(address)
+    folder=$(mktemp -d)
+    git -C "$here/.." archive HEAD | tar -xf - -C "$folder"
+    [ ! -f "$HOME/content.tar.xz" ] || tar -xJf "$HOME/content.tar.xz" -C "$folder"
+    # Временное имя, которое ведёт на адрес машины. Своё имя: SITE=... перед командой.
+    cat > "$folder/server/school.conf" <<CONF
+SITE=${SITE:-${ip//./-}.sslip.io}
+ADMIN_EMAIL=${MAIL_ADMIN:?Укажите MAIL_ADMIN, MAIL_TEACHER и MAIL_OWNER}
+TEACHER_EMAIL=${MAIL_TEACHER:?}
+OWNER_EMAIL=${MAIL_OWNER:?}
+PREVIEW=yes
+CONF
+    tar -cJf - -C "$folder" . | on 'sudo rm -rf /root/school && sudo mkdir /root/school && sudo tar -xJf - -C /root/school'
+    rm -rf "$folder"
+    on 'sudo systemd-run --unit=school-install --setenv=HOME=/root -p StandardOutput=file:/root/install.log \
+        -p StandardError=file:/root/install.log bash /root/school/server/install.sh'
+    ;;
+log)
+    on 'sudo tail -n 25 /root/install.log; systemctl show school-install -p ActiveState -p Result'
+    ;;
+run)
+    shift 2
+    on sudo "$@"
     ;;
 delete)
     gc compute instances delete $name --zone=$zone --quiet
     gc compute firewall-rules delete $name --quiet
     ;;
-*) echo 'check, create или delete' >&2; exit 1 ;;
+*) echo 'check, create, install, log, run или delete' >&2; exit 1 ;;
 esac
