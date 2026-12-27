@@ -34,21 +34,16 @@ class trainer {
     public static function decks(int $userid): array {
         global $DB;
         $decks = $DB->get_records_menu('local_nika_deck', null, 'sortorder, id', 'id, name');
-        $courseid = (int) array_key_first(enrol_get_users_courses($userid, true));
-        if (!$courseid) {
-            return [];
-        }
-        if (has_capability('local/nika:teach', \context_course::instance($courseid), $userid)) {
-            return $decks;
-        }
         $open = [];
-        foreach (material::all($courseid) as $material) {
-            if ($material->number && $material->visible) {
-                $open[] = $material->number;
+        foreach (array_keys(enrol_get_users_courses($userid, true)) as $courseid) {
+            $teacher = has_capability('local/nika:teach', \context_course::instance($courseid), $userid);
+            foreach (material::all($courseid) as $material) {
+                if ($teacher || $material->visible) {
+                    $open[$material->deckid] = true;
+                }
             }
         }
-        $orders = $DB->get_records_menu('local_nika_deck', null, '', 'id, sortorder');
-        return array_filter($decks, fn($id) => in_array($orders[$id], $open), ARRAY_FILTER_USE_KEY);
+        return array_intersect_key($decks, $open);
     }
 
     /**

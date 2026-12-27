@@ -150,13 +150,19 @@ class classroom {
     }
 
     /**
-     * First course of the current user. An administrator takes part in no course and sees the one of the school.
+     * Course of the current user: the first one of a teacher, the latest one of a student who has gone on.
+     * An administrator takes part in no course and sees the first one of the school.
      *
      * @return int 0 for none
      */
     public static function my_course(): int {
         global $DB;
-        $courseid = (int) array_key_first(enrol_get_my_courses());
+        $courseids = array_keys(enrol_get_my_courses());
+        sort($courseids);
+        $courseid = (int) reset($courseids);
+        if (count($courseids) > 1 && !has_capability('local/nika:teach', \context_course::instance($courseid))) {
+            $courseid = (int) end($courseids);
+        }
         if (!$courseid && ($school = (int) $DB->get_field('course', 'id', ['shortname' => course_pack::COURSE]))) {
             $courseid = has_capability('local/nika:teach', \context_course::instance($school)) ? $school : 0;
         }

@@ -122,7 +122,10 @@ class material {
      */
     public static function next(stdClass $material, bool $mayapprove): array {
         $approved = in_array($material->status, self::TEACHER);
-        return array_values(array_filter(self::STATUSES, fn($status) => $status !== $material->status && match ($status) {
+        // The next step of the way comes first.
+        $place = array_search($material->status, self::STATUSES);
+        $statuses = array_merge(array_slice(self::STATUSES, $place + 1), array_slice(self::STATUSES, 0, $place));
+        return array_values(array_filter($statuses, fn($status) => $status !== $material->status && match ($status) {
             'approved' => $mayapprove,
             'published' => $mayapprove && $approved,
             'outdated' => $approved,

@@ -28,6 +28,8 @@ const U = process.env.SITE || 'http://localhost:8080',
     let good = 0,
         bad = 0;
     const step = async (n, f) => {
+        // ONLY="25 26" repeats single steps that need nothing from the others.
+        if (process.env.ONLY && !process.env.ONLY.split(' ').includes(n.slice(0, 2))) return;
         try {
             const r = await f();
             good++;

@@ -32,7 +32,7 @@ class today {
      */
     public static function export(): ?array {
         global $USER;
-        $courseid = (int) array_key_first(enrol_get_my_courses());
+        $courseid = enrol_get_my_courses() ? classroom::my_course() : 0;
         if (!$courseid) {
             return has_capability('local/nika:manageschool', \context_system::instance()) ? self::owner() : null;
         }

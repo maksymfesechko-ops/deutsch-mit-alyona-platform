@@ -88,6 +88,7 @@
         <FIELD NAME="number" TYPE="int" LENGTH="3" NOTNULL="true" DEFAULT="0" SEQUENCE="false" COMMENT="Number in the schedule, 0 for tests"/>
         <FIELD NAME="name" TYPE="char" LENGTH="255" NOTNULL="true" SEQUENCE="false"/>
         <FIELD NAME="sectionid" TYPE="int" LENGTH="10" NOTNULL="true" SEQUENCE="false" COMMENT="Section of the course that holds the activities"/>
+        <FIELD NAME="deckid" TYPE="int" LENGTH="10" NOTNULL="true" DEFAULT="0" SEQUENCE="false" COMMENT="Words of the lesson, 0 for tests"/>
         <FIELD NAME="plan" TYPE="text" NOTNULL="false" SEQUENCE="false" COMMENT="Plan for the teacher"/>
         <FIELD NAME="listening" TYPE="text" NOTNULL="false" SEQUENCE="false" COMMENT="Text the teacher reads out"/>
         <FIELD NAME="status" TYPE="char" LENGTH="20" NOTNULL="true" DEFAULT="draft" SEQUENCE="false" COMMENT="draft, aichecked, testing, review, approved, published or outdated"/>

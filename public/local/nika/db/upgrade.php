@@ -126,5 +126,16 @@ function xmldb_local_nika_upgrade($oldversion) {
         upgrade_plugin_savepoint(true, 2026122900, 'local', 'nika');
     }
 
+    if ($oldversion < 2026122901) {
+        // With several courses the number of a lesson no longer tells which words belong to it.
+        $table = new xmldb_table('local_nika_material');
+        $field = new xmldb_field('deckid', XMLDB_TYPE_INTEGER, '10', null, XMLDB_NOTNULL, null, '0', 'sectionid');
+        if (!$DB->get_manager()->field_exists($table, $field)) {
+            $DB->get_manager()->add_field($table, $field);
+        }
+        $DB->execute('UPDATE {local_nika_material} SET deckid = COALESCE((SELECT MIN(d.id) FROM {local_nika_deck} d WHERE d.sortorder = {local_nika_material}.number), 0) WHERE number > 0');
+        upgrade_plugin_savepoint(true, 2026122901, 'local', 'nika');
+    }
+
     return true;
 }

@@ -18,7 +18,7 @@ require_once($CFG->libdir . '/resourcelib.php');
 use stdClass;
 
 /**
- * Builds the course START from the folder content/start. Nothing in it is approved, students cannot see it.
+ * Builds a course from a folder with lessons: START from content/start, its continuations from content/start-2 and so on. Nothing in it is approved, students cannot see it.
  */
 class course_pack {
     /** @var string Short name of the course. */
@@ -70,9 +70,10 @@ class course_pack {
     /**
      * Create the course.
      *
+     * @param string $name full and short name of the course
      * @return stdClass
      */
-    public function load(): stdClass {
+    public function load(string $name = self::COURSE): stdClass {
         global $DB;
         filter_set_global_state('multilang', TEXTFILTER_ON);
         filter_set_applies_to_strings('multilang', true);
@@ -82,25 +83,30 @@ class course_pack {
         $lessons = array_map(fn($row) => (object) array_combine($columns, $row), $manifest);
         $ready = array_filter($lessons, fn($lesson) => ($lesson->status ?? '') === 'ready_for_internal_testing');
         $this->status = $lessons && count($ready) === count($lessons) ? 'testing' : 'draft';
+        // Only the first course asks what a new student already knows.
+        $diagnostic = is_file("$this->dir/pruefung/ru/diagnostic.gift");
         $this->course = create_course((object) [
-            'fullname' => 'START',
-            'shortname' => self::COURSE,
+            'fullname' => $name,
+            'shortname' => $name,
             'category' => \core_course_category::get_default()->id,
             'format' => 'topics',
-            'numsections' => count($lessons) + 3,
+            'numsections' => count($lessons) + 2 + (int) $diagnostic,
             'enablecompletion' => 1,
             'showactivitydates' => 0,
             'newsitems' => 0,
         ]);
 
         $sections = array_values($DB->get_records_select('course_sections', 'course = ? AND section > 0', [$this->course->id], 'section'));
-        $this->section(array_shift($sections), 'diagnostic', 'test', 0, ['Проверка уровня', 'Перевірка рівня']);
-        $this->exam(1, 'diagnostic', ['Проверка уровня', 'Перевірка рівня'], 1);
-        foreach ($lessons as $i => $lesson) {
-            $this->lesson(array_shift($sections), $i + 1, $lesson);
+        if ($diagnostic) {
+            $this->section(array_shift($sections), 'diagnostic', 'test', 0, ['Проверка уровня', 'Перевірка рівня']);
+            $this->exam(1, 'diagnostic', ['Проверка уровня', 'Перевірка рівня'], 1);
+        }
+        $number = (int) preg_replace('/\D/', '', $lessons[0]->id);
+        foreach ($lessons as $lesson) {
+            $this->lesson(array_shift($sections), $number++, $lesson);
         }
         foreach (['A', 'B'] as $form) {
-            $number = count($lessons) + ($form === 'A' ? 2 : 3);
+            $number = count($lessons) + (int) $diagnostic + ($form === 'A' ? 1 : 2);
             $this->section(array_shift($sections), "final$form", 'test', 0, ["Итоговая проверка, вариант $form", "Підсумкова перевірка, варіант $form"]);
             $this->finals($number, $form);
         }
@@ -120,8 +126,9 @@ class course_pack {
      * @param string $kind
      * @param int $number
      * @param string[] $name Russian and Ukrainian
+     * @param int $deckid words of the lesson
      */
-    private function section(stdClass $section, string $code, string $kind, int $number, array $name): void {
+    private function section(stdClass $section, string $code, string $kind, int $number, array $name, int $deckid = 0): void {
         global $DB;
         $title = self::both(($number ? "$number. " : '') . $name[0], ($number ? "$number. " : '') . $name[1]);
         course_update_section($this->course, $section, ['name' => $title]);
@@ -137,6 +144,7 @@ class course_pack {
             'number' => $number,
             'name' => self::both($name[0], $name[1]),
             'sectionid' => $section->id,
+            'deckid' => $deckid,
             'plan' => $this->file("$teacher/{$code}_plan.html"),
             'listening' => $this->file("$teacher/{$code}_hoeren_text.html"),
             'status' => $this->status,
@@ -154,12 +162,11 @@ class course_pack {
     private function lesson(stdClass $section, int $number, stdClass $lesson): void {
         global $CFG, $DB;
         $kind = str_starts_with($lesson->id, 'reserve') ? 'reserve' : 'lesson';
-        $this->section($section, $lesson->id, $kind, $number, [$lesson->title_ru, $lesson->title_uk]);
-
         $deckid = $DB->insert_record('local_nika_deck', [
             'name' => self::both("$number. $lesson->title_ru", "$number. $lesson->title_uk"),
             'sortorder' => $number,
         ]);
+        $this->section($section, $lesson->id, $kind, $number, [$lesson->title_ru, $lesson->title_uk], $deckid);
         $rows = array_map(
             fn($lang) => array_map(str_getcsv(...), file("$this->dir/$lang/{$lesson->id}_words.csv", FILE_IGNORE_NEW_LINES)),
             ['ru', 'uk'],
@@ -178,7 +185,7 @@ class course_pack {
 
         $view = ['completion' => COMPLETION_TRACKING_AUTOMATIC, 'completionview' => 1];
         $text = $this->text("$lesson->id.html");
-        $this->module('page', $number + 1, $view + [
+        $this->module('page', $section->section, $view + [
             'name' => self::both('Ситуация, фразы и диалог', 'Ситуація, фрази та діалог'),
             'page' => ['text' => $text, 'format' => FORMAT_HTML, 'itemid' => 0],
             'content' => $text,
@@ -187,14 +194,14 @@ class course_pack {
             'printintro' => 0,
             'printlastmodified' => 0,
         ]);
-        $this->module('url', $number + 1, $view + [
+        $this->module('url', $section->section, $view + [
             'name' => self::both('Орешки: слова урока', 'Горішки: слова уроку'),
             'externalurl' => $CFG->wwwroot . '/local/nika/trainer.php?deck=' . $deckid,
             'display' => RESOURCELIB_DISPLAY_OPEN,
         ]);
-        $this->quiz($number + 1, $lesson->id, ['Практика', 'Практика']);
-        $this->quiz($number + 1, "{$lesson->id}_lesen", ['Чтение', 'Читання'], ['introduction' => $this->text("{$lesson->id}_lesen.html")]);
-        $this->module('label', $number + 1, [
+        $this->quiz($section->section, $lesson->id, ['Практика', 'Практика']);
+        $this->quiz($section->section, "{$lesson->id}_lesen", ['Чтение', 'Читання'], ['introduction' => $this->text("{$lesson->id}_lesen.html")]);
+        $this->module('label', $section->section, [
             'name' => self::both('Живой урок', 'Живий урок'),
             'introeditor' => [
                 'text' => $this->text(["{$lesson->id}_live.html", "{$lesson->id}_rollen.html"]),
@@ -202,11 +209,11 @@ class course_pack {
                 'itemid' => 0,
             ],
         ]);
-        $this->quiz($number + 1, "{$lesson->id}_hoeren", ['Слушаем на уроке', 'Слухаємо на уроці'], [
+        $this->quiz($section->section, "{$lesson->id}_hoeren", ['Слушаем на уроке', 'Слухаємо на уроці'], [
             // Help with the words before listening. The text of the recording is for the teacher only.
             'introduction' => is_file("$this->dir/ru/{$lesson->id}_hoeren.html") ? $this->text("{$lesson->id}_hoeren.html") : '',
         ]);
-        $this->homework($number + 1, self::both('Домашнее задание', 'Домашнє завдання'), $this->text("{$lesson->id}_homework.html"));
+        $this->homework($section->section, self::both('Домашнее задание', 'Домашнє завдання'), $this->text("{$lesson->id}_homework.html"));
     }
 
     /**

@@ -77,17 +77,14 @@ class words {
     }
 
     /**
-     * Words of the lesson. The deck of a lesson has the number of the lesson.
+     * Words of the lesson.
      *
      * @param stdClass $material
      * @return stdClass[]
      */
     private static function records(stdClass $material): array {
         global $DB;
-        return $material->number ? $DB->get_records_sql(
-            'SELECT w.* FROM {local_nika_word} w JOIN {local_nika_deck} d ON d.id = w.deckid WHERE d.sortorder = ? ORDER BY w.id',
-            [$material->number],
-        ) : [];
+        return $material->deckid ? $DB->get_records('local_nika_word', ['deckid' => $material->deckid], 'id') : [];
     }
 
     /**

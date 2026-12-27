@@ -98,12 +98,23 @@ foreach ($people as $username => [$first, $last, $email]) {
 // The course START, everything in it is a draft.
 $pack = new local_nika\course_pack($options['content']);
 $course = $pack->load();
+$courses = [$course];
+// The lessons that follow, one course for each folder. Nobody takes part in them yet.
+if ($options['content'] === local_nika\course_pack::folder()) {
+    foreach (glob("$options[content]-*", GLOB_ONLYDIR) as $folder) {
+        $next = new local_nika\course_pack($folder);
+        $courses[] = $next->load(strtoupper(str_replace('-', ' ', basename($folder))));
+        $pack->questions += $next->questions;
+    }
+}
 $enrol = enrol_get_plugin('manual');
 $instance = $DB->get_record('enrol', ['courseid' => $course->id, 'enrol' => 'manual'], '*', MUST_EXIST);
 $roles = $DB->get_records_menu('role', null, '', 'shortname, id');
 // Students do not see the list of other students.
 assign_capability('moodle/course:viewparticipants', CAP_PREVENT, $roles['student'], context_system::instance()->id, true);
-$enrol->enrol_user($instance, $users[$teacher], $roles['editingteacher']);
+foreach ($courses as $one) {
+    $enrol->enrol_user($DB->get_record('enrol', ['courseid' => $one->id, 'enrol' => 'manual'], '*', MUST_EXIST), $users[$teacher], $roles['editingteacher']);
+}
 
 // Members of this group share the group room. Everybody else has private lessons only.
 $groupid = local_nika\cohort::create($course->id, 'START 1');

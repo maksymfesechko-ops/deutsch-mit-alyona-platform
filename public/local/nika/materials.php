@@ -31,7 +31,19 @@ $groups = array_map(fn($row) => [
     'shown' => (bool) $row->visible,
     'url' => (new core\url('/local/nika/material.php', ['id' => $row->id]))->out(false),
 ], material::all($courseid));
+// The first course and its continuations.
+$courses = [];
+foreach (array_unique(array_column($DB->get_records('local_nika_material', null, 'courseid', 'id, courseid'), 'courseid')) as $id) {
+    if (has_capability('local/nika:teach', context_course::instance($id))) {
+        $courses[] = [
+            'name' => format_string(get_course($id)->fullname),
+            'url' => (new core\url('/local/nika/materials.php', ['course' => $id]))->out(false),
+            'current' => $id == $courseid,
+        ];
+    }
+}
 output_page::show('materials', [
+    'courses' => count($courses) > 1 ? $courses : [],
     'materials' => array_values($groups),
     'counts' => array_map(fn($status) => [
         'name' => get_string("material_$status", 'local_nika'),
