@@ -1,0 +1,16 @@
+{{!
+    @template local_nika/offer
+
+    The course on offer.
+
+    Example context (json):
+    {"status": "Private testing", "title": "START course", "text": "For adults", "facts": [{"name": "Lessons", "value": "8"}], "link": {"url": "#", "text": "More"} }
+}}
+<div class="offer">
+    <p class="status">{{status}}</p>
+    <h2>{{title}}</h2>
+    <p>{{text}}</p>
+    <dl class="facts">{{#facts}}<div><dt>{{name}}</dt><dd>{{value}}</dd></div>{{/facts}}</dl>
+    <div class="act"><a class="btn" href="{{{trialurl}}}">{{cta}}</a>{{#link}}<a class="more" href="{{{url}}}">{{text}}</a>{{/link}}</div>
+    <p class="act-note wide">{{ctanote}}</p>
+</div>

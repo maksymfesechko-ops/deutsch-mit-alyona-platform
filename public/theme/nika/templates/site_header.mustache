@@ -1,0 +1,27 @@
+{{!
+    @template theme_nika/site_header
+
+    Header of the public website.
+
+    Example context (json):
+    {"homeurl": "#", "menu": [{"url": "#", "name": "Courses", "active": true}], "accounturl": "#", "account": "Log in",
+     "language": {"short": "RU", "name": "Русский"}, "languages": [{"code": "ru", "url": "#", "name": "Русский", "active": true}]}
+}}
+<header class="head"><div class="wrap">
+    <a class="brand" href="{{{homeurl}}}"><img src="{{{base}}}/img/brand.svg" width="854" height="136" alt="Deutsch mit Alyona"></a>
+    <nav class="nav" aria-label="{{ui.nav}}">{{#menu}}<a href="{{{url}}}"{{#active}} aria-current="page"{{/active}}>{{name}}</a>{{/menu}}</nav>
+    <details class="menu menu-lang" data-menu>
+        <summary><span class="sr">{{ui.language}}: </span>{{language.short}}</summary>
+        <div class="menu-pop">{{#languages}}<a href="{{{url}}}" lang="{{code}}" hreflang="{{code}}"{{#active}} aria-current="true"{{/active}}>{{name}}</a>{{/languages}}</div>
+    </details>
+    <a class="login" href="{{{accounturl}}}">{{account}}</a>
+    <details class="menu burger" data-menu>
+        <summary><span class="sr">{{ui.menu}}</span><i></i></summary>
+        <nav class="menu-pop" aria-label="{{ui.nav}}">
+            {{#menu}}<a href="{{{url}}}"{{#active}} aria-current="page"{{/active}}>{{name}}</a>{{/menu}}
+            {{#more}}<a href="{{{url}}}"{{#active}} aria-current="page"{{/active}}>{{name}}</a>{{/more}}
+            <a href="{{{accounturl}}}">{{account}}</a>
+            <a class="btn" href="{{{trialurl}}}">{{cta}}</a>
+        </nav>
+    </details>
+</div></header>

@@ -1,0 +1,26 @@
+{{!
+    @template local_nika/today
+
+    The first thing after logging in: the next lesson and what is waiting.
+
+    Example context (json):
+    {
+        "hello": "Hello, Oksana!", "classroomurl": "#", "scheduleurl": "#",
+        "next": {"when": "Tuesday, 9 February 2027, 19:00", "name": "1. Introductions", "who": ""},
+        "items": [{"label": "Continue", "text": "Lesson 1: phrases", "url": "#"}]
+    }
+}}
+<div class="nika-today">
+    <h1>{{hello}}</h1>
+    {{^owner}}<div class="today-next">
+        {{#next}}
+        <p>{{#str}} classroom_next, local_nika {{/str}}<strong>{{when}}</strong><span>{{name}}{{#who}}, {{who}}{{/who}}</span></p>
+        <a class="btn btn-cta" href="{{{classroomurl}}}">{{#str}} today_enter, local_nika {{/str}}</a>
+        {{/next}}
+        {{^next}}
+        <p>{{#str}} schedule_empty, local_nika {{/str}}</p>
+        <a class="btn btn-secondary" href="{{{scheduleurl}}}">{{#str}} schedule, local_nika {{/str}}</a>
+        {{/next}}
+    </div>{{/owner}}
+    <ul>{{#items}}<li><a href="{{{url}}}"><b>{{label}}</b><span>{{text}}</span></a></li>{{/items}}</ul>
+</div>

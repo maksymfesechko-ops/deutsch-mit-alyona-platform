@@ -1,0 +1,25 @@
+# Значения между @ подставляет install.sh. Сертификаты HTTPS Caddy получает и продлевает сам.
+@SITE@ {
+	root * /var/www/moodle/public
+	encode zstd gzip
+	# Видеосервер живёт на том же адресе: второй поддомен и второй сертификат не нужны.
+	@video path /rtc /rtc/* /twirp/*
+	handle @video {
+		reverse_proxy 127.0.0.1:7880
+	}
+	header {
+		Strict-Transport-Security "max-age=31536000"
+		X-Content-Type-Options nosniff
+	}
+	@private {
+		path */.* /local/nika/content/* /local/nika/site/* */db/install.xml */upgrade.txt */UPGRADING*.md */composer.json */tests/* */cli/*
+	}
+	respond @private 404
+	# Школа не принимает XML. Так закрыты известные уязвимости разбора XML в библиотеке slim из Moodle 5.3.2.
+	@xml header_regexp Content-Type (?i)xml
+	respond @xml 415
+	php_fastcgi unix//run/php/php@PHP@-fpm.sock {
+		try_files {path} {path}/index.php /r.php
+	}
+	file_server
+}

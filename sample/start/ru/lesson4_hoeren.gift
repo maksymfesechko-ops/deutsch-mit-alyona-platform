@@ -1,0 +1,5 @@
+::1::[html]<p>Верно или неверно? <b lang\="de">Hier ist 1.</b></p>{F}
+
+::2::[html]<p>Верно или неверно? <b lang\="de">Hier ist 2.</b></p>{T}
+
+::3::[html]<p>Верно или неверно? <b lang\="de">Hier ist 3.</b></p>{F}

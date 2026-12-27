@@ -1,0 +1,14 @@
+node_modules/
+.env
+*.log
+school.conf
+*.key
+*.pem
+/out/
+__pycache__/
+public/theme/nika/pix/alyona-nika.jpg
+# The teacher's photo stays out of the repository until she has agreed in writing.
+public/theme/nika/site/img/teacher.webp
+
+# Lessons, names and contacts of the real school live in a closed repository.
+/content/

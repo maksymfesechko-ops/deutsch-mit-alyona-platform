@@ -1,0 +1,83 @@
+{{!
+    @template theme_nika/frontpage
+
+    Home page of the public website: the part between the header and the footer.
+
+    Example context (json):
+    {"hero": {"title": "German for life"}, "say": {"items": []}, "tour": {"tabs": []}, "lesson": {"steps": []}, "route": {"items": []}, "faq": {"items": []} }
+}}
+<div class="home">
+<section class="hero"><div class="wrap">
+    <div>
+        <h1>{{hero.title}}</h1>
+        <p class="lead">{{hero.text}}</p>
+        <ul class="proof">{{#hero.proof}}<li>{{.}}</li>{{/hero.proof}}</ul>
+        <div class="act"><a class="btn" href="{{{trialurl}}}">{{cta}}</a><a class="more" href="#lesson">{{hero.link}}</a></div>
+        <p class="act-note">{{ctanote}}</p>
+    </div>
+    <div class="talk" data-talk role="group" aria-label="{{talk.title}}">
+        <header><b>{{talk.title}}</b><span class="muted">{{talk.from}}</span></header>
+        <div class="talk-log" data-scroll role="log" tabindex="0" aria-label="{{talk.title}}"><ol data-log>{{#talk.first}}<li><b lang="de">{{german}}</b><span>{{text}}</span></li>{{/talk.first}}</ol></div>
+        <div class="talk-foot">
+            <p class="talk-hint"><img src="{{{base}}}/img/nika-wave.webp" width="296" height="360" alt="{{ui.nika}}"><span data-hint aria-live="polite">{{talk.scene}}</span></p>
+            <div class="talk-choices" data-choices></div>
+        </div>
+        <script type="application/json">{{{talk.json}}}</script>
+    </div>
+</div></section>
+
+<section class="band band-sand" id="start"><div class="wrap first">
+    <div class="teacher">
+        {{#teacherphoto}}<img class="teacher-photo" src="{{{base}}}/img/teacher.webp" width="752" height="800" loading="lazy" alt="{{teacher.alt}}">{{/teacherphoto}}
+        <h2>{{teacher.title}}</h2>
+        <p>{{teacher.text}}</p><p class="wide">{{teacher.more}}</p>
+        <a class="more" href="{{{pageurl.about}}}">{{teacher.link}}</a>
+    </div>
+    {{#offer}}{{> local_nika/offer }}{{/offer}}
+</div></section>
+
+<section class="band"><div class="wrap">
+    <h2>{{say.title}}</h2><p class="lead wide">{{say.text}}</p>
+    <ul class="say">{{#say.items}}<li><h3>{{name}}</h3><div><p class="de" lang="de">{{german}}</p><p>{{text}}</p></div></li>{{/say.items}}</ul>
+    <a class="more" href="{{{pageurl.program}}}">{{say.link}}</a>
+</div></section>
+
+<section class="band band-mist" id="platform"><div class="wrap">
+    <h2>{{tour.title}}</h2><p class="lead wide">{{tour.text}}</p>
+    <div class="tour" data-tabs>
+        <div class="tour-tabs" role="tablist" aria-label="{{tour.title}}">
+            {{#tour.tabs}}<button type="button" role="tab" id="tab-{{id}}" aria-controls="panel-{{id}}">{{name}}</button>{{/tour.tabs}}
+        </div>
+        {{#tour.tabs}}
+        <div class="tour-panel{{#nuts}} tour-nuts{{/nuts}}" id="panel-{{id}}" role="tabpanel" aria-labelledby="tab-{{id}}">
+            <p>{{text}}</p>
+            {{#image}}<div class="shot"><picture><source media="(max-width: 40rem)" srcset="{{{image}}}-phone.webp" width="780" height="900"><img src="{{{image}}}.webp" width="1440" height="900" loading="lazy" alt="{{alt}}"></picture></div>{{/image}}
+            {{#nuts}}
+            <div class="nuts" data-nuts>
+                <div class="nuts-row">{{#words}}<button type="button" class="nut n-green" aria-pressed="false"><span class="nut-word" lang="de"><b class="{{article}}">{{article}}</b>{{word}}</span>{{> theme_nika/nut }}<span>{{prompt}}</span></button>{{/words}}</div>
+                <div class="nuts-foot"><p data-nuts-hint data-done="{{done}}" aria-live="polite">{{hint}}</p><button type="button" class="link" data-nuts-reset hidden>{{again}}</button></div>
+            </div>
+            {{/nuts}}
+        </div>
+        {{/tour.tabs}}
+    </div>
+</div></section>
+
+<section class="band" id="lesson"><div class="wrap lesson">
+    <div><h2>{{lesson.title}}</h2><p class="lead">{{lesson.text}}</p><a class="more" href="{{{pageurl.method}}}">{{lesson.link}}</a></div>
+    <ol class="steps">{{#lesson.steps}}<li><h3>{{name}}</h3><p>{{text}}</p>{{#german}}<p class="says" lang="de">{{german}}</p>{{/german}}</li>{{/lesson.steps}}</ol>
+</div></section>
+
+<section class="band band-mist"><div class="wrap">
+    <h2>{{route.title}}</h2><p class="lead">{{route.text}}</p>
+    <ol class="route">{{#route.items}}<li class="n-{{nut}}{{#now}} is-now{{/now}}">{{> theme_nika/nut }}<b>{{name}}</b><span>{{status}}</span></li>{{/route.items}}</ol>
+    <a class="more" href="{{{pageurl.program}}}#route">{{route.link}}</a>
+</div></section>
+
+<section class="band"><div class="wrap ask">
+    <div><h2>{{faq.title}}</h2><a class="more" href="{{{pageurl.faq}}}">{{faq.link}}</a></div>
+    <div class="faq">{{#faq.items}}<details><summary>{{question}}</summary><p>{{answer}}</p></details>{{/faq.items}}</div>
+</div></section>
+{{> theme_nika/site_final }}
+</div>
+<div hidden>{{{maincontent}}}</div>

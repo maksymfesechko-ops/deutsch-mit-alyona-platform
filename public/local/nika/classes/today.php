@@ -1,0 +1,224 @@
+<?php
+// This file is part of the Deutsch mit Alyona platform, built on Moodle.
+//
+// Moodle is free software: you can redistribute it and/or modify
+// it under the terms of the GNU General Public License as published by
+// the Free Software Foundation, either version 3 of the License, or
+// (at your option) any later version.
+
+/**
+ * The first page after logging in.
+ *
+ * @package    local_nika
+ * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
+ */
+
+namespace local_nika;
+
+/**
+ * What a person sees first after logging in: the next lesson and what is waiting for them.
+ */
+class today {
+    /** @var int How long checked homework stays on the page, in seconds. */
+    private const FEEDBACK_AGE = 14 * DAYSECS;
+
+    /** @var int The most lines of one kind. */
+    private const LIMIT = 10;
+
+    /**
+     * Data for the template local_nika/today.
+     *
+     * @return array|null null when the user has no course
+     */
+    public static function export(): ?array {
+        global $USER;
+        $courseid = (int) array_key_first(enrol_get_my_courses());
+        if (!$courseid) {
+            return has_capability('local/nika:manageschool', \context_system::instance()) ? self::owner() : null;
+        }
+        $context = \context_course::instance($courseid);
+        $teacher = has_capability('local/nika:teach', $context);
+        $lessons = schedule::upcoming($context, (int) $USER->id);
+        $next = $lessons ? reset($lessons) : null;
+        return [
+            'hello' => get_string('today_hello', 'local_nika', $USER->firstname),
+            'next' => $next ? [
+                'when' => userdate($next->timestart, get_string('strftimedaydatetime', 'langconfig')),
+                'name' => $next->number . '. ' . (material::lesson_names($courseid)[$next->number] ?? ''),
+                'who' => $teacher && $next->studentid ? (classroom::students($context)[$next->studentid] ?? '') : '',
+            ] : null,
+            'classroomurl' => classroom::url($courseid, $next ? (int) $next->groupid : 0, $next ? (int) $next->studentid : 0)->out(false),
+            'scheduleurl' => (new \core\url('/local/nika/schedule.php'))->out(false),
+            'items' => $teacher ? self::teacher_items($courseid) : self::student_items($courseid, $context),
+        ];
+    }
+
+    /**
+     * The owner has no lessons: the list leads to the school's own pages.
+     *
+     * @return array
+     */
+    private static function owner(): array {
+        global $DB, $USER;
+        $page = fn(string $name) => new \core\url("/local/nika/$name.php");
+        $new = $DB->count_records('local_nika_request', ['status' => 'new']);
+        $refunds = $DB->count_records('local_nika_refund', ['status' => 'requested']);
+        $status = array_count_values(array_column(gates::latest(), 'status'));
+        return [
+            'hello' => get_string('today_hello', 'local_nika', $USER->firstname),
+            'owner' => true,
+            'items' => [
+                self::item('panel', get_string('panel', 'local_nika'), $page('panel')),
+                self::item('requests', (string) $new, $page('requests')),
+                self::item('refunds', (string) $refunds, $page('money')),
+                self::item('gates', ($status['pass'] ?? 0) . ' / ' . count(gates::GATES), $page('gates')),
+            ],
+        ];
+    }
+
+    /**
+     * What waits for a student: checked homework, the next step in the course, words, a message to the teacher.
+     *
+     * @param int $courseid
+     * @param \context_course $context
+     * @return array[]
+     */
+    private static function student_items(int $courseid, \context_course $context): array {
+        global $DB, $USER;
+        $items = [];
+        $modinfo = get_fast_modinfo($courseid);
+
+        $checked = $DB->get_records_sql(
+            "SELECT g.id, g.grade, a.id AS assignid, a.name, a.grade AS maxgrade
+               FROM {assign_grades} g
+               JOIN {assign} a ON a.id = g.assignment
+              WHERE a.course = :courseid AND g.userid = :userid AND g.grader > 0 AND g.timemodified > :since
+           ORDER BY g.timemodified DESC",
+            ['courseid' => $courseid, 'userid' => $USER->id, 'since' => time() - self::FEEDBACK_AGE],
+            0,
+            3,
+        );
+        foreach ($checked as $grade) {
+            $cm = $modinfo->get_instances_of('assign')[$grade->assignid] ?? null;
+            if ($cm?->uservisible) {
+                $score = $grade->grade >= 0 && $grade->maxgrade > 0
+                    ? get_string('today_score', 'local_nika', ['grade' => format_float($grade->grade, 1, true, true), 'max' => (int) $grade->maxgrade])
+                    : '';
+                $items[] = self::item('checked', format_string($grade->name) . $score, $cm->url);
+            }
+        }
+
+        $completion = new \completion_info($modinfo->get_course());
+        foreach ($modinfo->get_cms() as $cm) {
+            if ($cm->uservisible && $cm->url && $completion->is_enabled($cm)
+                    && $completion->get_data($cm, true)->completionstate == COMPLETION_INCOMPLETE) {
+                $items[] = self::item('continue', get_section_name($courseid, $cm->get_section_info()) . ': ' . $cm->get_formatted_name(), $cm->url);
+                break;
+            }
+        }
+
+        $due = $DB->get_records_sql(
+            "SELECT w.deckid, COUNT(*) AS words
+               FROM {local_nika_progress} p
+               JOIN {local_nika_word} w ON w.id = p.wordid
+              WHERE p.userid = :userid AND p.timedue <= :now
+           GROUP BY w.deckid
+           ORDER BY words DESC, w.deckid",
+            ['userid' => $USER->id, 'now' => time()],
+        );
+        if ($due) {
+            $url = new \core\url('/local/nika/trainer.php', ['deck' => array_key_first($due)]);
+            $items[] = self::item('words', get_string('today_wordcount', 'local_nika', array_sum(array_column($due, 'words'))), $url);
+        }
+
+        $items[] = self::item('course', get_string('today_coursetext', 'local_nika'), new \core\url('/course/view.php', ['id' => $courseid]));
+
+        $teachers = array_intersect_key(
+            get_users_by_capability($context, 'local/nika:teach', 'u.*', 'u.id'),
+            get_enrolled_users($context, '', 0, 'u.id'),
+        );
+        if ($teachers) {
+            $teacher = reset($teachers);
+            $items[] = self::item('message', $teacher->firstname, new \core\url('/message/index.php', ['id' => $teacher->id]));
+        }
+        return $items;
+    }
+
+    /**
+     * What waits for the teacher: new requests and homework to check.
+     *
+     * @param int $courseid
+     * @return array[]
+     */
+    private static function teacher_items(int $courseid): array {
+        global $DB;
+        $items = [];
+        if (has_capability('local/nika:managerequests', \context_system::instance())) {
+            $new = $DB->count_records('local_nika_request', ['status' => 'new']);
+            if ($new) {
+                $items[] = self::item('requests', (string) $new, new \core\url('/local/nika/requests.php'));
+            }
+        }
+        $open = $DB->count_records_select(
+            'local_nika_lesson',
+            "courseid = ? AND status = 'planned' AND timestart < ?",
+            [$courseid, time() - HOURSECS],
+        );
+        if ($open) {
+            $items[] = self::item('record', (string) $open, new \core\url('/local/nika/students.php'));
+        }
+        $drafts = $DB->count_records('local_nika_material', ['courseid' => $courseid, 'status' => 'draft']);
+        if ($drafts) {
+            $items[] = self::item('materials', (string) $drafts, new \core\url('/local/nika/materials.php'));
+        }
+        $modinfo = get_fast_modinfo($courseid);
+        $names = \core_user\fields::for_name()->get_sql('u', true);
+        $waiting = $DB->get_records_sql(
+            "SELECT s.id, s.assignment, s.userid, a.name $names->selects
+               FROM {assign_submission} s
+               JOIN {assign} a ON a.id = s.assignment
+               JOIN {user} u ON u.id = s.userid AND u.deleted = 0
+          LEFT JOIN {assign_grades} g ON g.assignment = s.assignment AND g.userid = s.userid AND g.attemptnumber = s.attemptnumber
+              WHERE a.course = :courseid AND s.latest = 1 AND s.status = 'submitted'
+                    AND (g.id IS NULL OR g.grader <= 0 OR g.timemodified < s.timemodified)
+           ORDER BY s.timemodified",
+            ['courseid' => $courseid] + $names->params,
+            0,
+            self::LIMIT,
+        );
+        foreach ($waiting as $submission) {
+            $cm = $modinfo->get_instances_of('assign')[$submission->assignment] ?? null;
+            if ($cm?->uservisible) {
+                $url = new \core\url($cm->url, ['action' => 'grader', 'userid' => $submission->userid]);
+                $items[] = self::item('homework', fullname($submission) . ': ' . format_string($submission->name), $url);
+            }
+        }
+        $items[] = self::item('course', get_string('today_coursetext', 'local_nika'), new \core\url('/course/view.php', ['id' => $courseid]));
+        return $items;
+    }
+
+    /**
+     * One line of the list.
+     *
+     * @param string $kind the string today_$kind says what to do
+     * @param string $text
+     * @param \core\url $url
+     * @return array
+     */
+    private static function item(string $kind, string $text, \core\url $url): array {
+        return ['label' => get_string("today_$kind", 'local_nika'), 'text' => $text, 'url' => $url->out(false)];
+    }
+
+    /**
+     * Switch off the parts of the platform the school does not use, so that menus stay short.
+     */
+    public static function simplify(): void {
+        foreach (['enableblogs', 'enablebadges', 'usetags', 'enablenotes', 'enablecustomreports', 'enableanalytics'] as $name) {
+            set_config($name, 0);
+        }
+        set_config('customusermenuitems', "profile,moodle|/user/profile.php\ngrades,grades|/grade/report/mygrades.php");
+        set_config('supportpage', (new \core\url('/local/nika/page.php', ['p' => 'contacts']))->out(false));
+        set_config('langlist', 'ru,uk,de,en');
+        set_config('showdataretentionsummary', 0, 'tool_dataprivacy');
+    }
+}

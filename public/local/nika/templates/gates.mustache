@@ -1,0 +1,21 @@
+{{!
+    @template local_nika/gates
+
+    Release gates.
+
+    Example context (json):
+    {"go": false, "gates": [{"code": "BR01", "name": "Product", "owner": "Maksym", "state": "notrun", "status": "Not tested", "statuses": []}]}
+}}
+<p class="nk-lead">{{#go}}{{#str}} gate_go, local_nika {{/str}}{{/go}}{{^go}}{{#str}} gate_nogo, local_nika {{/str}}{{/go}}</p>
+{{#gates}}
+<section class="nk-part" id="{{code}}">
+    <div class="nk-head"><h2>{{code}}. {{name}}</h2><p><span class="nk-state is-{{state}}">{{status}}</span> {{owner}}{{#time}}, {{time}}{{/time}}{{#version}}, {{version}}{{/version}}</p></div>
+    {{#actual}}<p>{{actual}}</p>{{/actual}}{{#evidence}}<p>{{#str}} gate_evidencefield, local_nika {{/str}}: {{evidence}}</p>{{/evidence}}
+    <details><summary>{{#str}} gate_check, local_nika {{/str}}</summary><form method="post" action="{{{action}}}" class="nk-form"><input type="hidden" name="sesskey" value="{{sesskey}}"><input type="hidden" name="code" value="{{code}}">
+        <label>{{#str}} col_status, local_nika {{/str}}<select class="form-select" name="status">{{#statuses}}<option value="{{key}}"{{#selected}} selected{{/selected}}>{{name}}</option>{{/statuses}}</select></label>
+        <label>{{#str}} gate_version, local_nika {{/str}}<input class="form-control" name="version" maxlength="40"></label>
+        <label class="wide">{{#str}} gate_actual, local_nika {{/str}}<textarea class="form-control" name="actual" rows="2"></textarea></label>
+        <label class="wide">{{#str}} gate_evidencefield, local_nika {{/str}}<textarea class="form-control" name="evidence" rows="2"></textarea></label>
+        <button class="btn btn-primary">{{#str}} save, core {{/str}}</button></form></details>
+</section>
+{{/gates}}

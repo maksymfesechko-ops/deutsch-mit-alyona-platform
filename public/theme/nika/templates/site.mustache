@@ -1,0 +1,36 @@
+{{!
+    @template theme_nika/site
+
+    Page of the public website. It does not load the styles and scripts of the student area, so that it opens fast on a phone.
+
+    Example context (json):
+    {"title": "Courses", "description": "Live lessons", "base": "/theme/nika/site", "version": 1, "menu": [], "languages": []}
+}}
+{{{doctype}}}<html {{{htmlattributes}}} class="no-js">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>{{title}}</title>
+<meta name="description" content="{{description}}">
+{{^open}}<meta name="robots" content="noindex, nofollow">{{/open}}
+<link rel="canonical" href="{{{canonical}}}">
+{{#languages}}<link rel="alternate" hreflang="{{code}}" href="{{{url}}}">{{/languages}}
+<meta property="og:type" content="website"><meta property="og:site_name" content="Deutsch mit Alyona">
+<meta property="og:title" content="{{title}}"><meta property="og:description" content="{{description}}"><meta property="og:url" content="{{{canonical}}}">
+<meta name="theme-color" content="#ffffff">
+<link rel="icon" href="{{{favicon}}}">
+<link rel="preload" href="{{{base}}}/../fonts/onest-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+{{#cyrillic}}<link rel="preload" href="{{{base}}}/../fonts/onest-cyrillic-wght-normal.woff2" as="font" type="font/woff2" crossorigin>{{/cyrillic}}
+<link rel="stylesheet" href="{{{base}}}/tokens.css?v={{version}}">
+<link rel="stylesheet" href="{{{base}}}/site.css?v={{version}}">
+<script defer src="{{{base}}}/site.js?v={{version}}"></script>
+</head>
+<body>
+<a class="skip" href="#main">{{ui.skip}}</a>
+{{> theme_nika/site_header }}
+<main id="main">
+{{{main}}}
+</main>
+{{> theme_nika/site_footer }}
+</body>
+</html>

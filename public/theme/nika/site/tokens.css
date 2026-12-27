@@ -1,0 +1,39 @@
+/* Design tokens of Deutsch mit Alyona: the only place where colours, type and spacing are set.
+   The website loads this file as it is, theme_nika_get_pre_scss() hands the same values to the student area. */
+:root {
+  --nk-navy: #232884;
+  --nk-blue: #2f47a7;
+  --nk-orange: #fc8806;
+  --nk-cream: #f0d0a7;
+  --nk-ink: #10141e;
+
+  --nk-paper: #ffffff;
+  --nk-mist: #f4f6fc;
+  --nk-sky: #e6ecfa;
+  --nk-sand: #fcf4e9;
+  --nk-line: #dce1ee;
+  --nk-field: #7d86a0;
+  --nk-muted: #505a73;
+  --nk-orange-hover: #ff9a2b;
+  --nk-orange-deep: #b45300;
+  --nk-green: #2f7d34;
+  --nk-green-soft: #e4f3e4;
+  --nk-red: #c0202a;
+  --nk-red-soft: #fdeaea;
+  --nk-nut-brown: #8a5a2b;
+  --nk-nut-gold: #c99412;
+
+  --nk-font: "Onest", "Segoe UI", system-ui, Arial, sans-serif;
+  --nk-h1: clamp(2.125rem, 1.45rem + 2.7vw, 3.375rem);
+  --nk-h2: clamp(1.625rem, 1.3rem + 1.35vw, 2.25rem);
+  --nk-h3: clamp(1.125rem, 1.08rem + .2vw, 1.25rem);
+  --nk-body: 1.0625rem;
+
+  --nk-1: .25rem; --nk-2: .5rem; --nk-3: 1rem; --nk-4: 1.5rem; --nk-5: 2rem; --nk-6: 3rem; --nk-7: 4rem;
+  --nk-section: clamp(2.5rem, 1.6rem + 3.8vw, 5rem);
+  --nk-wide: 73rem;
+  --nk-radius: .875rem;
+  --nk-radius-s: .625rem;
+  --nk-shadow: 0 1px 2px rgba(16, 20, 30, .05), 0 10px 28px -14px rgba(35, 40, 132, .22);
+  --nk-head: 3.75rem;
+}

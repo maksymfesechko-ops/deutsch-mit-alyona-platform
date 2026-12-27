@@ -1,0 +1,107 @@
+<?php
+// This file is part of the Deutsch mit Alyona platform, built on Moodle.
+//
+// Moodle is free software: you can redistribute it and/or modify
+// it under the terms of the GNU General Public License as published by
+// the Free Software Foundation, either version 3 of the License, or
+// (at your option) any later version.
+
+/**
+ * Upgrade steps.
+ *
+ * @package    local_nika
+ * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
+ */
+
+/**
+ * Upgrade the plugin.
+ *
+ * @param int $oldversion
+ * @return bool
+ */
+function xmldb_local_nika_upgrade($oldversion) {
+    global $DB;
+    $dbman = $DB->get_manager();
+
+    if ($oldversion < 2026122703) {
+        $table = new xmldb_table('local_nika_request');
+        $fields = [
+            new xmldb_field('timing', XMLDB_TYPE_CHAR, '20', null, XMLDB_NOTNULL, null, 'unsure', 'format'),
+            new xmldb_field('accesskey', XMLDB_TYPE_CHAR, '32', null, null, null, null, 'status'),
+            new xmldb_field('trialtime', XMLDB_TYPE_INTEGER, '10', null, XMLDB_NOTNULL, null, '0', 'accesskey'),
+            new xmldb_field('timeinvited', XMLDB_TYPE_INTEGER, '10', null, XMLDB_NOTNULL, null, '0', 'trialtime'),
+            new xmldb_field('userid', XMLDB_TYPE_INTEGER, '10', null, XMLDB_NOTNULL, null, '0', 'timeinvited'),
+            new xmldb_field('timemodified', XMLDB_TYPE_INTEGER, '10', null, XMLDB_NOTNULL, null, '0', 'timecreated'),
+        ];
+        foreach ($fields as $field) {
+            if (!$dbman->field_exists($table, $field)) {
+                $dbman->add_field($table, $field);
+            }
+        }
+        foreach ($DB->get_records('local_nika_request', null, '', 'id, timecreated') as $request) {
+            $request->accesskey = random_string(32);
+            $request->timemodified = $request->timecreated;
+            $DB->update_record('local_nika_request', $request);
+        }
+        $dbman->change_field_notnull($table, new xmldb_field('accesskey', XMLDB_TYPE_CHAR, '32', null, XMLDB_NOTNULL, null, null, 'status'));
+        $index = new xmldb_index('accesskey', XMLDB_INDEX_UNIQUE, ['accesskey']);
+        if (!$dbman->index_exists($table, $index)) {
+            $dbman->add_index($table, $index);
+        }
+        if (!$dbman->table_exists('local_nika_lesson')) {
+            $dbman->install_one_table_from_xmldb_file(__DIR__ . '/install.xml', 'local_nika_lesson');
+        }
+        upgrade_plugin_savepoint(true, 2026122703, 'local', 'nika');
+    }
+
+    if ($oldversion < 2026122705) {
+        \local_nika\today::simplify();
+        upgrade_plugin_savepoint(true, 2026122705, 'local', 'nika');
+    }
+
+    if ($oldversion < 2026122706) {
+        set_config('langlist', 'ru,uk,de,en');
+        upgrade_plugin_savepoint(true, 2026122706, 'local', 'nika');
+    }
+
+    if ($oldversion < 2026122800) {
+        foreach (['material', 'cohort', 'order', 'entry', 'posting', 'refund', 'attendance', 'gate', 'change'] as $name) {
+            if (!$dbman->table_exists("local_nika_$name")) {
+                $dbman->install_one_table_from_xmldb_file(__DIR__ . '/install.xml', "local_nika_$name");
+            }
+        }
+        $table = new xmldb_table('local_nika_request');
+        $field = new xmldb_field('timing');
+        if ($dbman->field_exists($table, $field)) {
+            $dbman->drop_field($table, $field);
+        }
+        $table = new xmldb_table('local_nika_word');
+        foreach (['translation', 'exampletranslation'] as $name) {
+            $default = $name === 'translation' ? null : '';
+            $dbman->change_field_precision($table, new xmldb_field($name, XMLDB_TYPE_CHAR, '1333', null, XMLDB_NOTNULL, null, $default));
+        }
+        $table = new xmldb_table('local_nika_lesson');
+        $fields = [
+            new xmldb_field('groupid', XMLDB_TYPE_INTEGER, '10', null, XMLDB_NOTNULL, null, '0', 'studentid'),
+            new xmldb_field('status', XMLDB_TYPE_CHAR, '20', null, XMLDB_NOTNULL, null, 'planned', 'timestart'),
+            new xmldb_field('note', XMLDB_TYPE_TEXT, null, null, null, null, null, 'status'),
+            new xmldb_field('timereminded', XMLDB_TYPE_INTEGER, '10', null, XMLDB_NOTNULL, null, '0', 'note'),
+        ];
+        foreach ($fields as $field) {
+            if (!$dbman->field_exists($table, $field)) {
+                $dbman->add_field($table, $field);
+            }
+        }
+        // Lessons of the only group there was so far.
+        $DB->execute("UPDATE {local_nika_lesson}
+                         SET groupid = COALESCE((SELECT MIN(g.id) FROM {groups} g
+                                                  WHERE g.courseid = {local_nika_lesson}.courseid AND g.idnumber = 'nika-group'), 0)
+                       WHERE studentid = 0");
+        foreach ($DB->get_fieldset_select('groups', 'id', "idnumber = 'nika-group'") as $groupid) {
+            $DB->insert_record('local_nika_cohort', (object) ['groupid' => $groupid, 'timecreated' => time()]);
+        }
+        upgrade_plugin_savepoint(true, 2026122800, 'local', 'nika');
+    }
+
+    return true;
+}

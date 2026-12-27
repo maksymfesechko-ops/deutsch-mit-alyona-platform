@@ -1,0 +1,100 @@
+// Pages behind the login, for each role: overflow, missing strings, accessibility (axe), four languages.
+const {chromium} = require('playwright-core');
+const fs = require('fs');
+const axe = fs.readFileSync(require.resolve('axe-core/axe.min.js'), 'utf8');
+const U = process.env.SITE || 'http://localhost:8080';
+const L = '/local/nika/';
+const E = Object.fromEntries(
+    fs
+        .readFileSync('demo.env', 'utf8')
+        .trim()
+        .split(' ')
+        .map((x) => x.split('=')),
+);
+const R = {
+    schueler: ['/my/courses.php', L + 'schedule.php', L + 'trainer.php', L + 'progress.php', L + 'classroom.php'],
+    alyona: [
+        '/my/courses.php',
+        L + 'schedule.php',
+        L + 'students.php',
+        L + 'materials.php',
+        L + 'requests.php',
+        L + 'lesson.php?id=' + E.LESSON,
+    ],
+    maksym: ['/my/courses.php', L + 'panel.php', L + 'money.php', L + 'money.php?order=' + E.ORDER, L + 'gates.php'],
+};
+(async () => {
+    const b = await chromium.launch({
+        executablePath: process.env.CHROME || '/usr/bin/google-chrome',
+        args: ['--use-fake-ui-for-media-stream', '--use-fake-device-for-media-stream', '--no-proxy-server', '--no-sandbox'],
+    });
+    let n = 0;
+    const bad = {};
+    await Promise.all(
+        Object.entries(R).map(async ([u, pages]) => {
+            const p = await (await b.newContext({permissions: ['camera', 'microphone']})).newPage();
+            await p.goto(U + '/login/index.php', {waitUntil: 'networkidle'});
+            await p.fill('#username', u);
+            await p.fill('#password', process.env.NIKA_PASSWORD);
+            await p.click('#loginbtn');
+            await p.waitForURL((x) => !x.pathname.includes('/login'));
+            let page;
+            pages.push(
+                ...(u === 'schueler'
+                    ? await (async () => {
+                          await p.goto(U + L + 'schedule.php');
+                          const c = (await p.content()).match(/classroom\.php\?id=(\d+)/)[1];
+                          await p.goto(U + '/course/view.php?id=' + c);
+                          return [
+                              '/course/view.php?id=' + c,
+                              ...(await p.evaluate(() =>
+                                  ['page', 'quiz', 'assign'].map((k) =>
+                                      document
+                                          .querySelector(`.course-section:nth-of-type(3) a[href*="/mod/${k}/"],a[href*="/mod/${k}/"]`)
+                                          .href.replace(location.origin, ''),
+                                  ),
+                              )),
+                          ];
+                      })()
+                    : []),
+            );
+            for (const l of ['ru', 'uk', 'de', 'en'])
+                for (const q of pages) {
+                    await p.setViewportSize({width: 390, height: 844});
+                    await p.goto(U + q + (q.includes('?') ? '&' : '?') + 'lang=' + l, {waitUntil: 'networkidle'});
+                    for (const w of [320, 390, 768, 1024, 1440]) {
+                        await p.setViewportSize({width: w, height: 844});
+                        n++;
+                        const o = await p.evaluate(() => document.documentElement.scrollWidth - innerWidth);
+                        if (o > 0) (bad['overflow ' + o + ' ' + q] ??= []).push(l + w);
+                    }
+                    const t = await p.evaluate(() => document.body.innerText);
+                    const m = t.match(/\[\[.*?\]\]|multilang|undefined/);
+                    if (m) (bad[m[0] + ' ' + q] ??= []).push(l);
+                    if (l === 'ru')
+                        for (const w of [390, 1440]) {
+                            await p.setViewportSize({width: w, height: 844});
+                            await p.evaluate(axe);
+                            for (const v of await p.evaluate(() =>
+                                axe.run({runOnly: ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa']}).then((r) =>
+                                    r.violations.map(
+                                        (v) =>
+                                            v.id +
+                                            ' ' +
+                                            v.nodes
+                                                .slice(0, 2)
+                                                .map((x) => x.target.join())
+                                                .join(' ; ')
+                                                .slice(0, 150),
+                                    ),
+                                ),
+                            ))
+                                (bad[v] ??= []).push(u + w + q.slice(0, 28));
+                        }
+                }
+        }),
+    );
+    console.log('checked', n);
+    for (const [k, v] of Object.entries(bad)) console.log(k, '|', v.slice(0, 4).join(', '), v.length);
+    await b.close();
+})();

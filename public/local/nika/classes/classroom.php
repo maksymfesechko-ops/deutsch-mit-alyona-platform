@@ -1,0 +1,254 @@
+<?php
+// This file is part of the Deutsch mit Alyona platform, built on Moodle.
+//
+// Moodle is free software: you can redistribute it and/or modify
+// it under the terms of the GNU General Public License as published by
+// the Free Software Foundation, either version 3 of the License, or
+// (at your option) any later version.
+
+/**
+ * Live lessons on the school's own LiveKit server.
+ *
+ * @package    local_nika
+ * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
+ */
+
+namespace local_nika;
+
+use Firebase\JWT\JWT;
+
+/**
+ * Live lessons on the school's own LiveKit server.
+ *
+ * Every mini-group has a room, and every student a private one.
+ */
+class classroom {
+    /** @var int How long a pass may be used to enter, in seconds. The page asks for a new one when the student enters. */
+    private const PASS_LIFETIME = 60;
+
+    /** @var string[] Texts the page script needs. */
+    private const STRINGS = [
+        'wait', 'waitstudent', 'you', 'teacher', 'screenof', 'nodevice', 'failed', 'lost', 'left', 'reconnecting', 'handup', 'noscreen',
+    ];
+
+    /**
+     * Whether the video server is configured.
+     *
+     * @return bool
+     */
+    public static function is_ready(): bool {
+        $config = get_config('local_nika');
+        return !empty($config->videourl) && !empty($config->videokey) && !empty($config->videosecret);
+    }
+
+    /**
+     * Name of a room on the video server.
+     *
+     * @param int $courseid
+     * @param int $groupid
+     * @param int $studentid 0 for the room of the group
+     * @return string
+     */
+    public static function room(int $courseid, int $groupid, int $studentid): string {
+        return "course-$courseid" . ($studentid ? "-student-$studentid" : "-group-$groupid");
+    }
+
+    /**
+     * Students of a course who can have private lessons.
+     *
+     * @param \context_course $context
+     * @return string[] full names by user id
+     */
+    public static function students(\context_course $context): array {
+        $users = get_enrolled_users($context, '', 0, 'u.*', 'u.firstname, u.lastname', 0, 0, true);
+        $teachers = get_users_by_capability($context, 'local/nika:teach', 'u.id');
+        return array_map(fullname(...), array_diff_key($users, $teachers));
+    }
+
+    /**
+     * Whether a user may enter a room of a course they have access to.
+     *
+     * @param \context_course $context
+     * @param int $groupid
+     * @param int $studentid 0 for the room of the group
+     * @param int $userid
+     * @return bool
+     */
+    public static function can_enter(\context_course $context, int $groupid, int $studentid, int $userid): bool {
+        if (has_capability('local/nika:teach', $context, $userid)) {
+            return $studentid ? isset(self::students($context)[$studentid]) : isset(cohort::all($context->instanceid)[$groupid]);
+        }
+        if (!is_enrolled($context, $userid, '', true)) {
+            return false;
+        }
+        return $studentid ? $studentid === $userid : isset(cohort::of($context, $userid)[$groupid]);
+    }
+
+    /**
+     * The pass of the current user for a room, or an error when they may not enter.
+     *
+     * @param int $courseid
+     * @param int $groupid
+     * @param int $studentid
+     * @return string
+     */
+    public static function own_pass(int $courseid, int $groupid, int $studentid): string {
+        global $USER;
+        $context = \context_course::instance($courseid);
+        $teacher = has_capability('local/nika:teach', $context);
+        if (!self::can_enter($context, $groupid, $studentid, (int) $USER->id)) {
+            throw new \core\exception\moodle_exception('classroom_noaccess', 'local_nika');
+        }
+        if (!$teacher && !$studentid && !orders::may_attend((int) $USER->id, $groupid)) {
+            throw new \core\exception\moodle_exception('classroom_unpaid', 'local_nika');
+        }
+        return self::pass(self::room($courseid, $groupid, $studentid), "user-$USER->id", $USER->firstname, $teacher);
+    }
+
+    /**
+     * Put a person out of a room at once.
+     *
+     * @param string $room
+     * @param string $identity
+     * @return bool whether the person was there
+     */
+    public static function remove(string $room, string $identity): bool {
+        if (!self::is_ready()) {
+            return false;
+        }
+        $config = get_config('local_nika');
+        $pass = JWT::encode([
+            'iss' => $config->videokey,
+            'nbf' => time() - 10,
+            'exp' => time() + self::PASS_LIFETIME,
+            'video' => ['roomAdmin' => true, 'room' => $room],
+        ], $config->videosecret, 'HS256');
+        $curl = new \curl(['ignoresecurity' => true]);
+        $curl->setHeader(["Authorization: Bearer $pass", 'Content-Type: application/json']);
+        $server = preg_replace('/^ws/', 'http', rtrim($config->videourl, '/'));
+        $curl->post("$server/twirp/livekit.RoomService/RemoveParticipant", json_encode(['room' => $room, 'identity' => $identity]), ['CURLOPT_TIMEOUT' => 5]);
+        return !$curl->get_errno() && $curl->get_info()['http_code'] === 200;
+    }
+
+    /**
+     * A person lost their place in a group or a course: end their lesson. Their browser may hold a pass for some more minutes,
+     * so a task keeps checking.
+     *
+     * @param \core\event\base $event
+     */
+    public static function expel(\core\event\base $event): void {
+        global $DB;
+        $userid = (int) $event->relateduserid;
+        $groups = $event instanceof \core\event\group_member_removed ? [$event->objectid]
+            : $DB->get_fieldset_select('groups', 'id', 'courseid = ?', [$event->courseid]);
+        foreach ($groups as $groupid) {
+            task\expel::start(self::room($event->courseid, (int) $groupid, 0), "user-$userid");
+        }
+        if (!$event instanceof \core\event\group_member_removed) {
+            task\expel::start(self::room($event->courseid, 0, $userid), "user-$userid");
+        }
+    }
+
+    /**
+     * The given course, or the first one of the current user.
+     *
+     * @param int $courseid
+     * @return int
+     */
+    public static function courseid(int $courseid): int {
+        require_login(null, false);
+        $courseid = $courseid ?: (int) array_key_first(enrol_get_my_courses());
+        if (!$courseid) {
+            redirect(new \core\url('/my/courses.php'), get_string('classroom_nocourse', 'local_nika'));
+        }
+        return $courseid;
+    }
+
+    /**
+     * Address of a room.
+     *
+     * @param int $courseid
+     * @param int $groupid
+     * @param int $studentid 0 for the room of the group
+     * @return \core\url
+     */
+    public static function url(int $courseid, int $groupid, int $studentid): \core\url {
+        return new \core\url('/local/nika/classroom.php', ['id' => $courseid] + ($studentid ? ['student' => $studentid] : ['group' => $groupid]));
+    }
+
+    /**
+     * Print the whole live lesson page.
+     *
+     * @param array $lesson title, backurl and room; optional teacher, courseid, groupid, studentid, next, rooms, and visit: the key of a trial lesson
+     */
+    public static function show(array $lesson): void {
+        global $CFG, $OUTPUT, $PAGE;
+        $lesson += ['teacher' => false, 'courseid' => 0, 'groupid' => 0, 'studentid' => 0, 'next' => '', 'rooms' => [], 'visit' => ''];
+        $ready = self::is_ready();
+        if ($ready) {
+            $PAGE->requires->js_call_amd('local_nika/classroom', 'init');
+        }
+        $strings = [];
+        foreach (self::STRINGS as $key) {
+            $strings[$key] = get_string("classroom_$key", 'local_nika');
+        }
+        $names = material::lesson_names($lesson['courseid'] ?: request::courseid());
+        echo $OUTPUT->header();
+        echo $OUTPUT->render_from_template('local_nika/classroom', [
+            'ready' => $ready,
+            'teacher' => $lesson['teacher'],
+            'courseurl' => $lesson['backurl']->out(false),
+            'brandurl' => "$CFG->wwwroot/theme/nika/site/img/brand.svg",
+            'nikaurl' => $OUTPUT->image_url('nika-wave', 'theme')->out(false),
+            'roomname' => $lesson['title'],
+            'next' => $lesson['next'],
+            'hasrooms' => count($lesson['rooms']) > 1,
+            'rooms' => $lesson['rooms'],
+            'lessons' => array_map(fn($number, $name) => ['number' => $number, 'name' => $name], array_keys($names), $names),
+            'config' => $ready ? json_encode([
+                'server' => get_config('local_nika', 'videourl'),
+                'library' => (new \core\url('/local/nika/vendor/livekit/livekit-client.umd.js', ['v' => '2.26.3']))->out(false),
+                'room' => $lesson['room'],
+                'courseid' => $lesson['courseid'],
+                'groupid' => $lesson['groupid'],
+                'studentid' => $lesson['studentid'],
+                'visit' => $lesson['visit'],
+                'teacher' => $lesson['teacher'],
+                'strings' => $strings,
+            ], JSON_UNESCAPED_UNICODE) : '',
+        ]);
+        echo $OUTPUT->footer();
+    }
+
+    /**
+     * A signed pass for one person and one room.
+     *
+     * @param string $room
+     * @param string $identity unique in the room
+     * @param string $name shown to the others
+     * @param bool $teacher
+     * @return string empty when the video server is not configured
+     */
+    public static function pass(string $room, string $identity, string $name, bool $teacher): string {
+        if (!self::is_ready()) {
+            return '';
+        }
+        $config = get_config('local_nika');
+        return JWT::encode([
+            'iss' => $config->videokey,
+            'sub' => $identity,
+            'name' => $name,
+            'metadata' => json_encode(['teacher' => $teacher]),
+            'nbf' => time() - 30,
+            'exp' => time() + self::PASS_LIFETIME,
+            'video' => [
+                'room' => $room,
+                'roomJoin' => true,
+                'canPublish' => true,
+                'canPublishData' => true,
+                'canSubscribe' => true,
+                'canUpdateOwnMetadata' => false,
+            ],
+        ], $config->videosecret, 'HS256');
+    }
+}

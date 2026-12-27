@@ -1,0 +1,9 @@
+{{!
+    @template theme_nika/site_final
+
+    Last call at the end of a website page.
+
+    Example context (json):
+    {"final": {"title": "Start with one lesson", "text": "Up to 30 minutes"}, "trialurl": "#", "cta": "Book"}
+}}
+<section class="final"><div class="wrap"><div><h2>{{final.title}}</h2><p>{{final.text}}</p></div><a class="btn" href="{{{trialurl}}}">{{cta}}</a></div></section>

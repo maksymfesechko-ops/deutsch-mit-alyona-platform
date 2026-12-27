@@ -1,0 +1,86 @@
+{{!
+    @template local_nika/site_page
+
+    A page of the public website, made of blocks.
+
+    Example context (json):
+    {
+        "trialurl": "#", "cta": "Book", "showfinal": true,
+        "blocks": [{"ishead": true, "title": "Courses", "text": "Live lessons"}]
+    }
+}}
+{{#blocks}}
+{{#ishead}}
+<section class="page-head{{#image}} has-image{{/image}}"><div class="wrap">
+    <div>{{#status}}<p class="status">{{status}}</p>{{/status}}<h1>{{title}}</h1><p class="lead">{{text}}</p></div>
+    {{#image}}<img src="{{{base}}}/img/nika-{{image}}.webp" alt="">{{/image}}
+</div></section>
+{{/ishead}}
+{{#isoffer}}
+<section class="band"><div class="wrap first">
+    <div><h2>{{title}}</h2>{{#columns}}<h3 style="margin-top:1.5rem">{{name}}</h3><ul class="marks{{#no}} no{{/no}}">{{#items}}<li>{{.}}</li>{{/items}}</ul>{{/columns}}{{#more}}<a class="more" style="margin-top:1rem" href="{{{programurl}}}">{{more}}</a>{{/more}}</div>
+    {{#offer}}{{> local_nika/offer }}{{/offer}}
+</div></section>
+{{/isoffer}}
+{{#iscolumns}}
+<section class="band{{#tone}} band-{{tone}}{{/tone}}"><div class="wrap"><h2>{{title}}</h2>
+    <div class="two">{{#columns}}<div><h3>{{name}}</h3><ul class="marks{{#no}} no{{/no}}">{{#items}}<li>{{.}}</li>{{/items}}</ul></div>{{/columns}}</div>
+</div></section>
+{{/iscolumns}}
+{{#islessons}}
+<section class="band" id="lessons"><div class="wrap ask">
+    <div><h2>{{title}}</h2><p class="lead">{{text}}</p></div>
+    <div class="classes" style="margin-top:0">{{#items}}<details><summary><h3>{{name}}</h3><span>{{text}}</span></summary><div><p class="de" lang="de">{{german}}</p>{{#translation}}<p>{{translation}}</p>{{/translation}}</div></details>{{/items}}</div>
+</div></section>
+{{/islessons}}
+{{#isroute}}
+<section class="band{{#tone}} band-{{tone}}{{/tone}}" id="route"><div class="wrap ask">
+    <div><h2>{{title}}</h2><p class="lead">{{text}}</p></div>
+    <ol class="route route-long" style="margin-top:0">{{#items}}<li class="n-{{nut}}{{#now}} is-now{{/now}}">{{> theme_nika/nut }}<b>{{name}}</b><span>{{status}}</span><p>{{text}}</p></li>{{/items}}</ol>
+</div></section>
+{{/isroute}}
+{{#iswalk}}
+<section class="band"><div class="wrap lesson">
+    <div><h2>{{title}}</h2><p class="lead">{{text}}</p></div>
+    <ol class="steps">{{#items}}<li><h3>{{name}}</h3><p>{{text}}</p>{{#german}}<p class="says" lang="de">{{german}}</p>{{/german}}</li>{{/items}}</ol>
+</div></section>
+{{/iswalk}}
+{{#issteps}}
+<section class="band"><div class="wrap lesson">
+    <div><h2>{{title}}</h2><p class="lead">{{text}}</p></div>
+    <ol class="steps">{{#items}}<li><h3>{{name}}</h3><p>{{text}}</p></li>{{/items}}</ol>
+</div></section>
+{{/issteps}}
+{{#isideas}}
+<section class="band{{#tone}} band-{{tone}}{{/tone}}"><div class="wrap"><h2>{{title}}</h2>
+    <div class="ideas">{{#items}}<div><h3>{{name}}</h3><p>{{text}}</p></div>{{/items}}</div>
+</div></section>
+{{/isideas}}
+{{#istext}}
+<section class="band{{#tone}} band-{{tone}}{{/tone}}"><div class="wrap lesson"><h2>{{title}}</h2><div class="prose">{{{html}}}</div></div></section>
+{{/istext}}
+{{#isteacher}}
+<section class="band band-sand"><div class="wrap first">
+    <div class="prose"><h1>{{title}}</h1><div class="prose" style="margin-top:1rem">{{{html}}}</div></div>
+    {{#photo}}<img class="teacher-photo" style="margin:0" src="{{{base}}}/img/teacher.webp" width="752" height="800" alt="{{title}}">{{/photo}}
+</div></section>
+{{/isteacher}}
+{{#isfaq}}
+<section class="band"><div class="wrap" style="display:grid;gap:3rem">
+    {{#groups}}<div class="ask"><h2>{{name}}</h2><div class="faq">{{#items}}<details><summary>{{question}}</summary><p>{{answer}}</p></details>{{/items}}</div></div>{{/groups}}
+</div></section>
+{{/isfaq}}
+{{#iscontacts}}
+<section class="band"><div class="wrap lesson contact">
+    <div><h1>{{title}}</h1><p class="lead">{{text}}</p></div>
+    <dl>{{#items}}<div><dt>{{name}}</dt><dd>{{#url}}<a href="{{{url}}}">{{text}}</a>{{/url}}{{^url}}{{text}}{{/url}}</dd></div>{{/items}}</dl>
+</div></section>
+{{/iscontacts}}
+{{#islegal}}
+<section class="band"><div class="wrap"><div class="legal">
+    <p class="note">{{#str}} site_draft, local_nika {{/str}}</p>
+    <div lang="de"><h1>{{title}}</h1>{{{html}}}</div>
+</div></div></section>
+{{/islegal}}
+{{/blocks}}
+{{#showfinal}}{{> theme_nika/site_final }}{{/showfinal}}

@@ -1,0 +1,39 @@
+#!/bin/bash
+# Возвращает школу из ночной копии: база, файлы, настройки. Нынешние данные заменяются.
+#   school-restore                  показать копии
+#   school-restore 2027-02-10       вернуть копию этого дня
+#   school-restore /путь/к/папке    вернуть копию, принесённую с другого сервера
+# На новом сервере сначала поставьте школу (bash install.sh) с теми же адресами, потом запустите это.
+set -euo pipefail
+umask 077
+root=/var/backups/school
+if [ $# -ne 1 ]; then
+    ls "$root"
+    exit 1
+fi
+folder=$1
+[ -d "$folder" ] || folder=$root/$1
+[ -f "$folder/SHA256SUMS" ] || { echo "В папке $folder нет целой копии." >&2; exit 1; }
+(cd "$folder" && sha256sum -c --quiet SHA256SUMS)
+started=$SECONDS
+
+systemctl stop cron livekit "$(systemctl list-units --plain --no-legend 'php*-fpm.service' | cut -d' ' -f1)"
+cd /
+# Пароль базы и адреса берутся из копии, вместе с config.php.
+find /var/moodledata -mindepth 1 -delete
+tar -xzpf "$folder/files.tar.gz" -C /
+# У нового сервера свой адрес, видеосервер должен знать его, а не прежний.
+address=$(cat /etc/school-address)
+sed -i -E "s/^( *)(node_ip|domain): .*/\1\2: $address/" /etc/livekit.yaml
+password=$(php -r 'define("ABORT_AFTER_CONFIG", true); define("CLI_SCRIPT", true); require "/var/www/moodle/config.php"; echo $CFG->dbpass;')
+runuser -u postgres -- psql -qv ON_ERROR_STOP=1 -v password="$password" <<'SQL'
+DROP DATABASE IF EXISTS moodle WITH (FORCE);
+ALTER ROLE moodle PASSWORD :'password';
+CREATE DATABASE moodle OWNER moodle ENCODING 'UTF8' TEMPLATE template0;
+SQL
+runuser -u postgres -- pg_restore --exit-on-error -d moodle < "$folder/database.dump"
+systemctl start "$(systemctl list-unit-files --plain --no-legend 'php*-fpm.service' | cut -d' ' -f1)" livekit cron
+systemctl restart caddy
+runuser -u www-data -- php /var/www/moodle/admin/cli/purge_caches.php
+runuser -u www-data -- php /var/www/moodle/public/local/nika/cli/check.php
+echo "Копия возвращена за $((SECONDS - started)) с."

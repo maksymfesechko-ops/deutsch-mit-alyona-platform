@@ -1,0 +1,11 @@
+{
+  "name": "deutsch-mit-alyona-build",
+  "private": true,
+  "license": "GPL-3.0-or-later",
+  "description": "Builds amd/build from amd/src",
+  "dependencies": {
+    "@babel/core": "8.1.9",
+    "@babel/plugin-transform-modules-amd": "8.1.5",
+    "terser": "5.51.4"
+  }
+}

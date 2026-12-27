@@ -1,0 +1,318 @@
+// The same font as on the website.
+@each $subset, $range in (
+    "cyrillic": "U+0301, U+0401-040C, U+040E-044F, U+0451-045C, U+045E-045F, U+0490-0491, U+2116",
+    "latin-ext": "U+0100-0130, U+0132-0151, U+0154-017F, U+1E9E, U+20BA-20BD",
+    "latin": "U+0000-00FF, U+0131, U+0152-0153, U+02C6, U+02DA, U+02DC, U+2009, U+2013-2014, U+2018-201E, U+2022, U+2026, U+20AC, U+2122, U+2191, U+2193, U+2212"
+) {
+    @font-face {
+        font-family: "Onest";
+        font-weight: 100 900;
+        font-display: swap;
+        src: url("[[font:theme|onest-#{$subset}-wght-normal.woff2]]") format("woff2");
+        unicode-range: unquote($range);
+    }
+}
+
+// Buttons as on the website: flat, 44 pixels and higher, orange only for the main step of a page.
+.btn { font-weight: 600; }
+.btn-primary, .btn-secondary, .btn-outline-secondary, .btn-cta { min-height: 2.75rem; display: inline-flex; align-items: center; justify-content: center; border-radius: $border-radius; }
+.btn-secondary, .btn-outline-secondary { background: $nk-paper; border: 1px solid $nk-field; color: $nk-navy; &:hover, &:focus, &:active { background: $nk-mist !important; border-color: $nk-navy !important; color: $nk-navy !important; } }
+.btn-cta { min-height: 3rem; padding: .7rem 1.375rem; background: $nk-orange; color: $nk-ink; &:hover, &:focus, &:active { background: $nk-orange-hover !important; color: $nk-ink !important; } &:disabled { background: $nk-orange; opacity: .6; } }
+.btn.d-none, .btn[hidden] { display: none !important; }
+
+.nika-wordmark { display: block; width: 11.875rem; height: auto; }
+
+// The nut.
+.nika-nut {
+    display: block;
+    overflow: visible;
+    .nut-half { transition: transform .45s cubic-bezier(.2, .9, .3, 1), opacity .3s .15s; transform-box: fill-box; }
+    .nut-left { transform-origin: 20% 90%; }
+    .nut-right { transform-origin: 80% 90%; }
+    .nut-shell { fill: $nk-green; }
+    .nut-shell.nut-shade { fill: #34823a; }
+    .nut-cap { fill: #7fb04a; }
+    .nut-cap.nut-shade { fill: #6f9f3f; }
+    .nut-stem { fill: none; stroke: #6b4a24; stroke-width: 6; stroke-linecap: round; }
+    .nut-shine { fill: none; stroke: #fff; stroke-opacity: .45; stroke-width: 6; stroke-linecap: round; }
+}
+.is-open > .nika-nut {
+    .nut-left { transform: translate(-34%, 4%) rotate(-24deg); }
+    .nut-right { transform: translate(34%, 4%) rotate(24deg); }
+}
+.nut-article { font-weight: 600; }
+.art-der { color: $nk-blue; }
+.art-die { color: $nk-red; }
+.art-das { color: $nk-green; }
+
+:focus-visible { outline: 3px solid $nk-blue; outline-offset: 3px; }
+
+// Course pages.
+#page-header h1, .course-section .sectionname, .course-section .sectionname a { color: $nk-navy; }
+.navbar.fixed-top { background: $nk-paper !important; border-bottom: 1px solid $nk-line; box-shadow: none; }
+
+@media (max-width: 480px) { .navbar .nika-wordmark { width: 7.375rem; } }
+.breadcrumb { max-width: calc(100vw - 4rem); overflow: hidden; .breadcrumb-item { flex: 0 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; } }
+
+// On phones the button covers the text; the lesson has its own back and next links.
+@media (max-width: 767px) { body[class*="path-mod-"] .drawer-left-toggle { display: none; } }
+
+// Login page.
+body.pagelayout-login #page .login-layout-left { background: $nk-sky; &::after { content: none; } }
+.nika-login-panel {
+    margin: auto; padding: 2rem; text-align: center;
+    a { text-decoration: none; } .nika-wordmark { width: min(100%, 21.25rem); margin: 0 auto 1rem; }
+    p { font-size: 1.125rem; margin: .5rem auto 1.5rem; }
+    img { width: min(100%, 26.25rem); height: auto; }
+}
+
+body.pagelayout-login #username, body.pagelayout-login #password { width: 100%; flex: 1 1 auto; }
+body.pagelayout-login .login-input-wrapper .input-group { flex-wrap: nowrap; #password { width: 1%; min-width: 0; } }
+
+// Lesson pages written for the course.
+.dma-task { background: $nk-sky; border-radius: .875rem; padding: 1.1rem 1.35rem; margin: 0 0 1.75rem; p:last-child { margin: 0; } }
+.dma-phrases { display: grid; grid-template-columns: max-content 1fr; gap: .55rem 1.75rem; margin: 0 0 2rem;
+    dt { font-weight: 600; color: $nk-navy; } dd { margin: 0; }
+}
+.dma-dialog { list-style: none; margin: 0 0 2rem; padding: 0; max-width: 40rem;
+    li { width: fit-content; max-width: 85%; margin: 0 0 .7rem; padding: .7rem 1rem; border-radius: .875rem; background: $nk-mist; }
+    li:nth-child(even) { margin-left: auto; background: $nk-sky; }
+    strong { display: block; font-size: .875rem; color: $nk-blue; }
+}
+@media (max-width: 600px) { .dma-phrases { grid-template-columns: 1fr; gap: .1rem; dd { margin-bottom: .75rem; } } }
+
+.nika-trial-image { display: block; width: min(100%, 26.25rem); height: auto; margin: 0 0 1.5rem; }
+
+// Trainer.
+.nika-trainer {
+    max-width: 40rem; margin: 0 auto; text-align: center;
+    .tr-nika { width: 11.875rem; height: auto; margin: 0 auto .75rem; }
+    @media (max-width: 600px) { .tr-nika { width: 6.5rem; margin-top: -2.5rem; } }
+    .tr-top { display: flex; justify-content: space-between; align-items: center; gap: 1rem; margin-bottom: 1.25rem; }
+    .tr-shelf { display: flex; gap: .4rem; flex-wrap: wrap;
+        i { width: 14px; height: 14px; border-radius: 50%; background: $nk-line; }
+        i.done { background: $nk-green; } i.again { background: $nk-orange; }
+    }
+    .tr-stage { background: $nk-sky; border-radius: 1.25rem; padding: 2rem 1.25rem; min-height: 25rem; display: grid; align-content: space-between; justify-items: center; gap: 1.25rem; }
+    .tr-prompt { font-size: 1.75rem; font-weight: 600; color: $nk-navy; margin: 0; line-height: 1.2; }
+    .tr-nut { position: relative; width: 9.375rem; border: 0; background: none; padding: 0; &:disabled { color: inherit; } }
+    .tr-nut .nika-nut { width: 100%; }
+    .tr-word {
+        position: absolute; left: 50%; top: 26%; transform: translateX(-50%) scale(.6); opacity: 0; z-index: 1; min-width: 11rem; width: max-content; max-width: 17rem;
+        background: #fff; border: 2px solid $nk-cream; border-radius: .875rem; padding: .7rem 1rem; font-size: 1.4rem; font-weight: 600; line-height: 1.2;
+        transition: transform .3s .08s, opacity .2s .08s;
+        small { display: block; font-size: .95rem; font-weight: 400; margin-top: .2rem; }
+    }
+    .tr-nut.is-open .tr-word { opacity: 1; transform: translateX(-50%); }
+    .tr-nut.is-shaking .nika-nut { animation: nika-shake .35s; }
+    .tr-example { min-height: 3em; margin: 0; span { display: block; } }
+    [hidden] { display: none !important; }
+    .tr-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: .75rem; min-height: 3.25rem; }
+    .tr-btn { min-width: 6rem; min-height: 3rem; padding: .7rem 1.25rem; border-radius: .75rem; border: 2px solid currentColor; background: #fff; font-weight: 600; font-size: 1.1rem; color: $nk-blue;
+        &:disabled { opacity: .4; }
+        &:hover { background: $nk-mist; } &.art-die { color: $nk-red; } &.art-das { color: $nk-green; }
+        &.solid { background: $nk-blue; border-color: $nk-blue; color: #fff; &:hover { background: $nk-navy; } }
+    }
+    .tr-done img { width: 12.5rem; height: auto; margin-bottom: 1rem; }
+}
+@keyframes nika-shake { 25% { transform: rotate(-9deg); } 50% { transform: rotate(8deg); } 75% { transform: rotate(-5deg); } }
+@media (prefers-reduced-motion: reduce) {
+    .nika-nut *, .tr-word { transition: none !important; animation: none !important; }
+    html { scroll-behavior: auto !important; }
+}
+
+// Trial lesson requests and the schedule.
+.nika-requests { article { border-top: 1px solid $nk-line; padding: 1.5rem 0 2rem; display: grid; gap: 1rem; justify-items: start; &.is-closed { opacity: .7; } > * { max-width: 100%; } }
+    header { display: flex; flex-wrap: wrap; gap: .25rem 1.5rem; align-items: baseline; h2 { font-size: 1.4rem; margin: 0; color: $nk-navy; } p { margin: 0; overflow-wrap: anywhere; } }
+    dl { display: flex; flex-wrap: wrap; gap: .75rem 2.5rem; margin: 0; dt { font-weight: 400; color: $nk-muted; } dd { margin: 0; font-weight: 500; overflow-wrap: anywhere; } }
+    form { display: flex; flex-wrap: wrap; gap: .75rem 1rem; align-items: end; label { margin: 0; } }
+    .next { width: min(100%, 44rem); } .done { margin: 0; font-weight: 500; }
+}
+.nika-schedule { > ul { list-style: none; margin: 0 0 2.5rem; padding: 0; } p { margin: 0; }
+    li { display: grid; grid-template-columns: 13rem minmax(0, 1fr) repeat(3, auto); gap: .5rem 1.25rem; align-items: center; padding: 1rem 0; border-top: 1px solid $nk-line; }
+    .when strong { display: block; font-size: 1.75rem; line-height: 1.1; color: $nk-navy; }
+    .add { background: $nk-sky; border-radius: .75rem; padding: 1.5rem; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem 1.5rem; h2, fieldset, button { grid-column: 1 / -1; justify-self: start; } h2 { font-size: 1.4rem; margin: 0; } legend { font-size: 1rem; } fieldset label { margin-right: 1rem; } > label { margin: 0; } }
+    @media (max-width: 760px) { li, .add { grid-template-columns: minmax(0, 1fr); justify-items: start; } .add > label { width: 100%; } }
+}
+
+// Live classroom.
+body.path-local-nika.pagelayout-embedded:has(.nika-class) { #page, #page-content, #region-main, [role="main"] { padding: 0; margin: 0; border: 0; max-width: none; height: auto; } #page-footer, .activity-navigation { display: none; } }
+.nika-class {
+    min-height: 100dvh; display: grid; grid-template-rows: auto minmax(0, 1fr); background: $nk-sky; color: $nk-ink;
+    [hidden] { display: none !important; }
+    > header { display: flex; align-items: center; gap: .5rem 1.5rem; flex-wrap: wrap; padding: .75rem clamp(1rem, 2.5vw, 2rem); img { display: block; width: 13.125rem; height: auto; } h1 { margin: 0; font-size: 1.2rem; color: $nk-navy; } p { margin: 0; } }
+    audio { display: none; }
+    &[data-state="room"] { position: fixed; inset: 0; min-height: 0; background: $nk-navy; > header { background: $nk-sky; } }
+}
+.cl-lobby { align-self: center; justify-self: center; width: min(100%, 65rem); padding: 1rem clamp(1rem, 3vw, 2rem) 3rem; display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: 2rem 3rem; align-items: center;
+    h2 { color: $nk-navy; font-size: 2rem; margin: 0 0 1.25rem; } h3 { font-size: 1rem; margin: 2rem 0 .25rem; }
+    label { display: block; font-weight: 500; margin: 0 0 1rem; } select { display: block; width: 100%; margin-top: .35rem; padding: .65rem .8rem; border: 1px solid $nk-field; border-radius: .625rem; background: #fff; color: inherit; }
+    [data-region="problem"] { background: $nk-sand; padding: .75rem 1rem; border-radius: .625rem; }
+    nav a { display: block; padding: .4rem 0; } nav a[aria-current] { color: $nk-ink; font-weight: 600; text-decoration: none; }
+}
+.cl-preview { position: relative; aspect-ratio: 4 / 3; border-radius: 1.25rem; overflow: hidden; background: $nk-navy; display: grid; place-items: center; video { display: none; width: 100%; height: 100%; object-fit: cover; transform: scaleX(-1); } img { height: 75%; width: auto; } &.has-video { video { display: block; } img { display: none; } } }
+.cl-level { height: 8px; border-radius: 4px; background: $nk-line; margin: -.4rem 0 1.25rem; overflow: hidden; i { display: block; height: 100%; width: 0; background: $nk-green; } }
+.cl-room { min-height: 0; display: grid; grid-template-columns: minmax(0, 1fr) minmax(20rem, 27vw); grid-template-rows: minmax(0, 1fr) auto; }
+.cl-stage { position: relative; min-height: 0; padding: 1rem; }
+.cl-tiles { height: 100%; display: grid; gap: .75rem; grid-auto-rows: minmax(0, 1fr);
+    &:not([data-count="1"]) { grid-template-columns: repeat(2, minmax(0, 1fr)); } &[data-count="5"], &[data-count="6"] { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    &.has-screen { --side: clamp(6rem, 14vw, 11.875rem); position: relative; grid-template-columns: var(--side); justify-content: end; align-content: start; grid-auto-rows: auto; overflow: auto;
+        .cl-tile:not(.is-screen) { aspect-ratio: 4 / 3; } .is-screen { position: absolute; inset: 0 calc(var(--side) + .75rem) 0 0; video { object-fit: contain; background: #000; } } }
+}
+.cl-tile { position: relative; overflow: hidden; border-radius: .875rem; background: #38409f; display: grid; place-items: center; min-height: 0; border: 3px solid transparent;
+    video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; display: none; } &.has-video { video { display: block; } .cl-initial { display: none; } } &.is-own video { transform: scaleX(-1); }
+    &.is-speaking { border-color: $nk-orange; } &.is-raised { border-color: #ffd34d; }
+    .cl-initial { font-size: 3.5rem; color: #fff; font-weight: 600; }
+    .cl-name { position: absolute; left: .6rem; bottom: .6rem; max-width: calc(100% - 1.2rem); padding: .25rem .65rem; border-radius: .5rem; background: rgba($nk-ink, .78); color: #fff; font-size: .95rem; line-height: 1.3; }
+    &.is-raised .cl-name { background: #ffd34d; color: $nk-ink; }
+    &.is-muted:not(.is-screen)::after { content: ""; position: absolute; right: .6rem; top: .6rem; width: 30px; height: 30px; border-radius: 50%; background: $nk-red url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='2' stroke-linecap='round'%3E%3Cpath d='M12 5a2.500 2.500 0 0 0-2.500 2.500V11a2.500 2.500 0 0 0 5 0V7.500A2.500 2.500 0 0 0 12 5zM7 11a5 5 0 0 0 10 0M12 16v3M5 4l14 16'/%3E%3C/svg%3E") center / 22px no-repeat; }
+}
+.cl-wait { position: absolute; top: 1.75rem; left: 50%; transform: translateX(-50%); z-index: 1; margin: 0; padding: .5rem 1.1rem; border-radius: 2rem; background: $nk-orange; font-weight: 600; white-space: nowrap; }
+.cl-side { min-height: 0; background: #fff; display: grid; grid-template-rows: auto minmax(0, 1fr); grid-row: 1 / 3; grid-column: 2;
+    [data-panel] { min-height: 0; overflow: auto; padding: 1rem 1.25rem; } h3 { font-size: 1.1rem; color: $nk-navy; } h4 { font-size: 1rem; } .dma-phrases { grid-template-columns: minmax(0, 1fr); gap: 0; dd { margin-bottom: .6rem; } }
+    label { font-weight: 500; margin-bottom: 1rem; display: block; } select { display: block; width: 100%; margin-top: .35rem; padding: .55rem .7rem; border: 1px solid $nk-field; border-radius: .625rem; background: #fff; color: inherit; }
+    [data-panel="board"] { padding: 0; } textarea { display: block; width: 100%; height: 100%; border: 0; resize: none; padding: 1.25rem; font-size: 1.4rem; line-height: 1.5; font-weight: 500; color: $nk-navy; background: #fff; &::placeholder { color: $nk-muted; font-weight: 400; font-size: 1.1rem; } &:focus-visible { outline-offset: -3px; } }
+    [data-panel="chat"] { display: grid; grid-template-rows: minmax(0, 1fr) auto; } ul[data-region="messages"] { list-style: none; margin: 0; padding: 0; overflow: auto; li { margin: 0 0 .75rem; overflow-wrap: anywhere; strong { display: block; font-size: .875rem; color: $nk-blue; } &.is-own strong { color: $nk-muted; } } }
+    form { display: flex; gap: .5rem; padding-top: .75rem; input { flex: 1; min-width: 0; padding: .6rem .8rem; border: 1px solid $nk-field; border-radius: .625rem; font-size: 1rem; } button { border: 0; border-radius: .625rem; background: $nk-blue; color: #fff; font-weight: 600; padding: .6rem 1rem; } }
+}
+.cl-tabs { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); border-bottom: 1px solid $nk-line;
+    button { position: relative; border: 0; background: none; color: inherit; padding: .9rem .5rem; font-weight: 500; &[aria-selected="true"] { color: $nk-blue; font-weight: 600; box-shadow: inset 0 -3px $nk-blue; } &.has-news::after { content: ""; position: absolute; top: .8rem; margin-left: .3rem; width: 9px; height: 9px; border-radius: 50%; background: $nk-orange; } &:focus-visible { outline-offset: -3px; } }
+}
+.cl-bar { display: flex; justify-content: center; gap: .6rem; padding: 0 1rem 1rem;
+    button { width: 5.75rem; padding: .5rem .25rem; border: 0; border-radius: .875rem; background: #38409f; color: #fff; font-size: .875rem; &:hover { background: #4750b5; } &:disabled { opacity: .5; } &[aria-pressed="true"] { background: #fff; color: $nk-navy; } }
+    svg { display: block; margin: 0 auto .15rem; width: 26px; height: 26px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; } [aria-pressed="true"] .off { display: none; }
+    [data-action="leave"] { background: $nk-red; &:hover { background: #b51b22; } }
+}
+@media (max-width: 860px) {
+    .cl-lobby { grid-template-columns: minmax(0, 1fr); h2 { font-size: 1.6rem; } }
+    .nika-class > header { gap: .25rem 1rem; img { width: 9.375rem; } h1 { font-size: 1rem; } }
+    .cl-room { grid-template-columns: minmax(0, 1fr); grid-template-rows: minmax(0, 1fr) minmax(0, 1fr) auto; } .cl-stage { padding: .5rem; } .cl-tiles { gap: .4rem; &[data-count="5"], &[data-count="6"] { grid-template-columns: repeat(2, minmax(0, 1fr)); } } .cl-tile .cl-name { font-size: .8rem; left: .35rem; bottom: .35rem; }
+    .cl-side { grid-row: auto; grid-column: 1; textarea { font-size: 1.15rem; padding: 1rem; } } .cl-tabs button { padding: .65rem .25rem; }
+    .cl-bar { padding: .5rem; gap: .35rem; button { flex: 1; width: auto; min-width: 0; font-size: .75rem; padding: .4rem 0; span { display: block; overflow: hidden; text-overflow: ellipsis; } } }
+}
+
+
+// Screens. The whole design is in rem, so on big monitors it grows together with the text.
+@media (min-width: 1680px) { html { font-size: 112.5%; } }
+@media (min-width: 2200px) { html { font-size: 137.5%; } }
+
+// Links that stand alone are easy to hit with a finger.
+.nika-login-panel a { display: inline-block; padding-block: .5rem; }
+.navbar .navbar-brand { min-height: 2.75rem; }
+
+// My courses: the school has one programme, so there is nothing to filter or sort.
+.block_myoverview {
+    [data-region="filter"], .card-title, .coursecategory, .categoryname, .course-category { display: none !important; }
+    .courseimage, .card-img, .card-img-top { background: $nk-sky url([[pix:theme|nika-deutsch]]) center / contain no-repeat !important; }
+}
+
+// The course: cards inside cards leave no room for the text on a phone.
+@media (max-width: 767px) {
+    #page.drawers .main-inner { padding-inline: 1rem; }
+    .pagelayout-course, .pagelayout-incourse { #page.drawers .activity-header { margin-inline: 0; } }
+    .course-content .course-section .course-section { margin-inline: -.75rem; }
+    .course-content .activity-item { padding-inline: .5rem; }
+    .path-mod #region-main .box, .path-mod [role="main"] > .py-3 { padding-inline: 0 !important; }
+}
+
+@media (max-width: 991px) {
+    // Nika welcomes on small screens too, only in one line above the form.
+    body.pagelayout-login #page .login-layout-left { display: flex !important; position: static; height: auto; min-height: 0; padding: 0; }
+    body.pagelayout-login .login-layout-right { min-height: 0; padding: 2rem 1rem; }
+    body.pagelayout-login #page-content { align-content: start; }
+    .nika-login-panel { display: grid; grid-template-columns: auto auto; align-items: center; gap: 0 1rem; padding: .75rem 1rem; p { display: none; } img { width: 6.5rem; } .nika-wordmark { width: 11rem; margin: 0; } }
+    body.pagelayout-login .login-container { max-width: 30rem; margin-inline: auto; }
+}
+
+@media (max-width: 760px) {
+    .nika-schedule li { grid-template-columns: minmax(0, 1fr) auto; justify-items: stretch;
+        .when { grid-area: 1 / 1; } > p:nth-child(2) { grid-area: 2 / 1; } > a.btn { grid-area: 1 / 2; } > a:not(.btn) { grid-area: 3 / 1; padding: .5rem 0; } > form { grid-area: 3 / 2; justify-self: end; }
+    }
+    .nika-schedule .add > label > * { width: 100%; }
+    .nika-requests form { width: 100%; label, label > *, button { width: 100%; } }
+    .nika-requests .btn { width: 100%; }
+}
+.nika-schedule, .nika-requests { .btn { min-height: 2.75rem; display: inline-grid; place-items: center; } .form-select, .form-control:not(textarea) { min-height: 2.75rem; } }
+
+@media (max-width: 600px) {
+    .nika-trainer .tr-top { display: grid; gap: .9rem; select { width: 100%; } }
+    .nika-trainer .tr-shelf { flex-wrap: nowrap; i { flex: 0 1 14px; aspect-ratio: 1; height: auto; } }
+    .nika-trainer .tr-stage { padding-inline: .75rem; min-height: 22rem; }
+    .nika-trainer .tr-actions { flex-wrap: nowrap; width: 100%; gap: .5rem; .tr-btn { flex: 1 1 0; min-width: 0; padding-inline: .5rem; } }
+}
+// A phone on its side: everything has to fit into a low window.
+@media (max-height: 500px) and (orientation: landscape) {
+    .cl-lobby { grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr); gap: 1rem 1.5rem; padding-block: .25rem 1rem; align-items: start; h2 { font-size: 1.25rem; margin-bottom: .75rem; } }
+    .nika-class > header { padding-block: .35rem; }
+    .cl-room { grid-template-columns: minmax(0, 1fr) minmax(0, 17rem); grid-template-rows: minmax(0, 1fr) auto; }
+    .cl-stage { padding: .4rem; } .cl-side { grid-row: 1 / 3; grid-column: 2; } .cl-tabs button { padding: .45rem .25rem; }
+    .cl-tiles { gap: .35rem; } .cl-side textarea { font-size: 1.05rem; padding: .75rem; }
+    .cl-bar { padding: .3rem; gap: .3rem; button { flex: 1; width: auto; min-width: 0; padding: .3rem 0; font-size: 0; } svg { margin: 0 auto; } }
+    .nika-trainer { .tr-nika { display: none; } .tr-stage { min-height: 0; grid-template-columns: auto minmax(0, 1fr); padding: 1rem; } }
+}
+// A tablet: the camera picture must not push the button off the screen.
+@media (min-width: 600px) and (max-width: 860px) and (min-height: 501px) { .cl-preview { max-height: 45dvh; width: 100%; } }
+// Small pictures beside a shared screen: one line for the name.
+.cl-tiles.has-screen .cl-tile:not(.is-screen) .cl-name { left: .3rem; bottom: .3rem; max-width: calc(100% - .6rem); padding: .15rem .4rem; font-size: .8rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+// The first page after logging in.
+.nika-today {
+    margin-block: 1.5rem 2rem;
+    h1 { color: $nk-navy; margin: 0 0 1.25rem; }
+    .today-next { background: $nk-navy; color: #fff; border-radius: 1rem; padding: 1.5rem; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 1.25rem 2rem;
+        p { margin: 0; } strong { display: block; font-size: 1.6rem; line-height: 1.25; margin: .25rem 0; } }
+    ul { list-style: none; margin: .5rem 0 0; padding: 0; } li + li { border-top: 1px solid $nk-line; }
+    li a { display: grid; gap: .1rem; padding: 1rem .25rem; color: $nk-ink; text-decoration: none; b { color: $nk-blue; font-size: 1.1rem; font-weight: 600; } &:hover b, &:focus-visible b { text-decoration: underline; } }
+}
+
+@media (max-width: 767px) {
+    // Messages: Moodle keeps the list and the talk side by side, which is unreadable on a phone.
+    .message-app.main .row { display: flex; flex-direction: column; flex-wrap: nowrap;
+        > * { width: 100%; } > .col-8 { order: -1; height: 65dvh; flex: none; &:not(:has([data-region="body-container"] > :not(.hidden))) { display: none !important; } } }
+    // On a phone the path is only one step back.
+    #page-navbar .breadcrumb-item { display: none; &:nth-last-child(2) { display: flex; &::before { content: "\2190\00a0"; padding: 0; float: none; } a { max-width: none; } } }
+    .nika-trainer .tr-actions .tr-btn { font-size: .95rem; padding-inline: .25rem; }
+}
+
+// Frame of the student area: the same white page as the website, without cards around cards.
+body:not(.pagelayout-login):not(.pagelayout-embedded) { background: $nk-paper; #page { background: $nk-paper; } }
+body:not(.limitedwidth):not(.pagelayout-course):not(.pagelayout-incourse) #page.drawers .main-inner { max-width: 73rem; }
+.nika-page, .path-local-nika.pagelayout-standard { #page.drawers .main-inner { max-width: 64rem !important; } }
+body:has(.nika-today) .block_myoverview { display: none; }
+.btn-footer-popover { display: none !important; }
+.pagelayout-standard, .pagelayout-mycourses, .pagelayout-course, .pagelayout-incourse { #page.drawers .main-inner { border: 0; box-shadow: none; } }
+#page-footer { background: $nk-paper; border-top: 0; .footer-section { border: 0 !important; padding-block: 0 !important; } .footer-support-link, .logininfo, .tool_usertours-resettourcontainer, .tool_dataprivacy { display: none; } }
+
+// The school's own pages.
+.nk-lead { font-size: 1.125rem; max-width: 46rem; }
+.nk-test { background: $nk-red; color: #fff; font-weight: 600; padding: .75rem 1rem; border-radius: .625rem; }
+.nk-part { padding: 1.5rem 0; border-top: 1px solid $nk-line; > h2, .nk-head h2 { font-size: 1.375rem; color: $nk-navy; margin: 0 0 .75rem; } > h3 { font-size: 1.125rem; } }
+.nk-head { display: flex; flex-wrap: wrap; align-items: center; gap: .35rem 1.25rem; margin-bottom: .75rem; h2, p { margin: 0 !important; } .btn { margin-left: auto; } }
+.nk-box { background: $nk-mist; border-radius: .875rem; padding: 1rem 1.25rem; margin: 0 0 1rem; h2, h3 { font-size: 1.125rem; color: $nk-navy; margin: 0 0 .35rem; } p:last-child, ul { margin: 0; }
+    a { display: inline-block; padding-block: .3rem; } }
+.nk-todo { background: $nk-sand; ul { padding-left: 1.1rem; } }
+details { > summary { cursor: pointer; font-weight: 600; color: $nk-blue; min-height: 2.75rem; display: flex; align-items: center; gap: .5rem; list-style: none; &::-webkit-details-marker { display: none; } &::before { content: "+"; font-size: 1.35rem; line-height: 1; width: 1rem; } } &[open] > summary::before { content: "\2212"; } }
+.nk-form { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr)); gap: 1rem 1.25rem; align-items: end; max-width: 46rem; padding-block: .5rem;
+    label { margin: 0; font-weight: 500; > * { margin-top: .3rem; } } .wide { grid-column: 1 / -1; } .btn { justify-self: start; } .form-control:not(textarea), .form-select { min-height: 2.75rem; } }
+.nk-buttons { display: flex; flex-wrap: wrap; gap: .75rem; margin-top: .75rem; .btn-link { min-height: 2.75rem; } }
+.nk-state { display: inline-block; padding: .15rem .6rem; border-radius: 1rem; background: $nk-sky; color: $nk-navy; font-size: .9375rem; font-weight: 500;
+    &.is-pass { background: $nk-green-soft; color: #205c25; } &.is-fail { background: $nk-red-soft; color: #97141d; } &.is-blocked { background: $nk-sand; color: #7a3900; } }
+.nk-figures { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 9rem), 1fr)); gap: 1.25rem 1.5rem; margin: 0 0 1.75rem;
+    > div { display: flex; flex-direction: column-reverse; justify-content: flex-end; } dt { font-weight: 400; color: $nk-muted; } dd { margin: 0; font-size: 1.625rem; font-weight: 600; line-height: 1.2; color: $nk-navy; font-variant-numeric: tabular-nums; }
+    small { color: $nk-muted; font-size: .9375rem; font-weight: 400; } }
+.nk-rows { list-style: none; margin: 0; padding: 0; li { display: flex; justify-content: space-between; gap: .5rem 1.5rem; padding: .7rem 0; border-top: 1px solid $nk-line; > :first-child { min-width: 0; overflow-wrap: anywhere; } > :last-child { flex: none; max-width: 45%; text-align: right; font-weight: 500; } } li:first-child { border-top: 0; } form { display: inline; } }
+.nk-links { list-style: none; margin: 0 0 .5rem; padding: 0; display: flex; flex-wrap: wrap; gap: 0 1.5rem; a { display: inline-block; padding: .45rem 0; } }
+#region-main .nk-table { width: 100%; border-collapse: collapse; margin: 0; &, thead, tbody, tr, th, td { border: 0; background: none; } th, td { text-align: left; padding: .75rem 1rem .75rem 0; border-top: 1px solid $nk-line; vertical-align: top; } thead th { border: 0; font-weight: 400; color: $nk-muted; } tbody th { font-weight: 600; } td { font-variant-numeric: tabular-nums; } }
+@media (max-width: 760px) { #region-main .nk-table { thead { position: absolute; clip-path: inset(50%); height: 1px; overflow: hidden; } tr, th, td { display: block; border: 0; padding: .2rem 0; } tr { border-top: 1px solid $nk-line; padding: .75rem 0; }
+    td { display: flex; justify-content: space-between; gap: 1rem; text-align: right; &:empty { display: none; } &::before { content: attr(data-name); color: $nk-muted; text-align: left; } } } }
+.nk-mistake { border-left: 0; padding: .9rem 0; border-top: 1px solid $nk-line; max-width: 46rem; p { margin: 0 0 .25rem; } .was { color: $nk-red; } .right { color: #205c25; font-weight: 500; } a { display: inline-block; padding: .4rem 0; } }
+.nk-advice { display: flex; align-items: center; gap: 1rem; background: $nk-sky; border-radius: .875rem; padding: .75rem 1.25rem; max-width: 46rem; img { flex: none; object-fit: contain; } }
+.nk-bars { list-style: none; margin: 0; padding: 0; max-width: 40rem; li { display: grid; grid-template-columns: minmax(8rem, 14rem) 1fr 2rem; align-items: center; gap: 1rem; padding: .35rem 0; } i { height: .75rem; border-radius: .4rem; background: $nk-blue; } b { text-align: right; } }
+.nk-text { max-width: 46rem; }
+
+// What students do not need: the empty first section, the conditions behind every tick, the course menu with one real entry.
+.course-section[data-number="0"]:not(:has(.activity)), .courseindex-section[data-number="0"]:not(:has(.courseindex-item[data-for="cm"])) { display: none !important; }
+.activity-header .activity-information { display: none; }
+.secondary-navigation:not(:has([data-key="editsettings"], [data-key="modedit"])) { display: none; }
+@media (max-width: 767px) { #page-navbar { margin-left: 0; padding-left: 0; .breadcrumb { margin: 0; padding: 0; max-width: 100%; } .breadcrumb-item { padding: 0; } } }
+#region-main p a:not(.btn):not(.dropdown-item), #page-footer a { text-decoration: underline; }

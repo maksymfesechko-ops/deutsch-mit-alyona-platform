@@ -1,0 +1,21 @@
+{{!
+    @template local_nika/materials
+
+    Lessons waiting for the teacher.
+
+    Example context (json):
+    {"waiting": "2 lessons wait", "materials": [{"id": 1, "name": "1. Introductions", "approved": false, "state": "Draft", "open": false, "parts": [{"name": "Practice", "url": "#"}], "plan": "", "mayapprove": true}]}
+}}
+<p class="nk-lead">{{#str}} material_intro, local_nika {{/str}}{{#waiting}} <b>{{waiting}}</b>{{/waiting}}</p>
+{{#materials}}
+<section class="nk-part" id="material-{{id}}">
+    <div class="nk-head"><h2>{{name}}</h2><p><span class="nk-state is-{{#approved}}pass{{/approved}}{{^approved}}blocked{{/approved}}">{{state}}</span>{{#open}} <span class="nk-state is-pass">{{#str}} material_isopen, local_nika {{/str}}</span>{{/open}}{{#reserve}} <span class="nk-state">{{#str}} material_reserve, local_nika {{/str}}</span>{{/reserve}}</p></div>
+    <ul class="nk-links">{{#parts}}<li><a href="{{{url}}}">{{name}}</a></li>{{/parts}}</ul>
+    {{#plan}}<details><summary>{{#str}} material_plan, local_nika {{/str}}</summary><div class="nk-text">{{{plan}}}</div></details>{{/plan}}
+    {{#listening}}<details><summary>{{#str}} material_listening, local_nika {{/str}}</summary><div class="nk-text">{{{listening}}}</div></details>{{/listening}}
+    {{#mayapprove}}<form method="post" action="{{{action}}}" class="nk-buttons"><input type="hidden" name="sesskey" value="{{sesskey}}"><input type="hidden" name="id" value="{{id}}">
+        {{^approved}}<button class="btn btn-primary" name="do" value="approve">{{#str}} material_approve, local_nika {{/str}}</button>{{/approved}}
+        {{#approved}}{{^open}}<button class="btn btn-primary" name="do" value="open">{{#str}} material_open, local_nika {{/str}}</button>{{/open}}{{#open}}<button class="btn btn-secondary" name="do" value="close">{{#str}} material_close, local_nika {{/str}}</button>{{/open}}<button class="btn btn-link" name="do" value="withdraw">{{#str}} material_withdraw, local_nika {{/str}}</button>{{/approved}}
+    </form>{{/mayapprove}}
+</section>
+{{/materials}}

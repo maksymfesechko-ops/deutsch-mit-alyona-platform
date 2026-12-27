@@ -1,0 +1,10 @@
+{
+  "name": "deutsch-mit-alyona-e2e",
+  "private": true,
+  "license": "GPL-3.0-or-later",
+  "description": "Checks of the running school in Chrome",
+  "dependencies": {
+    "axe-core": "4.14.1",
+    "playwright-core": "1.66.1"
+  }
+}

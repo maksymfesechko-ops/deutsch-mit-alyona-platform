@@ -1,0 +1,66 @@
+{{!
+    @template local_nika/classroom
+
+    Live lesson: video of everyone, a shared board, lesson material and chat.
+
+    Example context (json):
+    {
+        "ready": false, "teacher": true, "next": "Tuesday, 19:00", "hasrooms": true, "courseurl": "#", "brandurl": "#", "nikaurl": "#", "roomname": "Group",
+        "rooms": [{"name": "Group", "url": "#", "current": true}], "lessons": [{"number": 1, "name": "Introductions"}], "config": "{}"
+    }
+}}
+<div class="nika-class" data-region="nika-classroom" data-config="{{config}}" data-state="lobby">
+    <header>
+        <a href="{{{courseurl}}}"><img src="{{{brandurl}}}" width="854" height="136" alt="Deutsch mit Alyona"></a>
+        <h1>{{roomname}}</h1>
+        <p data-region="status" role="status"></p>
+    </header>
+
+    <section class="cl-lobby" data-region="lobby">
+        <div class="cl-preview"><video data-region="preview" muted playsinline autoplay></video><img src="{{{nikaurl}}}" alt=""></div>
+        <div>
+            <h2>{{#str}} classroom_lobby, local_nika {{/str}}</h2>
+            {{#next}}<p class="cl-next"><b>{{#str}} classroom_next, local_nika {{/str}}</b> {{next}}</p>{{/next}}
+            {{#ready}}
+            <label>{{#str}} classroom_microphone, local_nika {{/str}}<select data-region="microphones" id="cl-mic"></select></label>
+            <div class="cl-level" aria-hidden="true"><i data-region="level"></i></div>
+            <label>{{#str}} classroom_camera, local_nika {{/str}}<select data-region="cameras" id="cl-cam"></select></label>
+            <p data-region="problem" role="alert" hidden></p>
+            <button type="button" class="btn btn-cta" data-action="join" disabled>{{#str}} classroom_join, local_nika {{/str}}</button>
+            {{/ready}}
+            {{^ready}}<p>{{#str}} classroom_notset, local_nika {{/str}}</p>{{/ready}}
+            {{#hasrooms}}<nav aria-label="{{#str}} classroom_rooms, local_nika {{/str}}"><h3>{{#str}} classroom_rooms, local_nika {{/str}}</h3>
+                {{#rooms}}<a href="{{{url}}}"{{#current}} aria-current="page"{{/current}}>{{name}}</a>{{/rooms}}
+            </nav>{{/hasrooms}}
+        </div>
+    </section>
+
+    <section class="cl-room" data-region="room" hidden>
+        <div class="cl-stage">
+            <div class="cl-tiles" data-region="tiles"></div>
+            <p class="cl-wait" data-region="wait"></p>
+        </div>
+        <aside class="cl-side">
+            <div class="cl-tabs" role="tablist">
+                <button type="button" role="tab" data-tab="board" aria-selected="true">{{#str}} classroom_board, local_nika {{/str}}</button>
+                <button type="button" role="tab" data-tab="lesson" aria-selected="false">{{#str}} classroom_lesson, local_nika {{/str}}</button>
+                <button type="button" role="tab" data-tab="chat" aria-selected="false">{{#str}} classroom_chat, local_nika {{/str}}</button>
+            </div>
+            <div data-panel="board" role="tabpanel">
+                <textarea data-region="board" id="cl-board" maxlength="4000" lang="de" spellcheck="false" aria-label="{{#str}} classroom_board, local_nika {{/str}}"
+                    placeholder="{{#teacher}}{{#str}} classroom_boardteacher, local_nika {{/str}}{{/teacher}}{{^teacher}}{{#str}} classroom_boardstudent, local_nika {{/str}}{{/teacher}}"{{^teacher}} readonly{{/teacher}}></textarea>
+            </div>
+            <div data-panel="lesson" role="tabpanel" hidden>
+                {{#teacher}}<label>{{#str}} classroom_showlesson, local_nika {{/str}}<select data-region="lessons" id="cl-lesson"><option value="0"></option>{{#lessons}}<option value="{{number}}">{{number}}. {{name}}</option>{{/lessons}}</select></label>{{/teacher}}
+                <div data-region="material"><p>{{#str}} classroom_nolesson, local_nika {{/str}}</p></div>
+            </div>
+            <div data-panel="chat" role="tabpanel" hidden>
+                <ul data-region="messages" aria-live="polite"></ul>
+                <form data-region="chatform"><input type="text" id="cl-text" maxlength="500" autocomplete="off" aria-label="{{#str}} classroom_message, local_nika {{/str}}" placeholder="{{#str}} classroom_message, local_nika {{/str}}"><button>{{#str}} classroom_send, local_nika {{/str}}</button></form>
+            </div>
+        </aside>
+        <div class="cl-bar">
+            <button type="button" data-action="mic" aria-pressed="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a3 3 0 0 0-3 3v5a3 3 0 0 0 6 0V6a3 3 0 0 0-3-3zM5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21"/><path class="off" d="M4 3l16 18"/></svg><span>{{#str}} classroom_mic, local_nika {{/str}}</span></button><button type="button" data-action="cam" aria-pressed="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7h11v10H3zM14 10.5l6-3.5v10l-6-3.5"/><path class="off" d="M4 3l16 18"/></svg><span>{{#str}} classroom_cam, local_nika {{/str}}</span></button><button type="button" data-action="screen" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5h18v11H3zM8 20h8M12 13V8m-2.5 2L12 7.5 14.5 10"/></svg><span>{{#str}} classroom_screen, local_nika {{/str}}</span></button><button type="button" data-action="hand" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 12V5.5a1.5 1.5 0 0 1 3 0V11V4.5a1.5 1.5 0 0 1 3 0V11V6a1.5 1.5 0 0 1 3 0v8a7 7 0 0 1-7 7c-3 0-4.500-1.500-6-4l-2-3.500a1.500 1.500 0 0 1 2.500-1.500L8 14z"/></svg><span>{{#str}} classroom_hand, local_nika {{/str}}</span></button><button type="button" data-action="leave" ><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 4H4v16h6M9 12h12m-4-4 4 4-4 4"/></svg><span>{{#str}} classroom_leave, local_nika {{/str}}</span></button>
+        </div>
+    </section>
+</div>

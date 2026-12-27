@@ -1,0 +1,20 @@
+{{!
+    @template local_nika/money
+
+    All orders and the balance of the school.
+
+    Example context (json):
+    {"test": true, "figures": [], "orders": [], "refunds": [], "unbalanced": 0, "closed": "", "exporturl": "#"}
+}}
+{{#test}}<p class="nk-test">{{#str}} money_test, local_nika {{/str}}</p>{{/test}}
+{{#unbalanced}}<p class="nk-test">{{#str}} money_unbalanced, local_nika {{/str}}: {{unbalanced}}</p>{{/unbalanced}}
+<dl class="nk-figures">{{#figures}}<div><dt>{{name}}</dt><dd>{{#url}}<a href="{{{url}}}">{{value}}</a>{{/url}}{{^url}}{{value}}{{/url}}</dd></div>{{/figures}}</dl>
+{{#refunds.0}}<section class="nk-box nk-todo"><h2>{{#str}} money_refunds, local_nika {{/str}}</h2><ul>{{#refunds}}<li><a href="{{{url}}}">{{text}}</a></li>{{/refunds}}</ul></section>{{/refunds.0}}
+<section class="nk-part"><h2>{{#str}} money_orders, local_nika {{/str}}</h2>
+    <table class="nk-table"><thead><tr><th>{{#str}} money_number, local_nika {{/str}}</th><th>{{#str}} students_name, local_nika {{/str}}</th><th>{{#str}} money_group, local_nika {{/str}}</th><th>{{#str}} col_status, local_nika {{/str}}</th><th>{{#str}} money_price, local_nika {{/str}}</th><th>{{#str}} money_net, local_nika {{/str}}</th><th>{{#str}} money_debt, local_nika {{/str}}</th></tr></thead>
+        <tbody>{{#orders}}<tr><th scope="row"><a href="{{{url}}}">{{number}}</a></th><td data-name="{{#str}} students_name, local_nika {{/str}}">{{person}}</td><td data-name="{{#str}} money_group, local_nika {{/str}}">{{group}}</td><td data-name="{{#str}} col_status, local_nika {{/str}}">{{status}}</td><td data-name="{{#str}} money_price, local_nika {{/str}}">{{price}}</td><td data-name="{{#str}} money_net, local_nika {{/str}}">{{net}}</td><td data-name="{{#str}} money_debt, local_nika {{/str}}">{{debt}}</td></tr>{{/orders}}</tbody></table>
+    {{^orders}}<p>{{#str}} money_noorders, local_nika {{/str}}</p>{{/orders}}
+</section>
+<details class="nk-box"><summary>{{#str}} money_addexpense, local_nika {{/str}}</summary><form method="post" action="{{{action}}}" class="nk-form"><input type="hidden" name="sesskey" value="{{sesskey}}"><label>{{#str}} money_amount, local_nika {{/str}}<input class="form-control" name="amount" inputmode="decimal" value="" required></label><label>{{#str}} money_receipt, local_nika {{/str}}<input class="form-control" name="reference" maxlength="80" required></label><label>{{#str}} money_reasonfield, local_nika {{/str}}<input class="form-control" name="reason" maxlength="255" required></label><button class="btn btn-primary" name="do" value="expense">{{#str}} money_book, local_nika {{/str}}</button></form></details>
+<details class="nk-box"><summary>{{#str}} money_close, local_nika {{/str}}</summary><p>{{closed}} {{#str}} money_closetext, local_nika {{/str}}</p><form method="post" action="{{{action}}}" class="nk-form"><input type="hidden" name="sesskey" value="{{sesskey}}"><label>{{#str}} money_until, local_nika {{/str}}<input class="form-control" type="date" name="until" required></label><button class="btn btn-secondary" name="do" value="close">{{#str}} money_close, local_nika {{/str}}</button></form></details>
+<p><a href="{{{exporturl}}}">{{#str}} money_export, local_nika {{/str}}</a></p>

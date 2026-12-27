@@ -1,0 +1,38 @@
+{{!
+    @template local_nika/schedule
+
+    Schedule of live lessons. Teachers can add and delete lessons.
+
+    Example context (json):
+    {
+        "teacher": true, "action": "#", "sesskey": "x",
+        "upcoming": [{"id": 1, "day": "Tuesday, 9 February 2027", "time": "19:00", "name": "1. Introductions", "who": "Group lesson", "url": "#"}],
+        "people": [{"id": "g1", "name": "START 1"}], "most": 10, "lessons": [{"number": 1, "name": "Introductions"}],
+        "weekdays": [{"number": 2, "name": "Tue", "checked": true}]
+    }
+}}
+<div class="nika-schedule">
+    <ul>
+        {{#upcoming}}
+        <li>
+            <p class="when"><strong>{{time}}</strong>{{day}}</p>
+            <p><b>{{name}}</b><br>{{who}}</p>
+            <a class="btn btn-secondary" href="{{{url}}}">{{#str}} classroom, local_nika {{/str}}</a>
+            {{#teacher}}<a href="{{{recordurl}}}">{{#str}} lesson_record, local_nika {{/str}}</a><form method="post" action="{{{action}}}"><input type="hidden" name="sesskey" value="{{sesskey}}"><button class="btn btn-link" name="delete" value="{{id}}" aria-label="{{#str}} delete, core {{/str}}: {{day}}, {{name}}">{{#str}} delete, core {{/str}}</button></form>{{/teacher}}
+        </li>
+        {{/upcoming}}
+        {{^upcoming}}<li><p>{{#str}} schedule_empty, local_nika {{/str}}</p></li>{{/upcoming}}
+    </ul>
+    {{#teacher}}
+    <form method="post" action="{{{action}}}" class="add">
+        <h2>{{#str}} schedule_add, local_nika {{/str}}</h2>
+        <input type="hidden" name="sesskey" value="{{sesskey}}">
+        <label>{{#str}} schedule_who, local_nika {{/str}}<select name="who" class="form-select">{{#people}}<option value="{{id}}">{{name}}</option>{{/people}}</select></label>
+        <label>{{#str}} schedule_first, local_nika {{/str}}<select name="number" class="form-select">{{#lessons}}<option value="{{number}}">{{number}}. {{name}}</option>{{/lessons}}</select></label>
+        <label>{{#str}} schedule_start, local_nika {{/str}}<input type="datetime-local" name="start" class="form-control" required></label>
+        <label>{{#str}} schedule_count, local_nika {{/str}}<input type="number" name="count" class="form-control" min="1" max="{{most}}" value="1" required></label>
+        <fieldset><legend>{{#str}} schedule_days, local_nika {{/str}}</legend>{{#weekdays}}<label><input type="checkbox" name="weekdays[]" value="{{number}}"{{#checked}} checked{{/checked}}> {{name}}</label>{{/weekdays}}</fieldset>
+        <button class="btn btn-primary">{{#str}} add, core {{/str}}</button>
+    </form>
+    {{/teacher}}
+</div>

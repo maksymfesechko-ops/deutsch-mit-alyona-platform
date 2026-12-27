@@ -1,0 +1,55 @@
+{{!
+    @template local_nika/trainer
+
+    Word trainer: pick the article to crack the nut.
+
+    Example context (json):
+    {
+        "deckname": "Lesson 1", "severaldecks": false, "decks": [], "hascards": true,
+        "cards": "[]", "dots": [{}], "pageurl": "#", "nikaurl": "#", "doneurl": "#", "coursesurl": "#"
+    }
+}}
+<div class="nika-trainer" data-region="nika-trainer" data-cards="{{cards}}">
+    <img class="tr-nika" src="{{{nikaurl}}}" width="640" height="582" alt="">
+    <div class="tr-top">
+        {{#severaldecks}}
+        <form action="{{{pageurl}}}" method="get">
+            <label class="visually-hidden" for="nika-deck">{{#str}} deck, local_nika {{/str}}</label>
+            <select id="nika-deck" name="deck" class="form-select" onchange="this.form.submit()">
+                {{#decks}}<option value="{{id}}" {{#selected}}selected{{/selected}}>{{name}}</option>{{/decks}}
+            </select>
+        </form>
+        {{/severaldecks}}
+        {{^severaldecks}}<strong>{{deckname}}</strong>{{/severaldecks}}
+        <div class="tr-shelf" aria-hidden="true" data-region="shelf">{{#dots}}<i></i>{{/dots}}</div>
+    </div>
+    <div class="tr-stage" data-region="stage" {{^hascards}}hidden{{/hascards}}>
+        <p class="tr-prompt" data-region="prompt"></p>
+        <button type="button" class="tr-nut" data-action="crack" aria-label="{{#str}} crack, local_nika {{/str}}">
+            <span class="tr-word" lang="de" aria-live="polite" data-region="word"></span>
+            {{> theme_nika/nut }}
+        </button>
+        <p class="tr-example" data-region="example"></p>
+        <div class="tr-actions" data-region="ask-article">
+            <button type="button" class="tr-btn art-der" data-article="der" lang="de">der</button>
+            <button type="button" class="tr-btn art-die" data-article="die" lang="de">die</button>
+            <button type="button" class="tr-btn art-das" data-article="das" lang="de">das</button>
+        </div>
+        <div class="tr-actions" data-region="ask-crack" hidden>
+            <button type="button" class="tr-btn solid" data-action="crack">{{#str}} crack, local_nika {{/str}}</button>
+        </div>
+        <div class="tr-actions" data-region="rate" hidden>
+            <button type="button" class="tr-btn" data-action="listen">{{#str}} listen, local_nika {{/str}}</button>
+            <button type="button" class="tr-btn" data-known="0">{{#str}} again, local_nika {{/str}}</button>
+            <button type="button" class="tr-btn solid" data-known="1">{{#str}} known, local_nika {{/str}}</button>
+        </div>
+    </div>
+    <div class="tr-stage tr-done" data-region="done" {{#hascards}}hidden{{/hascards}}>
+        <div>
+            <img src="{{{doneurl}}}" width="409" height="560" alt="">
+            <p class="tr-prompt">{{#str}} done, local_nika {{/str}}</p>
+            <p>{{#str}} done_text, local_nika {{/str}}</p>
+        </div>
+        <a class="tr-btn solid" href="{{{coursesurl}}}">{{#str}} tocourses, local_nika {{/str}}</a>
+    </div>
+</div>

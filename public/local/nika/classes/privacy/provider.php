@@ -1,0 +1,201 @@
+<?php
+// This file is part of the Deutsch mit Alyona platform, built on Moodle.
+//
+// Moodle is free software: you can redistribute it and/or modify
+// it under the terms of the GNU General Public License as published by
+// the Free Software Foundation, either version 3 of the License, or
+// (at your option) any later version.
+
+/**
+ * Privacy provider.
+ *
+ * @package    local_nika
+ * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
+ */
+
+namespace local_nika\privacy;
+
+use core_privacy\local\metadata\collection;
+use core_privacy\local\request\approved_contextlist;
+use core_privacy\local\request\approved_userlist;
+use core_privacy\local\request\contextlist;
+use core_privacy\local\request\userlist;
+use core_privacy\local\request\writer;
+
+/**
+ * Privacy provider: trainer progress, the schedule, attendance, orders, and the trial request a user came from.
+ *
+ * Orders and their journal are business records that the law tells the school to keep. When a user is deleted they stay
+ * with the number of the former account only, free texts about the person are removed.
+ * What the staff approved, booked or decided stays for the same reason.
+ */
+class provider implements
+    \core_privacy\local\metadata\provider,
+    \core_privacy\local\request\core_userlist_provider,
+    \core_privacy\local\request\plugin\provider {
+    #[\Override]
+    public static function get_metadata(collection $collection): collection {
+        $collection->add_database_table('local_nika_progress', [
+            'userid' => 'privacy:userid',
+            'wordid' => 'privacy:wordid',
+            'box' => 'privacy:box',
+            'timedue' => 'privacy:timedue',
+        ], 'privacy:progress');
+        $collection->add_database_table('local_nika_request', [
+            'name' => 'privacy:name',
+            'contact' => 'privacy:contact',
+            'level' => 'level_short',
+            'goal' => 'goal_short',
+            'trialtime' => 'trialtime',
+            'userid' => 'privacy:userid',
+        ], 'privacy:request');
+        $collection->add_database_table('local_nika_lesson', [
+            'studentid' => 'privacy:userid',
+            'timestart' => 'schedule_start',
+        ], 'schedule');
+        $collection->add_database_table('local_nika_attendance', [
+            'userid' => 'privacy:userid',
+            'status' => 'students_attendance',
+        ], 'privacy:attendance');
+        $collection->add_database_table('local_nika_order', [
+            'userid' => 'privacy:userid',
+            'number' => 'money_number',
+            'amount' => 'money_price',
+            'discountreason' => 'money_reasonfield',
+        ], 'privacy:order');
+        $collection->add_database_table('local_nika_refund', [
+            'amount' => 'money_amount',
+            'reason' => 'money_reasonfield',
+        ], 'privacy:order');
+        foreach (['material', 'entry', 'gate', 'change'] as $table) {
+            $collection->add_database_table("local_nika_$table", ['userid' => 'privacy:staff'], 'privacy:records');
+        }
+        $collection->add_external_location_link('livekit', [
+            'userid' => 'privacy:userid',
+            'firstname' => 'privacy:name',
+        ], 'privacy:livekit');
+        return $collection;
+    }
+
+    #[\Override]
+    public static function get_contexts_for_userid(int $userid): contextlist {
+        $list = new contextlist();
+        $list->add_from_sql(
+            "SELECT ctx.id FROM {context} ctx
+              WHERE ctx.contextlevel = :level AND (
+                       EXISTS (SELECT 1 FROM {local_nika_progress} p WHERE p.userid = :userid1)
+                    OR EXISTS (SELECT 1 FROM {local_nika_request} r WHERE r.userid = :userid2)
+                    OR EXISTS (SELECT 1 FROM {local_nika_lesson} l WHERE l.studentid = :userid3)
+                    OR EXISTS (SELECT 1 FROM {local_nika_attendance} a WHERE a.userid = :userid4)
+                    OR EXISTS (SELECT 1 FROM {local_nika_order} o WHERE o.userid = :userid5))",
+            ['level' => CONTEXT_SYSTEM] + array_fill_keys(['userid1', 'userid2', 'userid3', 'userid4', 'userid5'], $userid),
+        );
+        return $list;
+    }
+
+    #[\Override]
+    public static function get_users_in_context(userlist $userlist) {
+        if ($userlist->get_context() instanceof \context_system) {
+            $userlist->add_from_sql('userid', 'SELECT userid FROM {local_nika_progress}', []);
+            $userlist->add_from_sql('userid', 'SELECT userid FROM {local_nika_request} WHERE userid > 0', []);
+            $userlist->add_from_sql('studentid', 'SELECT studentid FROM {local_nika_lesson} WHERE studentid > 0', []);
+            $userlist->add_from_sql('userid', 'SELECT userid FROM {local_nika_attendance}', []);
+            $userlist->add_from_sql('userid', 'SELECT userid FROM {local_nika_order} WHERE userid > 0', []);
+        }
+    }
+
+    #[\Override]
+    public static function export_user_data(approved_contextlist $contextlist) {
+        global $DB;
+        foreach ($contextlist->get_contexts() as $context) {
+            if (!$context instanceof \context_system) {
+                continue;
+            }
+            $sql = 'SELECT p.id, w.word, p.box, p.timedue
+                      FROM {local_nika_progress} p JOIN {local_nika_word} w ON w.id = p.wordid
+                     WHERE p.userid = ?';
+            $userid = $contextlist->get_user()->id;
+            $fields = 'id, name, contact, level, format, goal, status, trialtime, timecreated';
+            writer::with_context($context)->export_data([get_string('pluginname', 'local_nika')], (object) [
+                'words' => array_values($DB->get_records_sql($sql, [$userid])),
+                'requests' => array_values($DB->get_records('local_nika_request', ['userid' => $userid], '', $fields)),
+                'lessons' => array_values($DB->get_records('local_nika_lesson', ['studentid' => $userid], '', 'id, number, timestart')),
+                'attendance' => array_values($DB->get_records_sql(
+                    'SELECT a.id, l.number, l.timestart, a.status FROM {local_nika_attendance} a JOIN {local_nika_lesson} l ON l.id = a.lessonid
+                      WHERE a.userid = ?',
+                    [$userid],
+                )),
+                'orders' => array_values($DB->get_records('local_nika_order', ['userid' => $userid], '', 'id, number, lessons, amount, discount, discountreason, status, timecreated')),
+                'journal' => array_values($DB->get_records_sql(
+                    'SELECT p.id, o.number, e.type, e.timeeffective, p.account, p.amount
+                       FROM {local_nika_posting} p JOIN {local_nika_entry} e ON e.id = p.entryid JOIN {local_nika_order} o ON o.id = e.orderid
+                      WHERE o.userid = ?',
+                    [$userid],
+                )),
+                'refunds' => array_values($DB->get_records_sql(
+                    'SELECT r.id, o.number, r.amount, r.reason, r.status FROM {local_nika_refund} r JOIN {local_nika_order} o ON o.id = r.orderid WHERE o.userid = ?',
+                    [$userid],
+                )),
+            ]);
+        }
+    }
+
+    #[\Override]
+    public static function delete_data_for_all_users_in_context(\context $context) {
+        global $DB;
+        if ($context instanceof \context_system) {
+            $DB->delete_records('local_nika_progress');
+            $DB->delete_records('local_nika_request');
+            $DB->delete_records_select('local_nika_lesson', 'studentid > 0');
+            $DB->delete_records('local_nika_attendance');
+            self::forget_reasons($DB->get_fieldset_select('local_nika_order', 'id', ''));
+        }
+    }
+
+    #[\Override]
+    public static function delete_data_for_user(approved_contextlist $contextlist) {
+        foreach ($contextlist->get_contexts() as $context) {
+            if ($context instanceof \context_system) {
+                self::delete_users([$contextlist->get_user()->id]);
+            }
+        }
+    }
+
+    #[\Override]
+    public static function delete_data_for_users(approved_userlist $userlist) {
+        if ($userlist->get_context() instanceof \context_system) {
+            self::delete_users($userlist->get_userids());
+        }
+    }
+
+    /**
+     * Delete everything the plugin knows about some users.
+     *
+     * @param int[] $userids
+     */
+    private static function delete_users(array $userids): void {
+        global $DB;
+        $DB->delete_records_list('local_nika_progress', 'userid', $userids);
+        $DB->delete_records_list('local_nika_request', 'userid', $userids);
+        $DB->delete_records_list('local_nika_lesson', 'studentid', $userids);
+        $DB->delete_records_list('local_nika_attendance', 'userid', $userids);
+        self::forget_reasons(array_keys($DB->get_records_list('local_nika_order', 'userid', $userids, '', 'id')));
+    }
+
+    /**
+     * Remove what people wrote about orders. The amounts stay.
+     *
+     * @param int[] $orderids
+     */
+    private static function forget_reasons(array $orderids): void {
+        global $DB;
+        foreach ($orderids as $id) {
+            $DB->set_field('local_nika_order', 'discountreason', '', ['id' => $id]);
+            $DB->set_field('local_nika_refund', 'reason', '', ['orderid' => $id]);
+            // The number of cancelled lessons at the start of the note belongs to the accounts.
+            $DB->execute("UPDATE {local_nika_entry} SET note = split_part(note, ':', 1) WHERE orderid = ? AND type = 'cancel'", [$id]);
+            $DB->set_field_select('local_nika_entry', 'note', '', "orderid = ? AND type <> 'cancel'", [$id]);
+            $DB->set_field('local_nika_change', 'reason', '', ['item' => 'order', 'itemid' => $id]);
+        }
+    }
+}

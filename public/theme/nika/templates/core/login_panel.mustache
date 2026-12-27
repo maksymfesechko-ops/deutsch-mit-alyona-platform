@@ -1,0 +1,13 @@
+{{!
+    @template core/login_panel
+
+    Left half of the login page: Nika and the wordmark.
+
+    Example context (json):
+    {}
+}}
+<div class="nika-login-panel">
+    <a href="{{{config.wwwroot}}}/?redirect=0">{{> theme_nika/wordmark }}</a>
+    <p>{{#str}} login_text, theme_nika {{/str}}</p>
+    <img src="{{{config.wwwroot}}}/theme/image.php/nika/theme/{{config.themerev}}/nika-laptop" width="800" height="604" alt="">
+</div>

@@ -1,0 +1,18 @@
+{{!
+    @template local_nika/lesson
+
+    Record of a live lesson.
+
+    Example context (json):
+    {"when": "Tuesday, 19:00", "statuses": [], "students": [], "note": "", "plan": "<ol></ol>", "listening": ""}
+}}
+<p class="nk-lead">{{when}}</p>
+<form method="post" action="{{{action}}}" class="nk-form nk-box"><input type="hidden" name="sesskey" value="{{sesskey}}">
+    <label>{{#str}} lesson_status, local_nika {{/str}}<select class="form-select" name="status">{{#statuses}}<option value="{{key}}"{{#selected}} selected{{/selected}}>{{name}}</option>{{/statuses}}</select></label>
+    {{#students}}<label>{{name}}<select class="form-select" name="attendance[{{id}}]">{{#marks}}<option value="{{key}}"{{#selected}} selected{{/selected}}>{{name}}</option>{{/marks}}</select></label>{{/students}}
+    <label class="wide">{{#str}} lesson_note, local_nika {{/str}}<textarea class="form-control" name="note" rows="4">{{note}}</textarea></label>
+    <label class="wide">{{#str}} lesson_reason, local_nika {{/str}}<input class="form-control" name="reason" maxlength="255"></label>
+    <button class="btn btn-primary">{{#str}} save, core {{/str}}</button>
+</form>
+{{#plan}}<section class="nk-part nk-text"><h2>{{#str}} material_plan, local_nika {{/str}}</h2>{{{plan}}}</section>{{/plan}}
+{{#listening}}<section class="nk-part nk-text"><h2>{{#str}} material_listening, local_nika {{/str}}</h2>{{{listening}}}</section>{{/listening}}

@@ -1,0 +1,96 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  MOODLE_TAG: v5.3.2
+  LIVEKIT: 1.14.1
+  LIVEKIT_SHA: 29343c0fec9fd0ef87e68fd339eb7aae4b8c9c22217db7b5695bb0290f91eb54
+  GITLEAKS: 8.30.0
+  GITLEAKS_SHA: 79a3ab579b53f71efd634f3aaf7e04a0fa0cf206b7ed434638d1547a2470a66e
+
+jobs:
+  static:
+    name: Secrets, syntax, built files
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: No secrets in the history
+        run: |
+          curl -fsSL -o /tmp/gitleaks.tgz "https://github.com/gitleaks/gitleaks/releases/download/v$GITLEAKS/gitleaks_${GITLEAKS}_linux_x64.tar.gz"
+          echo "$GITLEAKS_SHA  /tmp/gitleaks.tgz" | sha256sum -c
+          tar -xzf /tmp/gitleaks.tgz -C /tmp gitleaks
+          /tmp/gitleaks git . --no-banner --redact
+      - name: The teacher's photo is not in the repository
+        run: '! git ls-files | grep -E "teacher\.webp|alyona-nika"'
+      - name: PHP and shell syntax
+        run: |
+          find public tests -name '*.php' -print0 | xargs -0 -n 1 -P 4 php -l > /dev/null
+          for script in server/install.sh server/school-backup server/school-restore; do bash -n "$script"; done
+      - name: amd/build comes from amd/src
+        run: |
+          cd tools
+          npm ci --no-audit --no-fund
+          node build-js.js
+          git diff --exit-code -- ../public/local/nika/amd/build
+
+  moodle:
+    name: PHPUnit and the journey in Chrome
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_USER: moodle
+          POSTGRES_PASSWORD: moodle
+          POSTGRES_DB: moodle
+        ports: ['5432:5432']
+        options: --health-cmd "pg_isready -U moodle" --health-interval 5s --health-timeout 5s --health-retries 10
+    env:
+      MOODLE: ${{ github.workspace }}/moodle
+      DATA: ${{ github.workspace }}/data
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          path: school
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.3'
+          extensions: pgsql, gd, intl, mbstring, soap, xml, zip, sodium, curl
+          ini-values: max_input_vars=6000, memory_limit=512M
+          coverage: none
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Moodle with the school
+        run: bash school/tests/e2e/prepare.sh
+      - name: PHPUnit
+        run: |
+          cd "$MOODLE"
+          sudo locale-gen en_AU.UTF-8 > /dev/null
+          php public/admin/tool/phpunit/cli/util.php --install > /tmp/phpunit-install.log || { tail -40 /tmp/phpunit-install.log; exit 1; }
+          php public/admin/tool/phpunit/cli/util.php --buildconfig
+          vendor/bin/phpunit --testsuite local_nika_testsuite
+          vendor/bin/phpunit --filter nika public/privacy/tests/privacy/provider_test.php
+      - name: Journey of a guest, a student, the teacher and the owner
+        run: bash school/tests/e2e/run.sh
+      - name: Logs
+        if: failure()
+        run: tail -n 60 "$DATA"/../*.log || true

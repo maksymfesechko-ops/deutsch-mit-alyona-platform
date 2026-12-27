@@ -1,0 +1,25 @@
+{{!
+    @template local_nika/visit
+
+    Personal page of a trial lesson request.
+
+    Example context (json):
+    {"image": "#", "title": "Tuesday, 19:00", "text": "The room opens 30 minutes before.", "buttonurl": "#", "buttontext": "Enter", "form": false, "fields": []}
+}}
+<section class="band"><div class="wrap"><div class="form" style="margin-inline:auto">
+    <img src="{{{image}}}" alt="" style="height:8rem;width:auto">
+    <div><h1>{{title}}</h1>{{#text}}<p class="lead">{{text}}</p>{{/text}}</div>
+    {{#buttonurl}}<div><a class="btn" href="{{{buttonurl}}}">{{buttontext}}</a></div>{{/buttonurl}}
+    {{#form}}
+    <form class="form" method="post" action="{{{action}}}" novalidate>
+        <input type="hidden" name="sesskey" value="{{sesskey}}">
+        {{#fields}}
+        <div class="field"><label for="a-{{field}}">{{label}}</label>
+            <input id="a-{{field}}" name="{{field}}" type="{{type}}" maxlength="100" autocomplete="{{autocomplete}}" required value="{{value}}" aria-describedby="n-{{field}}"{{#error}} aria-invalid="true"{{/error}}>
+            {{#hint}}<small>{{hint}}</small>{{/hint}}
+            <p class="bad" id="n-{{field}}">{{error}}</p></div>
+        {{/fields}}
+        <div><button class="btn" type="submit">{{#str}} account_create, local_nika {{/str}}</button></div>
+    </form>
+    {{/form}}
+</div></div></section>
