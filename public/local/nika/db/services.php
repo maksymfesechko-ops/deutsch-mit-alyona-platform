@@ -7,7 +7,7 @@
 // (at your option) any later version.
 
 /**
- * Web services used by the trainer.
+ * Web services used by the trainer, the classroom and the calculator.
  *
  * @package    local_nika
  * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
@@ -16,6 +16,14 @@
 defined('MOODLE_INTERNAL') || die();
 
 $functions = [
+    'local_nika_calculate' => [
+        'classname' => \local_nika\external\calculate::class,
+        'description' => 'Economy of a package for the numbers in the form. Saves nothing.',
+        'type' => 'read',
+        'ajax' => true,
+        'loginrequired' => true,
+        'capabilities' => 'local/nika:manageschool',
+    ],
     'local_nika_save_answer' => [
         'classname' => \local_nika\external\save_answer::class,
         'description' => 'Store the answer for one word and schedule its next repetition.',

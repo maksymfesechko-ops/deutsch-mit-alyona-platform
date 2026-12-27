@@ -43,7 +43,7 @@ class today {
         return [
             'hello' => get_string('today_hello', 'local_nika', $USER->firstname),
             'next' => $next ? [
-                'when' => userdate($next->timestart, get_string('strftimedaydatetime', 'langconfig')),
+                'when' => schedule::when((int) $next->timestart),
                 'name' => $next->number . '. ' . (material::lesson_names($courseid)[$next->number] ?? ''),
                 'who' => $teacher && $next->studentid ? (classroom::students($context)[$next->studentid] ?? '') : '',
             ] : null,
@@ -68,6 +68,7 @@ class today {
             'hello' => get_string('today_hello', 'local_nika', $USER->firstname),
             'owner' => true,
             'items' => [
+                self::item('launch', count(array_filter(launch::STEPS, launch::is_done(...))) . ' / ' . count(launch::STEPS), $page('launch')),
                 self::item('panel', get_string('panel', 'local_nika'), $page('panel')),
                 self::item('requests', (string) $new, $page('requests')),
                 self::item('refunds', (string) $refunds, $page('money')),
@@ -167,7 +168,11 @@ class today {
         if ($open) {
             $items[] = self::item('record', (string) $open, new \core\url('/local/nika/students.php'));
         }
-        $drafts = $DB->count_records('local_nika_material', ['courseid' => $courseid, 'status' => 'draft']);
+        $drafts = $DB->count_records_select(
+            'local_nika_material',
+            "courseid = ? AND status NOT IN ('approved', 'published')",
+            [$courseid],
+        );
         if ($drafts) {
             $items[] = self::item('materials', (string) $drafts, new \core\url('/local/nika/materials.php'));
         }

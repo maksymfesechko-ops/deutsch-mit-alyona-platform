@@ -28,9 +28,9 @@
 
 <section class="band band-sand" id="start"><div class="wrap first">
     <div class="teacher">
-        {{#teacherphoto}}<img class="teacher-photo" src="{{{base}}}/img/teacher.webp" width="752" height="800" loading="lazy" alt="{{teacher.alt}}">{{/teacherphoto}}
+        {{#teachers}}{{#brand}}<img class="teacher-nika" src="{{{base}}}/img/nika-board.webp" loading="lazy" alt="{{ui.nika}}">{{/brand}}{{/teachers}}
         <h2>{{teacher.title}}</h2>
-        <p>{{teacher.text}}</p><p class="wide">{{teacher.more}}</p>
+        {{#teachers}}{{#brand}}<p>{{teacher.text}}</p><p class="wide">{{teacher.more}}</p>{{/brand}}{{^brand}}{{> local_nika/teachers }}{{/brand}}{{/teachers}}
         <a class="more" href="{{{pageurl.about}}}">{{teacher.link}}</a>
     </div>
     {{#offer}}{{> local_nika/offer }}{{/offer}}

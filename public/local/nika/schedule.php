@@ -17,6 +17,7 @@ use local_nika\classroom;
 use local_nika\cohort;
 use local_nika\material;
 use local_nika\schedule;
+use local_nika\teacher;
 
 require(__DIR__ . '/../../config.php');
 
@@ -38,6 +39,15 @@ $PAGE->set_primary_active_tab('local_nika_schedule');
 
 $names = material::lesson_names($course->id);
 if ($teacher && data_submitted() && confirm_sesskey()) {
+    if ($move = optional_param('move', 0, PARAM_INT)) {
+        local_nika\output_page::act(function () use ($course, $move) {
+            $time = schedule::parse_time(required_param('start', PARAM_RAW_TRIMMED));
+            if (!$time || $time->getTimestamp() < time()) {
+                throw new core\exception\moodle_exception('schedule_wrong', 'local_nika');
+            }
+            schedule::move($course->id, $move, $time->getTimestamp(), required_param('reason', PARAM_TEXT), optional_param('force', false, PARAM_BOOL));
+        });
+    }
     if ($delete = optional_param('delete', 0, PARAM_INT)) {
         schedule::delete($course->id, $delete);
         redirect($PAGE->url, get_string('schedule_deleted', 'local_nika'), null, core\output\notification::NOTIFY_SUCCESS);
@@ -57,7 +67,7 @@ if ($teacher && data_submitted() && confirm_sesskey()) {
         redirect($PAGE->url, get_string('schedule_wrong', 'local_nika'), null, core\output\notification::NOTIFY_ERROR);
     }
     try {
-        $added = schedule::add($course->id, $groupid, $studentid, $first, $count, $start, $weekdays);
+        $added = schedule::add($course->id, $groupid, $studentid, $first, $count, $start, $weekdays, optional_param('teacher', 0, PARAM_INT), optional_param('force', false, PARAM_BOOL));
     } catch (core\exception\moodle_exception $problem) {
         redirect($PAGE->url, $problem->getMessage(), null, core\output\notification::NOTIFY_ERROR);
     }
@@ -81,6 +91,7 @@ echo $OUTPUT->render_from_template('local_nika/schedule', [
         'name' => "$lesson->number. " . ($names[$lesson->number] ?? ''),
         'who' => $lesson->studentid ? ($students[$lesson->studentid] ?? $single) : ($groups[$lesson->groupid] ?? ''),
         'url' => classroom::url($course->id, (int) $lesson->groupid, (int) $lesson->studentid)->out(false),
+        'start' => schedule::field_time((int) $lesson->timestart),
         'recordurl' => (new core\url('/local/nika/lesson.php', ['id' => $lesson->id]))->out(false),
     ], schedule::upcoming($context, $USER->id))),
     'people' => $teacher ? [
@@ -88,6 +99,11 @@ echo $OUTPUT->render_from_template('local_nika/schedule', [
         ...array_map(fn($id, $name) => ['id' => "s$id", 'name' => $name], array_keys($students), $students),
     ] : [],
     'most' => count($names),
+    'start' => $teacher ? optional_param('start', '', PARAM_RAW_TRIMMED) : '',
+    'teachers' => $teacher && count($all = teacher::all()) > 1 ? array_values(array_map(fn($one) => [
+        'id' => $one->id, 'name' => teacher::name($one), 'selected' => $one->id == optional_param('teacher', 0, PARAM_INT),
+    ], $all)) : [],
+    'availabilityurl' => (new core\url('/local/nika/availability.php'))->out(false),
     'lessons' => array_map(fn($number, $name) => ['number' => $number, 'name' => $name], array_keys($names), $names),
     'weekdays' => array_map(fn($day) => [
         'number' => $day,

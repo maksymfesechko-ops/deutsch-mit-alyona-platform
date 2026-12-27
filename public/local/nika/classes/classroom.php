@@ -150,6 +150,20 @@ class classroom {
     }
 
     /**
+     * First course of the current user. An administrator takes part in no course and sees the one of the school.
+     *
+     * @return int 0 for none
+     */
+    public static function my_course(): int {
+        global $DB;
+        $courseid = (int) array_key_first(enrol_get_my_courses());
+        if (!$courseid && ($school = (int) $DB->get_field('course', 'id', ['shortname' => course_pack::COURSE]))) {
+            $courseid = has_capability('local/nika:teach', \context_course::instance($school)) ? $school : 0;
+        }
+        return $courseid;
+    }
+
+    /**
      * The given course, or the first one of the current user.
      *
      * @param int $courseid
@@ -157,7 +171,7 @@ class classroom {
      */
     public static function courseid(int $courseid): int {
         require_login(null, false);
-        $courseid = $courseid ?: (int) array_key_first(enrol_get_my_courses());
+        $courseid = $courseid ?: self::my_course();
         if (!$courseid) {
             redirect(new \core\url('/my/courses.php'), get_string('classroom_nocourse', 'local_nika'));
         }

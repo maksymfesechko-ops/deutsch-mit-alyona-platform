@@ -47,7 +47,7 @@ class hook_callbacks {
             $today->text = get_string('today', 'local_nika');
         }
         $system = \context_system::instance();
-        $courseid = (int) array_key_first(enrol_get_my_courses());
+        $courseid = classroom::my_course();
         $teacher = $courseid && has_capability('local/nika:teach', \context_course::instance($courseid));
         $pages = [
             'classroom' => (bool) $courseid,

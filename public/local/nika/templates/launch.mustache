@@ -1,0 +1,20 @@
+{{!
+    @template local_nika/launch
+
+    First set-up of the school.
+
+    Example context (json):
+    {"count": 0, "price": 112, "start": "", "schedule": "", "ready": false, "opened": false,
+     "steps": [{"number": 1, "key": "materials", "name": "Lessons", "text": "The teacher approves them.", "fact": "", "done": false, "url": "#"}]}
+}}
+<p class="nk-lead">{{#str}} launch_intro, local_nika {{/str}}</p>
+<ol class="nk-steps">{{#steps}}
+<li{{#done}} class="is-done"{{/done}} id="{{key}}"><h2>{{name}}</h2><span class="nk-state is-{{#done}}pass{{/done}}{{^done}}notrun{{/done}}">{{#done}}{{#str}} launch_done, local_nika {{/str}}{{/done}}{{^done}}{{#str}} launch_todo, local_nika {{/str}}{{/done}}</span>
+    <p>{{text}}</p>{{#fact}}<p>{{fact}}</p>{{/fact}}{{#confirmed}}<p>{{confirmed}}</p>{{/confirmed}}{{#waits}}<p>{{waits}}</p>{{/waits}}
+    {{#isprice}}<form method="post" action="{{{action}}}" class="nk-form"><input type="hidden" name="sesskey" value="{{sesskey}}"><input type="hidden" name="do" value="offer">
+        <label>{{#str}} offerprice, local_nika {{/str}}<input class="form-control" name="price" inputmode="decimal" value="{{price}}"></label><label>{{#str}} offerstart, local_nika {{/str}}<input class="form-control" type="date" name="start" value="{{start}}"></label>
+        <label>{{#str}} offerschedule, local_nika {{/str}}<input class="form-control" name="schedule" maxlength="100" value="{{schedule}}"></label><button class="btn btn-secondary">{{#str}} save, core {{/str}}</button></form>{{/isprice}}
+    <div class="nk-buttons">{{#url}}<a class="btn btn-secondary" href="{{{url}}}">{{#str}} launch_go, local_nika {{/str}}</a>{{/url}}
+    {{#confirm}}<form method="post" action="{{{action}}}"><input type="hidden" name="sesskey" value="{{sesskey}}"><input type="hidden" name="do" value="confirm"><button class="btn btn-primary" name="step" value="{{key}}">{{#str}} launch_confirm, local_nika {{/str}}</button></form>{{/confirm}}
+    {{#isopen}}<form method="post" action="{{{action}}}"><input type="hidden" name="sesskey" value="{{sesskey}}">{{#opened}}<button class="btn btn-secondary" name="do" value="close">{{#str}} launch_closesite, local_nika {{/str}}</button>{{/opened}}{{^opened}}<button class="btn btn-primary" name="do" value="open"{{^ready}} disabled{{/ready}}>{{#str}} launch_opensite, local_nika {{/str}}</button>{{/opened}}</form>{{/isopen}}</div>
+</li>{{/steps}}</ol>

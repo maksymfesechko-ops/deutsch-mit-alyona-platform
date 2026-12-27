@@ -103,6 +103,10 @@ h1 + .lead, h2 + .lead { margin-top: .875rem; }
 /* Teacher and the first course */
 .first { display: grid; gap: clamp(2rem, 5vw, 4.5rem); align-items: center; }
 .teacher-photo { width: 7.5rem; aspect-ratio: 752 / 800; object-fit: cover; mix-blend-mode: multiply; margin-bottom: 1.25rem; }
+.teacher-nika { width: 8.5rem; height: auto; margin-bottom: 1rem; }
+.people { display: grid; gap: 1.5rem; margin-top: 1rem; }
+.people-many { grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr)); }
+.people p { margin-top: .5rem; white-space: pre-line; }
 .teacher p + p, .prose p + p { margin-top: .875rem; }
 .teacher h2 + p { margin-top: .875rem; }
 .offer { background: var(--nk-paper); border: 1px solid var(--nk-line); border-radius: 1.125rem; padding: clamp(1.25rem, 3.5vw, 2.25rem); box-shadow: var(--nk-shadow); }

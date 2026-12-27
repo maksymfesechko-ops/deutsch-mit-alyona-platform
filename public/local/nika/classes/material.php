@@ -12,9 +12,49 @@ use core\exception\moodle_exception;
 use stdClass;
 
 /**
- * Lessons and tests of a course. Students see one only after the teacher has approved and opened it.
+ * Lessons and tests of a course. Students see one only after the teacher has approved and published it.
  */
 class material {
+    /** @var string[] The way of a lesson to the student. The last one means that an approved lesson has to be read again. */
+    public const STATUSES = ['draft', 'aichecked', 'testing', 'review', 'approved', 'published', 'outdated'];
+
+    /** @var string[] States only the responsible teacher can give. */
+    public const TEACHER = ['approved', 'published'];
+
+    /** @var string[] States that volunteers may see while the school is being tried out. */
+    private const TRIAL = ['testing', 'review'];
+
+    /**
+     * Whether volunteers try the school out and see lessons the teacher has not approved yet, with a note about it.
+     * Never while the website is open to everybody or the orders are real.
+     *
+     * @return bool
+     */
+    public static function is_preview(): bool {
+        $config = get_config('local_nika');
+        return !empty($config->preview) && empty($config->open) && empty($config->realmoney);
+    }
+
+    /**
+     * Whether students see a material: published by the teacher, or offered to the volunteers.
+     *
+     * @param stdClass $material
+     * @return bool
+     */
+    public static function is_shown(stdClass $material): bool {
+        return $material->status === 'published' || self::is_preview() && in_array($material->status, self::TRIAL);
+    }
+
+    /**
+     * The settings have changed: show the materials ready for an internal test to the volunteers or hide them again.
+     */
+    public static function apply_preview(): void {
+        global $DB;
+        foreach ($DB->get_records('local_nika_material') as $material) {
+            self::show($material);
+        }
+    }
+
     /**
      * Lessons of the schedule by number, in the language of the user.
      *
@@ -43,44 +83,82 @@ class material {
     }
 
     /**
-     * The teacher has read the material and takes responsibility for it.
+     * Give a material another state. Whoever calls this has checked that the person may do it.
      *
      * @param int $id
+     * @param string $status
+     * @param string $note what was checked or what has to be changed
      */
-    public static function approve(int $id): void {
+    public static function set_status(int $id, string $status, string $note = ''): void {
         global $DB, $USER;
         $material = self::get($id);
-        $DB->update_record('local_nika_material', (object) ['id' => $id, 'status' => 'approved', 'userid' => $USER->id, 'timeapproved' => time()]);
-        audit::log('material', $id, $material->status, 'approved');
-    }
-
-    /**
-     * Take the approval back. Students no longer see the material.
-     *
-     * @param int $id
-     * @param string $reason
-     */
-    public static function withdraw(int $id, string $reason = ''): void {
-        global $DB;
-        $material = self::get($id);
-        $DB->update_record('local_nika_material', (object) ['id' => $id, 'status' => 'draft', 'userid' => 0, 'timeapproved' => 0]);
-        audit::log('material', $id, $material->status, 'draft', $reason);
-        self::show($material, false);
-    }
-
-    /**
-     * Show an approved material to the students or hide it.
-     *
-     * @param int $id
-     * @param bool $open
-     */
-    public static function open(int $id, bool $open): void {
-        $material = self::get($id);
-        if ($open && $material->status !== 'approved') {
+        if (!in_array($status, self::STATUSES, true)) {
+            throw new \invalid_parameter_exception('Unknown status');
+        }
+        if ($status === 'published' && !in_array($material->status, self::TEACHER)) {
             throw new moodle_exception('material_notapproved', 'local_nika');
         }
-        self::show($material, $open);
-        audit::log('material', $id, '', $open ? 'open' : 'closed');
+        if (in_array($status, ['aichecked', 'outdated']) && trim($note) === '') {
+            throw new moodle_exception('material_neednote', 'local_nika');
+        }
+        $new = (object) ['id' => $id, 'status' => $status];
+        if (!in_array($status, self::TEACHER)) {
+            $new->userid = $new->timeapproved = 0;
+        } else if (!in_array($material->status, self::TEACHER)) {
+            $new->userid = $USER->id;
+            $new->timeapproved = time();
+        }
+        $DB->update_record('local_nika_material', $new);
+        audit::log('material', $id, $material->status, $status, $note);
+        self::show(self::get($id));
+    }
+
+    /**
+     * States a person can give to a material now.
+     *
+     * @param stdClass $material
+     * @param bool $mayapprove
+     * @return string[]
+     */
+    public static function next(stdClass $material, bool $mayapprove): array {
+        $approved = in_array($material->status, self::TEACHER);
+        return array_values(array_filter(self::STATUSES, fn($status) => $status !== $material->status && match ($status) {
+            'approved' => $mayapprove,
+            'published' => $mayapprove && $approved,
+            'outdated' => $approved,
+            // An approval ends with a reason, that is with the state above.
+            default => !$approved,
+        }));
+    }
+
+    /**
+     * Save the texts only the teacher sees.
+     *
+     * @param int $id
+     * @param string $plan
+     * @param string $listening
+     * @param bool $mayapprove
+     */
+    public static function save_texts(int $id, string $plan, string $listening, bool $mayapprove): void {
+        global $DB;
+        $material = self::get($id);
+        $new = ['plan' => clean_text($plan), 'listening' => clean_text($listening)];
+        if ($new === ['plan' => (string) $material->plan, 'listening' => (string) $material->listening]) {
+            return;
+        }
+        $DB->update_record('local_nika_material', (object) (['id' => $id] + $new));
+        self::edited($material, $mayapprove);
+    }
+
+    /**
+     * What happened to a material, newest first.
+     *
+     * @param int $id
+     * @return stdClass[]
+     */
+    public static function history(int $id): array {
+        global $DB;
+        return $DB->get_records('local_nika_change', ['item' => 'material', 'itemid' => $id], 'id DESC', '*', 0, 30);
     }
 
     /**
@@ -90,11 +168,30 @@ class material {
      */
     public static function changed(\core\event\base $event): void {
         global $DB;
-        $sectionid = $DB->get_field('course_modules', 'section', ['id' => $event->objectid]);
-        $material = $sectionid ? $DB->get_record('local_nika_material', ['sectionid' => $sectionid, 'status' => 'approved']) : null;
-        // The teacher who edits a lesson has read it.
-        if ($material && !has_capability('local/nika:approve', $event->get_context(), $event->userid)) {
-            self::withdraw($material->id, get_string('material_changed', 'local_nika'));
+        if ($event->contextlevel != CONTEXT_MODULE) {
+            return;
+        }
+        $sectionid = $DB->get_field('course_modules', 'section', ['id' => $event->contextinstanceid]);
+        $material = $sectionid ? $DB->get_record('local_nika_material', ['sectionid' => $sectionid]) : null;
+        if ($material) {
+            self::edited($material, has_capability('local/nika:approve', $event->get_context(), $event->userid));
+        }
+    }
+
+    /**
+     * A check is about the text as it was. The teacher who edits a lesson has read it, so an approval stays then.
+     *
+     * @param stdClass $material
+     * @param bool $mayapprove whether the teacher who approves has done it
+     */
+    public static function edited(stdClass $material, bool $mayapprove): void {
+        $note = get_string('material_changed', 'local_nika');
+        if ($material->status === 'aichecked') {
+            self::set_status($material->id, 'draft', $note);
+        } else if (in_array($material->status, self::TEACHER) && !$mayapprove) {
+            self::set_status($material->id, 'outdated', $note);
+        } else if (!CLI_SCRIPT || PHPUNIT_TEST) {
+            audit::log('material', $material->id, $material->status, $material->status, get_string('material_edited', 'local_nika'));
         }
     }
 
@@ -109,7 +206,7 @@ class material {
     public static function for_class(int $courseid, int $number, bool $teacher): string {
         global $DB;
         $material = $DB->get_record('local_nika_material', ['courseid' => $courseid, 'number' => $number], '*', MUST_EXIST);
-        if (!$teacher && $material->status !== 'approved') {
+        if (!$teacher && !self::is_shown($material)) {
             return '';
         }
         $context = \context_course::instance($courseid);
@@ -123,6 +220,9 @@ class material {
             );
             // One by one: the filter shows only the last of adjoining texts.
             $html .= implode('', array_map(fn($text) => format_text($text, FORMAT_HTML, $options), $texts));
+        }
+        if (!in_array($material->status, self::TEACHER) && self::is_preview()) {
+            $html = \html_writer::tag('p', get_string('preview_note', 'local_nika'), ['class' => 'nk-preview']) . $html;
         }
         if ($teacher) {
             $html = \html_writer::tag('details', \html_writer::tag('summary', get_string('material_plan', 'local_nika')) . $material->plan)
@@ -143,15 +243,17 @@ class material {
     }
 
     /**
-     * Show or hide the section with the activities.
+     * Show or hide the section with the activities, as the state says.
      *
      * @param stdClass $material
-     * @param bool $visible
      */
-    private static function show(stdClass $material, bool $visible): void {
+    private static function show(stdClass $material): void {
         global $CFG, $DB;
         require_once("$CFG->dirroot/course/lib.php");
+        $visible = (int) self::is_shown($material);
         $section = $DB->get_record('course_sections', ['id' => $material->sectionid], '*', MUST_EXIST);
-        course_update_section($material->courseid, $section, ['visible' => (int) $visible]);
+        if ($section->visible != $visible) {
+            course_update_section($material->courseid, $section, ['visible' => $visible]);
+        }
     }
 }

@@ -2,7 +2,7 @@
 // Fills the local copy with a small demonstration: groups, lessons, orders. All names are invented.
 define('CLI_SCRIPT', true); require(getenv('MOODLE') . '/config.php'); require_once($CFG->dirroot.'/user/lib.php'); require_once($CFG->dirroot.'/group/lib.php');
 use local_nika\{cohort,orders,lesson,schedule,request,ledger};
-$al = $DB->get_record('user',['username'=>'alyona']); $mx=$DB->get_record('user',['username'=>'maksym']);
+$al = $DB->get_record('user',['username'=>'lehrer']); $mx=$DB->get_record('user',['username'=>'leitung']);
 \core\session\manager::set_user($mx);
 $c = request::courseid(); $g = (int)array_key_first(cohort::all($c)); $ctx=context_course::instance($c);
 $i=0; foreach([['Тарас','Демо'],['Марина','Демо'],['Игорь','Демо']] as [$f,$l]) { $i++;

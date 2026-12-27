@@ -43,7 +43,7 @@ $marks = $DB->get_records_menu('local_nika_attendance', ['lessonid' => $id], '',
 $students = lesson::students($lesson);
 $material = $DB->get_record('local_nika_material', ['courseid' => $lesson->courseid, 'number' => $lesson->number]);
 output_page::show('lesson', [
-    'when' => userdate($lesson->timestart, get_string('strftimedaydatetime', 'langconfig')),
+    'when' => local_nika\schedule::when((int) $lesson->timestart),
     'statuses' => output_page::options('lesson', lesson::STATUSES, $lesson->status === 'planned' && $lesson->timestart < time() ? 'delivered' : $lesson->status),
     'students' => array_map(fn($userid, $name) => [
         'id' => $userid,

@@ -77,7 +77,7 @@ if (!$request) {
     $text = get_string('visit_invalid_text', 'local_nika');
     $button = [local_nika\site::url('contacts'), local_nika\site::texts('menu')['contacts']];
 } else if ($request->status === 'scheduled' && $request->trialtime && !request::is_over($request)) {
-    $title = userdate($request->trialtime, get_string('strftimedaydatetime', 'langconfig'), core_date::get_server_timezone());
+    $title = local_nika\schedule::when((int) $request->trialtime, core_date::get_server_timezone());
     $open = request::is_open($request);
     $text = get_string($open ? 'visit_open' : 'visit_wait', 'local_nika');
     $button = $open ? [new core\url($PAGE->url, ['enter' => 1]), get_string('trial_enter', 'local_nika')] : null;

@@ -62,7 +62,7 @@
 {{#isteacher}}
 <section class="band band-sand"><div class="wrap first">
     <div class="prose"><h1>{{title}}</h1><div class="prose" style="margin-top:1rem">{{{html}}}</div></div>
-    {{#photo}}<img class="teacher-photo" style="margin:0" src="{{{base}}}/img/teacher.webp" width="752" height="800" alt="{{title}}">{{/photo}}
+    {{#teachers}}{{#brand}}<img class="teacher-nika" src="{{{base}}}/img/nika-board.webp" alt="">{{/brand}}{{^brand}}{{> local_nika/teachers }}{{/brand}}{{/teachers}}
 </div></section>
 {{/isteacher}}
 {{#isfaq}}

@@ -1,0 +1,35 @@
+{{!
+    @template local_nika/material
+
+    One lesson for the teacher: its state, its parts, the words, the plan and the history.
+
+    Example context (json):
+    {"state": "draft", "status": "Draft", "explain": "Not checked yet.", "next": [{"key": "review", "name": "Waits for the teacher"}], "mayapprove": true, "mayedit": true,
+     "parts": [{"name": "Practice", "url": "#", "editurl": "#"}], "plan": "", "listening": "", "words": [], "history": []}
+}}
+<section class="nk-box"><p><span class="nk-state is-m-{{state}}">{{status}}</span> {{approval}}</p><p>{{explain}}</p>
+    <form method="post" action="{{{action}}}" class="nk-form"><input type="hidden" name="sesskey" value="{{sesskey}}"><input type="hidden" name="do" value="status">
+        <label>{{#str}} material_next, local_nika {{/str}}<select class="form-select" name="status">{{#next}}<option value="{{key}}">{{name}}</option>{{/next}}</select></label>
+        <label class="wide">{{#str}} material_note, local_nika {{/str}}<input class="form-control" name="note" maxlength="255"></label>
+        <button class="btn btn-primary">{{#str}} save, core {{/str}}</button>
+    </form>
+    {{^mayapprove}}<p>{{#str}} material_onlyteacher, local_nika {{/str}}</p>{{/mayapprove}}
+</section>
+<section class="nk-part"><h2>{{#str}} material_parts, local_nika {{/str}}</h2>
+    <ul class="nk-rows">{{#parts}}<li><span>{{#url}}<a href="{{{url}}}">{{name}}</a>{{/url}}{{^url}}{{name}}{{/url}}</span>{{#mayedit}}<a href="{{{editurl}}}" aria-label="{{#str}} edit, core {{/str}}: {{name}}">{{#str}} edit, core {{/str}}</a>{{/mayedit}}</li>{{/parts}}</ul>
+</section>
+{{#words.0}}<section class="nk-part"><h2>{{#str}} material_words, local_nika {{/str}}</h2>
+    <form method="post" action="{{{action}}}"><input type="hidden" name="sesskey" value="{{sesskey}}"><input type="hidden" name="do" value="words">
+    {{#words}}<details><summary><span lang="de">{{article}} {{word}}</span></summary><div class="nk-form">
+        {{#fields}}<label>{{label}}<input class="form-control" name="word[{{key}}]" value="{{value}}" maxlength="{{most}}"{{#german}} lang="de"{{/german}}{{^mayedit}} readonly{{/mayedit}}></label>{{/fields}}
+    </div></details>{{/words}}
+    {{#mayedit}}<button class="btn btn-primary">{{#str}} savechanges, core {{/str}}</button>{{/mayedit}}</form>
+</section>{{/words.0}}
+<section class="nk-part"><h2>{{#str}} material_plan, local_nika {{/str}}</h2>
+    {{#mayedit}}<form method="post" action="{{{action}}}"><input type="hidden" name="sesskey" value="{{sesskey}}"><input type="hidden" name="do" value="texts">
+        <label class="visually-hidden" for="nika-plan">{{#str}} material_plan, local_nika {{/str}}</label><textarea id="nika-plan" name="plan" rows="12" class="form-control">{{plan}}</textarea>
+        <h3><label for="nika-listening">{{#str}} material_listening, local_nika {{/str}}</label></h3><textarea id="nika-listening" name="listening" rows="8" class="form-control">{{listening}}</textarea>
+        <p class="nk-buttons"><button class="btn btn-primary">{{#str}} savechanges, core {{/str}}</button></p></form>{{/mayedit}}
+    {{^mayedit}}<div class="nk-text">{{{plan}}}{{{listening}}}</div>{{/mayedit}}
+</section>
+<section class="nk-part"><h2>{{#str}} material_history, local_nika {{/str}}</h2><ul class="nk-rows">{{#history}}<li><span>{{time}}. {{text}}{{#note}}. {{note}}{{/note}}</span><span>{{who}}</span></li>{{/history}}</ul></section>

@@ -113,13 +113,13 @@ class site {
     }
 
     /**
-     * Whether the teacher has agreed to show her photo.
+     * Teachers for a page, in one of three looks: the brand alone, one teacher, or several of them.
      *
-     * @return bool
+     * @return array
      */
-    public static function has_photo(): bool {
-        global $CFG;
-        return get_config('local_nika', 'teacherphoto') && is_readable("$CFG->dirroot/theme/nika/site/img/teacher.webp");
+    public static function teachers(): array {
+        $people = teacher::visible();
+        return ['people' => $people, 'brand' => !$people, 'several' => count($people) > 1];
     }
 
     /**
@@ -182,7 +182,7 @@ class site {
                 'json' => json_encode($talk, JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_HEX_AMP | JSON_THROW_ON_ERROR),
             ],
             'teacher' => $home['teacher'],
-            'teacherphoto' => self::has_photo(),
+            'teachers' => self::teachers(),
             'offer' => self::offer(true),
             'say' => ['items' => self::named($home['say']['items'], ['name', 'german', 'text'])] + $home['say'],
             'tour' => ['title' => $home['tour']['title'], 'text' => $home['tour']['text'], 'tabs' => $tabs],
@@ -272,7 +272,7 @@ class site {
                 ], self::texts('faqs'));
                 break;
             case 'teacher':
-                $block['photo'] = self::has_photo();
+                $block['teachers'] = self::teachers();
                 break;
             case 'contacts':
                 $block['items'] = self::named($block['items'], ['name', 'text', 'url']);

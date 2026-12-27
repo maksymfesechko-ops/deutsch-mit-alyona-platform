@@ -29,11 +29,11 @@ if (
     cli_error("Creates the course and the teacher's login \"alyona\". The password comes from the environment variable NIKA_PASSWORD.\n"
         . "NIKA_PASSWORD='...' php setup.php --email=teacher@example.com   for a real website\n"
         . "    --owner=owner@example.com adds the login \"maksym\" for the owner, with the password from NIKA_OWNER_PASSWORD\n"
-        . "NIKA_PASSWORD='...' php setup.php --demo                        for a demonstration, with the student \"schueler\" and the owner \"maksym\"\n"
+        . "NIKA_PASSWORD='...' php setup.php --demo                        for a demonstration, with the test accounts \"leitung\", \"verwaltung\", \"lehrer\" and \"schueler\"\n"
         . 'The option --content=DIR names the folder with the lessons.');
 }
 if ($options['demo']) {
-    $options['email'] = 'alyona@example.invalid';
+    $options['email'] = 'lehrer@example.invalid';
 }
 if ($DB->record_exists('course', ['shortname' => local_nika\course_pack::COURSE])) {
     cli_error('The course already exists.');
@@ -71,10 +71,12 @@ set_config('enabled', 0, 'core_competency');
 local_nika\today::simplify();
 
 // The teacher and, for a demonstration, one student.
-$people = ['alyona' => ['Алёна', 'Преподаватель', $options['email']]];
+$teacher = $options['demo'] ? 'lehrer' : 'alyona';
+$people = [$teacher => [$options['demo'] ? 'Тестовый' : 'Алёна', 'Преподаватель', $options['email']]];
 if ($options['demo']) {
+    $people['verwaltung'] = ['Тестовый', 'Администратор', 'verwaltung@example.invalid'];
     $people['schueler'] = ['Оксана', 'Демо', 'schueler@example.invalid'];
-    $people['maksym'] = ['Максим', 'Руководитель', 'maksym@example.invalid'];
+    $people['leitung'] = ['Тестовый', 'Руководитель', 'leitung@example.invalid'];
 } else if ($options['owner'] !== '') {
     $people['maksym'] = ['Максим', 'Руководитель', $options['owner']];
 }
@@ -82,7 +84,7 @@ $users = [];
 foreach ($people as $username => [$first, $last, $email]) {
     $users[$username] = user_create_user((object) [
         'username' => $username,
-        'password' => $username === 'maksym' ? $ownerpassword : $password,
+        'password' => in_array($username, ['maksym', 'leitung']) ? $ownerpassword : $password,
         'firstname' => $first,
         'lastname' => $last,
         'email' => $email,
@@ -101,7 +103,7 @@ $instance = $DB->get_record('enrol', ['courseid' => $course->id, 'enrol' => 'man
 $roles = $DB->get_records_menu('role', null, '', 'shortname, id');
 // Students do not see the list of other students.
 assign_capability('moodle/course:viewparticipants', CAP_PREVENT, $roles['student'], context_system::instance()->id, true);
-$enrol->enrol_user($instance, $users['alyona'], $roles['editingteacher']);
+$enrol->enrol_user($instance, $users[$teacher], $roles['editingteacher']);
 
 // Members of this group share the group room. Everybody else has private lessons only.
 $groupid = local_nika\cohort::create($course->id, 'START 1');
@@ -116,7 +118,7 @@ set_role_contextlevels($roleid, [CONTEXT_SYSTEM]);
 foreach (['managerequests', 'managemoney'] as $capability) {
     assign_capability("local/nika:$capability", CAP_ALLOW, $roleid, context_system::instance()->id, true);
 }
-role_assign($roleid, $users['alyona'], context_system::instance()->id);
+role_assign($roleid, $users[$teacher], context_system::instance()->id);
 
 // The people who run the business side: money, gates, prices. The teacher decides about the lessons.
 $ownerid = $roles['schoolowner'] ?? create_role('Руководитель школы', 'schoolowner', 'Панель школы, заказы, деньги и допуски');
@@ -124,18 +126,16 @@ set_role_contextlevels($ownerid, [CONTEXT_SYSTEM]);
 foreach (['managerequests', 'manageschool', 'managemoney'] as $capability) {
     assign_capability("local/nika:$capability", CAP_ALLOW, $ownerid, context_system::instance()->id, true);
 }
-if (isset($users['maksym'])) {
-    role_assign($ownerid, $users['maksym'], context_system::instance()->id);
+if ($owner = $users['maksym'] ?? $users['leitung'] ?? 0) {
+    role_assign($ownerid, $owner, context_system::instance()->id);
 }
+local_nika\teacher::create($users[$teacher]);
 if ($options['demo']) {
     set_config('offerprice', 11200, 'local_nika');
-    // Only in the demonstration: real approval is the teacher's own.
-    foreach (local_nika\material::all($course->id) as $material) {
-        if ($material->kind === 'lesson' || $material->code === 'diagnostic') {
-            local_nika\material::approve($material->id);
-            local_nika\material::open($material->id, true);
-        }
-    }
+    // Test accounts. Nobody approves lessons here, the preview shows them with a note.
+    role_assign($roles['manager'], $users['verwaltung'], context_system::instance()->id);
+    set_config('preview', 1, 'local_nika');
+    local_nika\material::apply_preview();
     local_nika\orders::place($groupid, ['userid' => $users['schueler']]);
 } else {
     local_nika\second_step::enable();
@@ -146,4 +146,4 @@ foreach ($users as $user) {
 }
 purge_all_caches();
 cli_writeln("Course {$course->id}: $pack->questions questions, " . $DB->count_records('local_nika_word') . ' words, '
-    . $DB->count_records('local_nika_material', ['status' => 'draft']) . ' materials wait for approval.');
+    . $DB->count_records_select('local_nika_material', "status NOT IN ('approved', 'published')") . ' materials wait for approval.');

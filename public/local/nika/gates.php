@@ -48,4 +48,18 @@ $rows = array_map(fn($gate) => [
     'time' => output_page::time((int) $gate->timecreated),
     'statuses' => output_page::options('gate', gates::STATUSES, $gate->status),
 ], array_values(gates::latest()));
-output_page::show('gates', ['go' => gates::is_go(), 'gates' => $rows]);
+$directions = gates::directions();
+output_page::show('gates', [
+    'go' => gates::is_go(),
+    'directions' => array_map(fn($key) => [
+        'name' => get_string("direction_$key", 'local_nika'),
+        'state' => $directions[$key],
+        'status' => get_string("gate_$directions[$key]", 'local_nika'),
+        'gates' => array_map(fn($code) => ['code' => $code], gates::DIRECTIONS[$key]),
+    ], array_keys($directions)),
+    'permissions' => array_map(fn($what) => [
+        'name' => get_string("permission_$what", 'local_nika'),
+        'missing' => implode(', ', array_map(fn($key) => get_string("direction_$key", 'local_nika'), gates::missing($what))),
+    ], array_keys(gates::PERMISSIONS)),
+    'gates' => $rows,
+]);

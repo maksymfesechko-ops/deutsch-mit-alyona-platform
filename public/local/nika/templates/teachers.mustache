@@ -1,0 +1,12 @@
+{{!
+    @template local_nika/teachers
+
+    Teachers of the school on the website. Without a public name the block of the page itself is shown, with Nika.
+
+    Example context (json):
+    {"several": false, "people": [{"name": "Name", "photo": "", "qualification": "", "about": "Text"}]}
+}}
+<div class="people{{#several}} people-many{{/several}}">{{#people}}<article>
+    {{#photo}}<img class="teacher-photo" src="{{{photo}}}" loading="lazy" alt="{{name}}">{{/photo}}
+    <h3>{{name}}</h3>{{#qualification}}<p><strong>{{qualification}}</strong></p>{{/qualification}}{{#about}}<p>{{about}}</p>{{/about}}
+</article>{{/people}}</div>

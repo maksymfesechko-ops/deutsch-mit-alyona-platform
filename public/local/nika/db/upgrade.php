@@ -103,5 +103,28 @@ function xmldb_local_nika_upgrade($oldversion) {
         upgrade_plugin_savepoint(true, 2026122800, 'local', 'nika');
     }
 
+    if ($oldversion < 2026122900) {
+        foreach (['local_nika_teacher', 'local_nika_window', 'local_nika_absence'] as $name) {
+            if (!$dbman->table_exists($name)) {
+                $dbman->install_one_table_from_xmldb_file(__DIR__ . '/install.xml', $name);
+            }
+        }
+        $table = new xmldb_table('local_nika_lesson');
+        $field = new xmldb_field('teacherid', XMLDB_TYPE_INTEGER, '10', null, XMLDB_NOTNULL, null, '0', 'groupid');
+        if (!$dbman->field_exists($table, $field)) {
+            $dbman->add_field($table, $field);
+        }
+        // So far an approved lesson that students could see had no state of its own.
+        $DB->execute("UPDATE {local_nika_material} SET status = 'published'
+                       WHERE status = 'approved' AND sectionid IN (SELECT id FROM {course_sections} WHERE visible = 1)");
+        // The only teacher so far.
+        $teacher = $DB->get_field('user', 'id', ['username' => 'alyona', 'deleted' => 0]);
+        if (!$DB->record_exists('local_nika_teacher', [])) {
+            $id = \local_nika\teacher::create((int) $teacher);
+            $DB->set_field('local_nika_lesson', 'teacherid', $id);
+        }
+        upgrade_plugin_savepoint(true, 2026122900, 'local', 'nika');
+    }
+
     return true;
 }

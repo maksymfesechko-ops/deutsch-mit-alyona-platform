@@ -8,9 +8,8 @@
 
 namespace local_nika\task;
 
-use local_nika\classroom;
 use local_nika\lesson;
-use local_nika\material;
+use local_nika\schedule;
 
 /**
  * Reminds the students and the teacher of a live lesson one day ahead.
@@ -43,40 +42,8 @@ class remind extends \core\task\scheduled_task {
                 get_enrolled_users($context, '', 0, 'u.id'),
             );
             foreach (array_keys(lesson::students($lesson) + $teachers) as $userid) {
-                self::send($lesson, \core_user::get_user($userid));
+                schedule::send($lesson, \core_user::get_user($userid), 'reminder');
             }
         }
-    }
-
-    /**
-     * Send one reminder in the language of the person.
-     *
-     * @param \stdClass $lesson
-     * @param \stdClass $user
-     */
-    private static function send(\stdClass $lesson, \stdClass $user): void {
-        $old = force_current_language($user->lang);
-        $time = userdate($lesson->timestart, get_string('strftimedaydatetime', 'langconfig'), \core_date::get_user_timezone($user));
-        $url = classroom::url($lesson->courseid, (int) $lesson->groupid, (int) $lesson->studentid)->out(false);
-        $text = get_string('reminder_text', 'local_nika', [
-            'name' => "$lesson->number. " . (material::lesson_names($lesson->courseid)[$lesson->number] ?? ''),
-            'time' => $time,
-            'url' => $url,
-        ]);
-        $message = new \core\message\message();
-        $message->component = 'local_nika';
-        $message->name = 'lesson';
-        $message->userfrom = \core_user::get_noreply_user();
-        $message->userto = $user;
-        $message->subject = get_string('reminder_subject', 'local_nika', $time);
-        $message->fullmessage = $text;
-        $message->fullmessageformat = FORMAT_PLAIN;
-        $message->fullmessagehtml = text_to_html(s($text), false, true);
-        $message->smallmessage = $message->subject;
-        $message->notification = 1;
-        $message->contexturl = $url;
-        $message->contexturlname = get_string('classroom', 'local_nika');
-        message_send($message);
-        force_current_language($old);
     }
 }

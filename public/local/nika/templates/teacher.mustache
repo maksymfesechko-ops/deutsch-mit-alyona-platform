@@ -1,0 +1,23 @@
+{{!
+    @template local_nika/teacher
+
+    Profile of a teacher.
+
+    Example context (json):
+    {"name": "Alyona", "owner": true, "people": [], "ispublic": false, "texts": [], "switches": [{"key": "name", "name": "Name", "checked": false}],
+     "photo": "", "consent": "", "proof": "", "siteurl": "#", "timeurl": "#"}
+}}
+{{#teachers.0}}<ul class="nk-links">{{#teachers}}<li><a href="{{{url}}}"{{#current}} aria-current="page"{{/current}}>{{name}}</a></li>{{/teachers}}</ul>{{/teachers.0}}
+<p class="nk-lead">{{name}}. {{#ispublic}}<a href="{{{siteurl}}}">{{#str}} teacher_public, local_nika {{/str}}</a>{{/ispublic}}{{^ispublic}}{{#str}} teacher_hidden, local_nika {{/str}}{{/ispublic}}</p>
+<form method="post" action="{{{action}}}" enctype="multipart/form-data"><input type="hidden" name="sesskey" value="{{sesskey}}">
+    {{#owner}}<div class="nk-form"><label>{{#str}} teacher_account, local_nika {{/str}}<select class="form-select" name="userid"><option value="0">{{#str}} none, core {{/str}}</option>{{#people}}<option value="{{id}}"{{#selected}} selected{{/selected}}>{{name}}</option>{{/people}}</select></label></div>{{/owner}}
+    {{#texts}}<fieldset class="nk-part"><legend>{{name}}</legend><div class="nk-form">{{#languages}}<label>{{language}}{{#long}}<textarea class="form-control" rows="4" name="{{field}}" lang="{{code}}" maxlength="1200">{{value}}</textarea>{{/long}}{{^long}}<input class="form-control" name="{{field}}" lang="{{code}}" value="{{value}}" maxlength="100">{{/long}}</label>{{/languages}}</div></fieldset>{{/texts}}
+    <div class="nk-part"><h2>{{#str}} teacher_photo, local_nika {{/str}}</h2>{{#photo}}<img class="nk-photo" src="{{{photo}}}" alt="{{name}}">{{/photo}}
+        <div class="nk-form"><label>{{#str}} teacher_upload, local_nika {{/str}}<input class="form-control" type="file" name="photo" accept="image/jpeg,image/png,image/webp"></label>
+        <label class="wide">{{#str}} teacher_consent, local_nika {{/str}}<input class="form-control" name="consent" value="{{consent}}" maxlength="255"></label>
+        <label class="wide">{{#str}} teacher_proof, local_nika {{/str}}<input class="form-control" name="proof" value="{{proof}}" maxlength="255"></label></div></div>
+    <fieldset class="nk-part"><legend>{{#str}} teacher_show, local_nika {{/str}}</legend><p>{{#str}} teacher_showtext, local_nika {{/str}}</p><div class="nk-checks">{{#switches}}<label><input type="checkbox" name="public[]" value="{{key}}"{{#checked}} checked{{/checked}}> {{name}}</label>{{/switches}}</div></fieldset>
+    <p class="nk-buttons"><button class="btn btn-primary">{{#str}} savechanges, core {{/str}}</button></p>
+</form>
+<p><a href="{{{timeurl}}}">{{#str}} availability, local_nika {{/str}}</a></p>
+{{#owner}}<form method="post" action="{{{action}}}"><input type="hidden" name="sesskey" value="{{sesskey}}"><button class="btn btn-secondary" name="new" value="1">{{#str}} teacher_add, local_nika {{/str}}</button></form>{{/owner}}

@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="UTF-8" ?>
-<XMLDB PATH="local/nika/db" VERSION="20261227" COMMENT="Trainer, requests, lessons, materials and money of the school" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="../../../lib/xmldb/xmldb.xsd">
+<XMLDB PATH="local/nika/db" VERSION="20261229" COMMENT="Trainer, requests, lessons, materials and money of the school" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="../../../lib/xmldb/xmldb.xsd">
   <TABLES>
     <TABLE NAME="local_nika_deck" COMMENT="Word decks">
       <FIELDS>
@@ -66,6 +66,7 @@
         <FIELD NAME="courseid" TYPE="int" LENGTH="10" NOTNULL="true" SEQUENCE="false"/>
         <FIELD NAME="studentid" TYPE="int" LENGTH="10" NOTNULL="true" DEFAULT="0" SEQUENCE="false" COMMENT="0 for the group"/>
         <FIELD NAME="groupid" TYPE="int" LENGTH="10" NOTNULL="true" DEFAULT="0" SEQUENCE="false" COMMENT="Group of the course, 0 for a single lesson"/>
+        <FIELD NAME="teacherid" TYPE="int" LENGTH="10" NOTNULL="true" DEFAULT="0" SEQUENCE="false" COMMENT="Row of local_nika_teacher"/>
         <FIELD NAME="number" TYPE="int" LENGTH="2" NOTNULL="true" SEQUENCE="false" COMMENT="Lesson of the programme"/>
         <FIELD NAME="timestart" TYPE="int" LENGTH="10" NOTNULL="true" SEQUENCE="false"/>
         <FIELD NAME="status" TYPE="char" LENGTH="20" NOTNULL="true" DEFAULT="planned" SEQUENCE="false" COMMENT="planned, delivered, teacheroff, failure or moved"/>
@@ -89,7 +90,7 @@
         <FIELD NAME="sectionid" TYPE="int" LENGTH="10" NOTNULL="true" SEQUENCE="false" COMMENT="Section of the course that holds the activities"/>
         <FIELD NAME="plan" TYPE="text" NOTNULL="false" SEQUENCE="false" COMMENT="Plan for the teacher"/>
         <FIELD NAME="listening" TYPE="text" NOTNULL="false" SEQUENCE="false" COMMENT="Text the teacher reads out"/>
-        <FIELD NAME="status" TYPE="char" LENGTH="20" NOTNULL="true" DEFAULT="draft" SEQUENCE="false" COMMENT="draft or approved"/>
+        <FIELD NAME="status" TYPE="char" LENGTH="20" NOTNULL="true" DEFAULT="draft" SEQUENCE="false" COMMENT="draft, aichecked, testing, review, approved, published or outdated"/>
         <FIELD NAME="contenthash" TYPE="char" LENGTH="40" NOTNULL="true" SEQUENCE="false"/>
         <FIELD NAME="userid" TYPE="int" LENGTH="10" NOTNULL="true" DEFAULT="0" SEQUENCE="false" COMMENT="Who approved it"/>
         <FIELD NAME="timeapproved" TYPE="int" LENGTH="10" NOTNULL="true" DEFAULT="0" SEQUENCE="false"/>
@@ -211,6 +212,39 @@
       </FIELDS>
       <KEYS><KEY NAME="primary" TYPE="primary" FIELDS="id"/></KEYS>
       <INDEXES><INDEX NAME="item" UNIQUE="false" FIELDS="item, itemid"/></INDEXES>
+    </TABLE>
+    <TABLE NAME="local_nika_teacher" COMMENT="Teachers: what the website may say about them and how much they work">
+      <FIELDS>
+        <FIELD NAME="id" TYPE="int" LENGTH="10" NOTNULL="true" SEQUENCE="true"/>
+        <FIELD NAME="userid" TYPE="int" LENGTH="10" NOTNULL="true" DEFAULT="0" SEQUENCE="false" COMMENT="Account, 0 while there is none"/>
+        <FIELD NAME="data" TYPE="text" NOTNULL="false" SEQUENCE="false" COMMENT="Texts in four languages and what is public, as JSON"/>
+        <FIELD NAME="hours" TYPE="int" LENGTH="3" NOTNULL="true" DEFAULT="4" SEQUENCE="false" COMMENT="Hours of work a week with everything around the lessons"/>
+        <FIELD NAME="reserve" TYPE="int" LENGTH="3" NOTNULL="true" DEFAULT="20" SEQUENCE="false" COMMENT="Percent of the hours that stay free"/>
+        <FIELD NAME="timemodified" TYPE="int" LENGTH="10" NOTNULL="true" SEQUENCE="false"/>
+      </FIELDS>
+      <KEYS><KEY NAME="primary" TYPE="primary" FIELDS="id"/></KEYS>
+    </TABLE>
+    <TABLE NAME="local_nika_window" COMMENT="Regular working hours of a teacher">
+      <FIELDS>
+        <FIELD NAME="id" TYPE="int" LENGTH="10" NOTNULL="true" SEQUENCE="true"/>
+        <FIELD NAME="teacherid" TYPE="int" LENGTH="10" NOTNULL="true" SEQUENCE="false"/>
+        <FIELD NAME="weekday" TYPE="int" LENGTH="1" NOTNULL="true" SEQUENCE="false" COMMENT="1 is Monday"/>
+        <FIELD NAME="minutestart" TYPE="int" LENGTH="4" NOTNULL="true" SEQUENCE="false" COMMENT="Minutes after midnight, school time"/>
+        <FIELD NAME="minuteend" TYPE="int" LENGTH="4" NOTNULL="true" SEQUENCE="false"/>
+      </FIELDS>
+      <KEYS><KEY NAME="primary" TYPE="primary" FIELDS="id"/></KEYS>
+      <INDEXES><INDEX NAME="teacherid" UNIQUE="false" FIELDS="teacherid"/></INDEXES>
+    </TABLE>
+    <TABLE NAME="local_nika_absence" COMMENT="Days off, holidays and other times without lessons">
+      <FIELDS>
+        <FIELD NAME="id" TYPE="int" LENGTH="10" NOTNULL="true" SEQUENCE="true"/>
+        <FIELD NAME="teacherid" TYPE="int" LENGTH="10" NOTNULL="true" SEQUENCE="false"/>
+        <FIELD NAME="kind" TYPE="char" LENGTH="20" NOTNULL="true" SEQUENCE="false" COMMENT="dayoff, vacation or other"/>
+        <FIELD NAME="timestart" TYPE="int" LENGTH="10" NOTNULL="true" SEQUENCE="false"/>
+        <FIELD NAME="timeend" TYPE="int" LENGTH="10" NOTNULL="true" SEQUENCE="false"/>
+      </FIELDS>
+      <KEYS><KEY NAME="primary" TYPE="primary" FIELDS="id"/></KEYS>
+      <INDEXES><INDEX NAME="teacherid" UNIQUE="false" FIELDS="teacherid"/></INDEXES>
     </TABLE>
   </TABLES>
 </XMLDB>

@@ -57,7 +57,7 @@ foreach ($DB->get_records('local_nika_request', null, 'timecreated DESC') as $re
     } else if ($request->status === 'scheduled' && $request->trialtime && !request::is_over($request)) {
         $message = get_string('message_trial', 'local_nika', [
             'name' => $request->name,
-            'time' => userdate($request->trialtime, get_string('strftimedaydatetime', 'langconfig')),
+            'time' => local_nika\schedule::when((int) $request->trialtime),
             'link' => $link,
         ]);
     }

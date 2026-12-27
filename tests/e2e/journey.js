@@ -1,4 +1,4 @@
-// The whole way of a student in a browser: guest, Alyona, new student, Maksym. Needs the demonstration data (reset.sh, demo.php).
+// The whole way of a student in a browser: guest, test teacher, new student, test owner, administrator. Needs the demonstration data (reset.sh, demo.php).
 const {chromium} = require('playwright-core');
 const assert = require('assert');
 const U = process.env.SITE || 'http://localhost:8080',
@@ -42,8 +42,8 @@ const U = process.env.SITE || 'http://localhost:8080',
         a = await tab({width: 1366, height: 768}),
         m = await tab({width: 1366, height: 768}),
         x = await tab({width: 390, height: 780});
-    await login(a, 'alyona');
-    await login(m, 'maksym');
+    await login(a, 'lehrer');
+    await login(m, 'leitung');
     await login(x, 'test1');
     const local = (ms) => {
         const d = new Date(Date.now() + ms);
@@ -68,7 +68,7 @@ const U = process.env.SITE || 'http://localhost:8080',
         await g.click('.form button');
         await g.waitForURL(/sent=1/);
     });
-    await step('02 Алёна назначает пробный урок', async () => {
+    await step('02 преподаватель назначает пробный урок', async () => {
         await a.goto('/local/nika/requests.php');
         await card().locator('[name=trialtime]').fill(local(6e4));
         await card().locator('button').click();
@@ -82,7 +82,7 @@ const U = process.env.SITE || 'http://localhost:8080',
         await g.waitForSelector('[data-state=room]');
         await g.waitForSelector('.cl-tile');
     });
-    await step('04 Алёна встречает гостя', async () => {
+    await step('04 преподаватель встречает гостя', async () => {
         await a.goto('/local/nika/requests.php');
         await card().locator('a[href*="trial="]').click();
         await a.click('[data-action=join]');
@@ -147,11 +147,11 @@ const U = process.env.SITE || 'http://localhost:8080',
         await g.waitForFunction(() => /Ситуация/.test(document.querySelector('.cl-side').innerText));
         const t = await g.innerText('.cl-side');
         assert(!/undefined|\[\[/.test(t));
-        assert.match(t, /Живой урок с Алёной/);
+        assert.match(t, /Живой урок с/);
         assert(!/План урока/.test(t));
     });
     await step('11 чужие страницы закрыты', async () => {
-        for (const u of ['students', 'materials', 'requests', 'money', 'panel', 'gates']) {
+        for (const u of ['students', 'materials', 'requests', 'money', 'panel', 'gates', 'launch', 'economy', 'availability', 'teacher']) {
             const r = await x.goto(`/local/nika/${u}.php`);
             assert(!/nk-table|nk-part/.test(await x.content()) && r.status() >= 400, u + ' ' + r.status());
         }
@@ -204,7 +204,7 @@ const U = process.env.SITE || 'http://localhost:8080',
         await g.waitForLoadState('networkidle');
         assert.match(await g.innerText('#region-main'), /Ich heiße Olena/);
     });
-    await step('14 Алёна видит работу и ставит оценку', async () => {
+    await step('14 преподаватель видит работу и ставит оценку', async () => {
         await a.goto('/my/courses.php');
         await a.locator('.nika-today li a', {hasText: 'Тестова'}).click();
         await a.waitForSelector('#id_grade');
@@ -240,7 +240,7 @@ const U = process.env.SITE || 'http://localhost:8080',
         assert(await done.count());
         return n + ' нажатий';
     });
-    await step('16 Алёна отмечает прошедший урок', async () => {
+    await step('16 преподаватель отмечает прошедший урок', async () => {
         await a.goto('/local/nika/students.php');
         const l = a.locator('.nk-todo a').first();
         await l.click();
@@ -294,37 +294,56 @@ const U = process.env.SITE || 'http://localhost:8080',
         await ok(m);
         assert.match(await m.innerText('.nk-figures'), /84.€/);
     });
-    await step('20 Алёна отзывает утверждение, урок закрывается', async () => {
+    const status = async (value, note = '') => {
+        await a.selectOption('[name=status]', value);
+        await a.fill('[name=note]', note);
+        await a.locator('form', {has: a.locator('[name=status]')}).locator('button').click();
+        await a.waitForLoadState('networkidle');
+    };
+    await step('20 утверждение, публикация и отзыв урока', async () => {
         await a.goto('/local/nika/materials.php');
-        const s = a.locator('.nk-part', {hasText: /^\s*1\. /});
-        await s.locator('button[value=withdraw]').click();
-        await ok(a);
-        const r = await x.goto(quiz);
-        assert(!(await x.locator('.quizstartbuttondiv').count()));
-        await a
-            .locator('.nk-part', {hasText: /^\s*1\. /})
-            .locator('button[value=approve]')
-            .click();
-        await ok(a);
-        await a
-            .locator('.nk-part', {hasText: /^\s*1\. /})
-            .locator('button[value=open]')
-            .click();
-        await ok(a);
+        await a.locator('.nk-rows a', {hasText: /^1\. /}).click();
+        assert.equal(await a.locator('[name=status] option[value=published]').count(), 0, 'публикация до утверждения');
+        await status('approved');
+        await status('published');
+        assert(await a.isVisible('.nk-state.is-m-published'));
+        await x.goto(quiz);
+        assert(await x.locator('.quizstartbuttondiv').count());
+        await status('outdated');
+        assert.equal(await a.locator('.alert-danger').count(), 1, 'отзыв без причины');
+        await status('outdated', 'Проверка отзыва');
+        await x.goto('/course/view.php?id=' + room.match(/id=(\d+)/)[1]);
+        await status('testing');
+        assert.match(await a.innerText('.nk-part:last-of-type'), /Проверка отзыва/);
     });
-    await step('21 расписание: пересечение не добавляется', async () => {
-        await a.goto('/local/nika/schedule.php');
-        const n = await a.locator('.nika-schedule > ul > li').count();
-        const add = async () => {
-            await a.fill('.add [name=start]', local(40 * 864e5).slice(0, 11) + '10:00');
+    await step('21 расписание: вне часов, пересечение, перенос, отмена', async () => {
+        const list = a.locator('.nika-schedule > ul > li');
+        const add = async (time, force) => {
+            await a.goto('/local/nika/schedule.php');
+            const n = await list.count();
+            await a.fill('.add [name=start]', time);
+            if (force) await a.check('.add [name=force]');
             await a.click('.add button');
             await a.waitForLoadState('networkidle');
+            const problem = await a.locator('.alert-danger').count();
+            return [(await list.count()) - n, problem];
         };
-        await add();
-        assert.equal(await a.locator('.nika-schedule > ul > li').count(), n + 1);
-        await add();
-        assert.equal(await a.locator('.nika-schedule > ul > li').count(), n + 1);
-        assert(await a.locator('.alert-danger').count());
+        const day = local(40 * 864e5).slice(0, 11);
+        assert.deepEqual(await add(day + '03:00'), [0, 1], 'вне рабочих часов');
+        assert.deepEqual(await add(day + '03:00', true), [1, 0]);
+        assert.deepEqual(await add(day + '03:30', true), [0, 1], 'пересечение');
+        const last = list.last();
+        await last.locator('summary').click();
+        await last.locator('[name=start]').fill(day + '05:00');
+        await last.locator('[name=reason]').fill('Проверка переноса');
+        await last.locator('[name=force]').check();
+        await last.locator('.move button').click();
+        await ok(a);
+        assert.match(await list.last().innerText(), /05:00/);
+        const n = await list.count();
+        await list.last().locator('button[name=delete]').click();
+        await ok(a);
+        assert.equal(await list.count(), n - 1);
     });
     await step('22 панель и допуски', async () => {
         await m.goto('/local/nika/panel.php');
@@ -350,6 +369,74 @@ const U = process.env.SITE || 'http://localhost:8080',
         const t = await g.innerText('.course-content');
         assert.match(t, /Ситуація, фрази та діалог/);
         assert(!/Ситуация, фразы/.test(t));
+    });
+    await step('25 рабочие часы и выходной: добавляется и снимается', async () => {
+        await a.goto('/local/nika/availability.php');
+        const next = await a.evaluate(() => document.body.innerText.length);
+        assert(next > 100);
+        await a.locator('form', {has: a.locator('[name=first]')}).locator('[name=first]').fill(local(200 * 864e5).slice(0, 10));
+        await a.locator('form', {has: a.locator('[name=first]')}).locator('button').click();
+        await ok(a);
+        const off = a.locator('button[name=delete], button[value=delete]').first();
+        await off.click();
+        await ok(a);
+    });
+    await step('26 калькулятор пересчитывает сразу', async () => {
+        await m.goto('/local/nika/economy.php', {waitUntil: 'networkidle'});
+        const before = await m.innerText('.nk-figures');
+        assert.match(before, /138,37/);
+        await m.fill('[name="value[rate]"]', '30');
+        await m.waitForFunction(() => /161,62/.test(document.querySelector('.nk-figures').innerText));
+        await m.goto('/local/nika/economy.php');
+        assert.match(await m.innerText('.nk-figures'), /138,37/, 'без кнопки ничего не сохраняется');
+    });
+    await step('27 мастер: цена подтверждается, школа не открывается', async () => {
+        const offer = async (price) => {
+            await m.fill('#price [name=price]', price);
+            await m.fill('#price [name=start]', local(60 * 864e5).slice(0, 10));
+            await m.fill('#price [name=schedule]', 'Di, Do 19:00');
+            await m.locator('#price form', {has: m.locator('[name=price]')}).locator('button').click();
+            await ok(m);
+        };
+        await m.goto('/local/nika/launch.php');
+        await offer('112');
+        await m.click('#price button[value=price]');
+        await ok(m);
+        assert(await m.locator('#price.is-done').count());
+        assert.equal(await m.locator('button[value=open]:enabled').count(), 0);
+        assert.equal(await m.locator('button[value=schedule], button[value=teacher], button[value=materials]').count(), 0);
+        await offer('113');
+        assert.equal(await m.locator('#price.is-done').count(), 0, 'новая цена требует нового подтверждения');
+    });
+    await step('28 профиль преподавателя: без имени и согласия ничего не видно', async () => {
+        await a.goto('/local/nika/teacher.php');
+        for (const box of await a.locator('.nk-checks input').all()) await box.check();
+        await a.locator('form', {has: a.locator('.nk-checks')}).locator('button').last().click();
+        await a.waitForLoadState('networkidle');
+        assert.equal(await a.locator('.alert-danger').count(), 1);
+        const p = await tab({width: 390, height: 780});
+        await p.goto('/?lang=ru');
+        assert.equal(await p.locator('.teacher-photo').count(), 0);
+        assert.equal(await p.locator('.teacher-nika').count(), 1);
+    });
+    await step('29 продление после шести уроков', async () => {
+        if (!process.env.MOODLE) return 'пропущено, нужен доступ к серверу';
+        const id = require('child_process').execFileSync('php', [__dirname + '/renewal.php']).toString().match(/ORDER=(\d+)/)[1];
+        await m.goto('/local/nika/money.php?order=' + id);
+        await m.click('button[value=renew]');
+        await ok(m);
+        await m.goto('/local/nika/money.php');
+        await m.locator('tr', {hasText: 'Оксана'}).first().locator('a').click();
+        assert(!m.url().endsWith('order=' + id));
+        assert.match(await m.innerText('.nk-lead'), /0 из 8/);
+    });
+    await step('30 администратор: заявки и уроки видны, утвердить нельзя', async () => {
+        const v = await tab({width: 1366, height: 768});
+        await login(v, 'verwaltung');
+        for (const page of ['requests', 'materials', 'schedule']) assert((await v.goto(`/local/nika/${page}.php`)).ok(), page);
+        await v.goto('/local/nika/materials.php');
+        await v.locator('.nk-rows a').first().click();
+        assert.equal(await v.locator('[name=status] option[value=approved]').count(), 0);
     });
     console.log(good + ' ok, ' + bad + ' bad; errors:', [...new Set(er)]);
     await b.close();

@@ -21,12 +21,16 @@ namespace theme_nika\output;
 class core_renderer extends \theme_boost\output\core_renderer {
     #[\Override]
     public function full_header() {
+        $note = '';
+        if (class_exists(\local_nika\material::class) && isloggedin() && !isguestuser() && \local_nika\material::is_preview()) {
+            $note = \html_writer::tag('p', get_string('preview_note', 'local_nika'), ['class' => 'nk-preview']);
+        }
         if ($this->page->pagelayout === 'mycourses' && class_exists(\local_nika\today::class)) {
             $today = \local_nika\today::export();
             if ($today) {
-                return $this->render_from_template('local_nika/today', $today);
+                return $note . $this->render_from_template('local_nika/today', $today);
             }
         }
-        return parent::full_header();
+        return $note . parent::full_header();
     }
 }

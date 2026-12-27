@@ -92,30 +92,78 @@ final class access_test extends \advanced_testcase {
         ]);
         $DB->set_field('course_sections', 'visible', 0, ['id' => $section->id]);
         try {
-            material::open($id, true);
+            material::set_status($id, 'published');
             $this->fail('A draft was opened');
         } catch (moodle_exception $problem) {
             $this->assertSame('material_notapproved', $problem->errorcode);
         }
-        material::approve($id);
-        material::open($id, true);
+        // A machine says what it has checked, and that is no approval.
+        material::set_status($id, 'aichecked', 'Grammar, answers');
+        $this->assertNotContains('approved', material::next(material::get($id), false));
+        $this->assertSame(0, (int) material::get($id)->userid);
+        material::save_texts($id, '<p>New plan</p>', '', true);
+        $this->assertSame('draft', material::get($id)->status);
+        material::set_status($id, 'approved');
+        material::set_status($id, 'published');
         $this->assertEquals(1, $DB->get_field('course_sections', 'visible', ['id' => $section->id]));
-        material::withdraw($id, 'A mistake');
+        // The teacher may correct a lesson, somebody else ends the approval by that.
+        material::save_texts($id, '<p>Corrected</p>', '', true);
+        $this->assertSame('published', material::get($id)->status);
+        material::save_texts($id, '<p>Changed</p>', '', false);
+        $this->assertSame('outdated', material::get($id)->status);
         $this->assertEquals(0, $DB->get_field('course_sections', 'visible', ['id' => $section->id]));
+        $this->assertCount(6, material::history($id));
+    }
+
+    /**
+     * Volunteers see drafts only while the website is closed and no money is real. Nothing becomes approved by that.
+     */
+    public function test_preview(): void {
+        global $DB;
+        $section = $DB->get_record('course_sections', ['course' => $this->course->id, 'section' => 1]);
+        $id = $DB->insert_record('local_nika_material', (object) [
+            'courseid' => $this->course->id, 'code' => 'l1', 'kind' => 'lesson', 'number' => 1, 'name' => 'L1',
+            'sectionid' => $section->id, 'plan' => '', 'listening' => '', 'status' => 'draft', 'contenthash' => '',
+        ]);
+        $visible = fn() => (int) $DB->get_field('course_sections', 'visible', ['id' => $section->id]);
+        set_config('preview', 1, 'local_nika');
+        material::apply_preview();
+        $this->assertSame(0, $visible());
+        material::set_status($id, 'testing');
+        $this->assertSame(1, $visible());
+        foreach (['open', 'realmoney'] as $name) {
+            set_config($name, 1, 'local_nika');
+            material::apply_preview();
+            $this->assertFalse(material::is_preview());
+            $this->assertSame(0, $visible());
+            set_config($name, 0, 'local_nika');
+        }
+        material::apply_preview();
+        $this->assertSame(1, $visible());
+        $this->assertSame('testing', material::get($id)->status);
+        set_config('preview', 0, 'local_nika');
+        material::apply_preview();
+        $this->assertSame(0, $visible());
     }
 
     /**
      * A gate nobody has checked is not passed, and passing needs evidence.
      */
     public function test_gates(): void {
-        $this->assertCount(14, gates::latest());
+        $this->assertCount(15, gates::latest());
+        // Every gate belongs to exactly one direction.
+        $this->assertEqualsCanonicalizing(array_keys(gates::GATES), array_merge(...array_values(gates::DIRECTIONS)));
+        $this->assertSame([], gates::missing('tests'));
         $this->assertFalse(gates::is_go());
         foreach (array_keys(gates::GATES) as $code) {
             gates::record($code, 'pass', '1.0.0', 'Works', 'Report');
         }
         $this->assertTrue(gates::is_go());
-        gates::record('BR05', 'blocked', '1.0.0', 'No pilot', '');
+        gates::record('BR04', 'blocked', '1.0.0', 'Hours not confirmed', '');
         $this->assertFalse(gates::is_go());
+        $this->assertSame('blocked', gates::directions()['teacher']);
+        $this->assertSame('pass', gates::directions()['technology']);
+        $this->assertSame(['teacher'], gates::missing('publish'));
         $this->expectExceptionMessage(get_string('gate_evidence', 'local_nika'));
         gates::record('BR05', 'pass', '1.0.0', 'Trust me', '');
     }

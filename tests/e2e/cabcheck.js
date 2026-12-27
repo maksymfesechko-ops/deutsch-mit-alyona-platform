@@ -13,15 +13,27 @@ const E = Object.fromEntries(
 );
 const R = {
     schueler: ['/my/courses.php', L + 'schedule.php', L + 'trainer.php', L + 'progress.php', L + 'classroom.php'],
-    alyona: [
+    lehrer: [
         '/my/courses.php',
         L + 'schedule.php',
         L + 'students.php',
         L + 'materials.php',
+        L + 'availability.php',
+        L + 'teacher.php',
         L + 'requests.php',
         L + 'lesson.php?id=' + E.LESSON,
     ],
-    maksym: ['/my/courses.php', L + 'panel.php', L + 'money.php', L + 'money.php?order=' + E.ORDER, L + 'gates.php'],
+    leitung: [
+        '/my/courses.php',
+        L + 'panel.php',
+        L + 'launch.php',
+        L + 'economy.php',
+        L + 'availability.php',
+        L + 'teacher.php',
+        L + 'money.php',
+        L + 'money.php?order=' + E.ORDER,
+        L + 'gates.php',
+    ],
 };
 (async () => {
     const b = await chromium.launch({

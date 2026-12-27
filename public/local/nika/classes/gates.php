@@ -9,7 +9,7 @@
 namespace local_nika;
 
 /**
- * The fourteen gates before the first public sale. A gate nobody has checked is not passed.
+ * The gates before the first public sale: BR01 to BR14 and the look of the school. A gate nobody has checked is not passed.
  */
 class gates {
     /** @var string[] Results of a check. */
@@ -18,7 +18,27 @@ class gates {
     /** @var string[] Gates and who answers for them. */
     public const GATES = [
         'BR01' => 'tech', 'BR02' => 'alyona', 'BR03' => 'tech', 'BR04' => 'alyona', 'BR05' => 'maksym', 'BR06' => 'maksym', 'BR07' => 'tech',
-        'BR08' => 'tech', 'BR09' => 'tech', 'BR10' => 'tech', 'BR11' => 'tech', 'BR12' => 'tech', 'BR13' => 'both', 'BR14' => 'both',
+        'BR08' => 'tech', 'BR09' => 'tech', 'BR10' => 'tech', 'BR11' => 'tech', 'BR12' => 'tech', 'BR13' => 'both', 'BR14' => 'both', 'VIS' => 'maksym',
+    ];
+
+    /** @var array[] Directions that become ready independently of each other. */
+    public const DIRECTIONS = [
+        'technology' => ['BR01', 'BR03', 'BR07', 'BR08', 'BR09', 'BR10', 'BR11'],
+        'content' => ['BR02'],
+        'look' => ['VIS'],
+        'finance' => ['BR06'],
+        'operations' => ['BR05', 'BR12'],
+        'teacher' => ['BR04'],
+        'legal' => ['BR13'],
+        'commerce' => ['BR14'],
+    ];
+
+    /** @var array[] What the school may do, and the directions it needs for that. Development and tests need none. */
+    public const PERMISSIONS = [
+        'tests' => [],
+        'publish' => ['content', 'teacher'],
+        'lessons' => ['technology', 'content', 'operations', 'teacher', 'legal'],
+        'sales' => ['technology', 'content', 'look', 'finance', 'operations', 'teacher', 'legal', 'commerce'],
     ];
 
     /**
@@ -62,6 +82,35 @@ class gates {
             $gates[$code] = $last[$code] ?? (object) ['code' => $code, 'status' => 'notrun', 'version' => '', 'actual' => '', 'evidence' => '', 'userid' => 0, 'timecreated' => 0];
         }
         return $gates;
+    }
+
+    /**
+     * State of each direction: passed only when all its gates are, otherwise the worst of them.
+     *
+     * @return string[]
+     */
+    public static function directions(): array {
+        $latest = self::latest();
+        return array_map(function (array $codes) use ($latest): string {
+            $found = array_map(fn($code) => $latest[$code]->status, $codes);
+            foreach (['fail', 'blocked', 'notrun'] as $status) {
+                if (in_array($status, $found, true)) {
+                    return $status;
+                }
+            }
+            return 'pass';
+        }, self::DIRECTIONS);
+    }
+
+    /**
+     * Directions that still keep the school from doing something.
+     *
+     * @param string $what key of PERMISSIONS
+     * @return string[]
+     */
+    public static function missing(string $what): array {
+        $directions = self::directions();
+        return array_values(array_filter(self::PERMISSIONS[$what], fn($key) => $directions[$key] !== 'pass'));
     }
 
     /**

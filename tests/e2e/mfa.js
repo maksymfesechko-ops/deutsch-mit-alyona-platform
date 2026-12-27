@@ -31,7 +31,7 @@ function totp(s) {
     };
     let p = await login('schueler');
     console.log('student', p.url());
-    p = await login('alyona');
+    p = await login('lehrer');
     console.log('teacher first', p.url());
     await p.goto(B + '/admin/tool/mfa/user_preferences.php');
     console.log('prefs', p.url());
@@ -43,7 +43,7 @@ function totp(s) {
     await p.click('[name=submitbutton]');
     await p.waitForLoadState('networkidle');
     console.log('after setup', p.url(), (await p.locator('.alert').allInnerTexts()).join('|').slice(0, 200));
-    p = await login('alyona');
+    p = await login('lehrer');
     console.log('teacher second', p.url());
     await p.screenshot({path: '/tmp/mfa2.png'});
     await p.goto(B + '/local/nika/students.php');

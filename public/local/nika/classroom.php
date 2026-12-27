@@ -78,7 +78,7 @@ foreach ($single as $id => $name) {
 $next = '';
 $here = fn($lesson) => $studentid ? $lesson->studentid == $studentid : !$lesson->studentid && $lesson->groupid == $groupid;
 if ($lesson = current(array_filter(schedule::upcoming($context, $USER->id), $here))) {
-    $time = userdate($lesson->timestart, get_string('strftimedaydatetime', 'langconfig'));
+    $time = local_nika\schedule::when((int) $lesson->timestart);
     $next = "$time. $lesson->number. " . (material::lesson_names($course->id)[$lesson->number] ?? '');
 }
 

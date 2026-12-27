@@ -120,6 +120,8 @@ final class lesson_test extends \advanced_testcase {
                 'sectionid' => $number, 'plan' => '', 'listening' => '', 'status' => 'draft', 'contenthash' => '',
             ]);
         }
+        $this->setTimezone('Europe/Berlin');
+        teacher::create(0);
         $start = (new \DateTimeImmutable('next tuesday 19:00', new \DateTimeZone('Europe/Berlin')))->modify('+1 week');
         $this->assertSame(1, schedule::add($this->course->id, $this->groupid, 0, 1, 1, $start, []));
         try {

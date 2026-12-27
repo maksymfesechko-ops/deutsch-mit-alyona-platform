@@ -127,8 +127,11 @@ chown root "$CODE"
 sed -i 's/^\$CFG->routerconfigured = false;/$CFG->routerconfigured = true;/' "$CODE/config.php"
 chown root:www-data "$CODE/config.php"
 chmod 640 "$CODE/config.php"
+people=(--email="$TEACHER_EMAIL" --owner="$OWNER_EMAIL")
+# Сервер для проверки: вместо Алёны и Максима тестовые люди всех ролей, неутверждённые уроки видны с пометкой.
+[ "${PREVIEW:-}" != yes ] || people=(--demo)
 runuser -u www-data -- env NIKA_PASSWORD="$teacher_password" NIKA_OWNER_PASSWORD="$owner_password" \
-    php "$CODE/public/local/nika/cli/setup.php" --email="$TEACHER_EMAIL" --owner="$OWNER_EMAIL"
+    php "$CODE/public/local/nika/cli/setup.php" "${people[@]}"
 config() { moodle admin/cli/cfg.php "$@"; }
 config --component=local_nika --name=videourl --set="wss://$SITE"
 config --component=local_nika --name=videokey --set="$video_key"
@@ -179,12 +182,14 @@ done
 ufw --force enable
 
 install -m 600 /dev/null "$ACCESS"
+logins="Алёна: alyona или $TEACHER_EMAIL, пароль $teacher_password
+Максим: maksym или $OWNER_EMAIL, пароль $owner_password"
+[ "${PREVIEW:-}" != yes ] || logins="Тестовые люди: leitung (руководитель), verwaltung (администратор), lehrer (преподаватель), schueler (ученик), у всех пароль $teacher_password"
 cat > "$ACCESS" <<TXT
 Сайт: https://$SITE
-Администратор: admin, пароль $admin_password
-Алёна: alyona или $TEACHER_EMAIL, пароль $teacher_password
-Максим: maksym или $OWNER_EMAIL, пароль $owner_password
-После первого входа смените пароли и удалите этот файл. В первый час сайт попросит каждого из троих
+Администратор сервера: admin, пароль $admin_password
+$logins
+После первого входа смените пароли и удалите этот файл. В первый час сайт попросит всех, кроме учеников,
 подключить приложение с кодами (2FAS, Google Authenticator): дальше без кода войти нельзя.
 TXT
 touch /root/.school-installed

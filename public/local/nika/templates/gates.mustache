@@ -4,9 +4,11 @@
     Release gates.
 
     Example context (json):
-    {"go": false, "gates": [{"code": "BR01", "name": "Product", "owner": "Maksym", "state": "notrun", "status": "Not tested", "statuses": []}]}
+    {"go": false, "directions": [], "permissions": [], "gates": [{"code": "BR01", "name": "Product", "owner": "Maksym", "state": "notrun", "status": "Not tested", "statuses": []}]}
 }}
 <p class="nk-lead">{{#go}}{{#str}} gate_go, local_nika {{/str}}{{/go}}{{^go}}{{#str}} gate_nogo, local_nika {{/str}}{{/go}}</p>
+<section class="nk-part"><h2>{{#str}} directions, local_nika {{/str}}</h2><ul class="nk-directions">{{#directions}}<li><b>{{name}}</b><span class="nk-state is-{{state}}">{{status}}</span><span>{{#gates}}<a href="#{{code}}">{{code}}</a> {{/gates}}</span></li>{{/directions}}</ul></section>
+<section class="nk-part"><h2>{{#str}} permissions, local_nika {{/str}}</h2><ul class="nk-rows">{{#permissions}}<li><span>{{name}}{{#missing}}<br><small>{{#str}} permission_missing, local_nika {{/str}}: {{missing}}</small>{{/missing}}</span><span>{{#missing}}{{#str}} permission_no, local_nika {{/str}}{{/missing}}{{^missing}}{{#str}} permission_yes, local_nika {{/str}}{{/missing}}</span></li>{{/permissions}}</ul></section>
 {{#gates}}
 <section class="nk-part" id="{{code}}">
     <div class="nk-head"><h2>{{code}}. {{name}}</h2><p><span class="nk-state is-{{state}}">{{status}}</span> {{owner}}{{#time}}, {{time}}{{/time}}{{#version}}, {{version}}{{/version}}</p></div>

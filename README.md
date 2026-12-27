@@ -65,7 +65,7 @@
 1. `git clone --depth 1 -b v5.3.2 https://github.com/moodle/moodle.git && cd moodle && composer install --no-dev`
 2. Скопировать папки `public` и `sample` из этого репозитория поверх папки Moodle, запустить `php admin/cli/install.php`.
 3. Распаковать языковые пакеты `ru`, `uk` и `de` с https://download.moodle.org/langpack/5.3/ в `<dataroot>/lang/`.
-4. `NIKA_PASSWORD='...' php public/local/nika/cli/setup.php --demo` создаёт курс и трёх демо-пользователей: `alyona`, `schueler` и `maksym`.
+4. `NIKA_PASSWORD='...' php public/local/nika/cli/setup.php --demo` создаёт курс и четырёх тестовых людей: `leitung` (руководитель), `verwaltung` (администратор), `lehrer` (преподаватель), `schueler` (ученик). Потенциальный клиент входа не имеет, он заполняет заявку на сайте.
 5. `php -S localhost:8080 -t public`
 
 После правки файлов в `amd/src` нужно пересобрать `amd/build`: командой `cd tools && npm ci && node build-js.js`.

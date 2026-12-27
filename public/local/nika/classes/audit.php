@@ -36,4 +36,20 @@ class audit {
             'timecreated' => time(),
         ]);
     }
+
+    /**
+     * A change in words: states are stored as codes.
+     *
+     * @param \stdClass $change
+     * @return string
+     */
+    public static function describe(\stdClass $change): string {
+        $strings = get_string_manager();
+        $prefix = ['request' => 'status'][$change->item] ?? $change->item;
+        $say = fn(string $value) => preg_match('/^[a-z]+$/', $value) && $strings->string_exists("{$prefix}_$value", 'local_nika')
+            ? get_string("{$prefix}_$value", 'local_nika') : $value;
+        [$old, $new] = [$say($change->oldvalue), $say($change->newvalue)];
+        $text = $old === $new ? $new : trim("$old → $new", ' →');
+        return $change->reason === '' ? $text : "$text. $change->reason";
+    }
 }

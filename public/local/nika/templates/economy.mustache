@@ -1,0 +1,19 @@
+{{!
+    @template local_nika/economy
+
+    Calculator of the school.
+
+    Example context (json):
+    {"confirmed": false, "groups": [{"name": "Offer", "open": true, "fields": [{"key": "price", "name": "Price", "unit": "€", "value": 112, "least": 1, "most": 5000, "step": "any"}]}], "result": ""}
+}}
+<p class="nk-lead">{{^confirmed}}{{#str}} economy_assumed, local_nika {{/str}}{{/confirmed}}{{#confirmed}}{{#str}} economy_confirmed, local_nika {{/str}}{{/confirmed}}</p>
+<div class="nk-calc">
+    <form method="post" action="{{{action}}}" data-region="nika-economy"><input type="hidden" name="sesskey" value="{{sesskey}}">
+        {{#groups}}<details{{#open}} open{{/open}}><summary>{{name}}</summary><div class="nk-params">{{#fields}}
+            {{^flag}}<label><span>{{name}}</span><span class="nk-unit"><input class="form-control" type="number" name="value[{{key}}]" value="{{value}}" min="{{least}}" max="{{most}}" step="{{step}}" inputmode="decimal" required>{{unit}}</span></label>{{/flag}}
+            {{#flag}}<label><span>{{name}}</span><input type="checkbox" name="value[{{key}}]" value="1"{{#checked}} checked{{/checked}}></label>{{/flag}}
+        {{/fields}}</div></details>{{/groups}}
+        <p class="nk-buttons"><button class="btn btn-primary">{{#str}} savechanges, core {{/str}}</button></p>
+    </form>
+    <div data-region="nika-result" aria-live="polite">{{{result}}}</div>
+</div>

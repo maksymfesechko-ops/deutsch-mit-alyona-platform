@@ -1,0 +1,27 @@
+{{!
+    @template local_nika/availability
+
+    When a teacher works.
+
+    Example context (json):
+    {"name": "Alyona", "confirmed": false, "rows": [{"weekdays": [{"number": 2, "name": "Tuesday", "selected": true}], "start": "18:30", "end": "20:30"}],
+     "hours": 4, "reserve": 20, "absences": [], "kinds": [], "conflicts": [], "weeks": [], "slots": [], "profileurl": "#"}
+}}
+{{#teachers.0}}<ul class="nk-links">{{#teachers}}<li><a href="{{{url}}}"{{#current}} aria-current="page"{{/current}}>{{name}}</a></li>{{/teachers}}</ul>{{/teachers.0}}
+<p class="nk-lead">{{name}}. {{^confirmed}}{{#str}} time_assumed, local_nika {{/str}}{{/confirmed}}{{#confirmed}}{{#str}} time_confirmed, local_nika {{/str}}{{/confirmed}}</p>
+{{#conflicts.0}}<section class="nk-box nk-todo"><h2>{{#str}} time_conflicts, local_nika {{/str}}</h2><ul>{{#conflicts}}<li><a href="{{{url}}}">{{when}}</a>: {{why}}</li>{{/conflicts}}</ul></section>{{/conflicts.0}}
+<section class="nk-part"><h2>{{#str}} time_load, local_nika {{/str}}</h2><ul class="nk-weeks">{{#weeks}}<li{{#full}} class="is-full"{{/full}}><b>{{start}}</b><i><s style="width:{{width}}%"></s></i><span>{{text}}</span></li>{{/weeks}}</ul></section>
+<section class="nk-part"><h2>{{#str}} time_hours, local_nika {{/str}}</h2><p>{{#str}} time_hourstext, local_nika {{/str}}</p>
+    <form method="post" action="{{{action}}}"><input type="hidden" name="sesskey" value="{{sesskey}}">
+        {{#rows}}<div class="nk-time"><label><span class="visually-hidden">{{#str}} time_day, local_nika {{/str}}</span><select class="form-select" name="weekday[]">{{#weekdays}}<option value="{{number}}"{{#selected}} selected{{/selected}}>{{name}}</option>{{/weekdays}}</select></label>
+            <label>{{#str}} time_from, local_nika {{/str}}<input class="form-control" type="time" name="start[]" value="{{start}}"></label><label>{{#str}} time_to, local_nika {{/str}}<input class="form-control" type="time" name="end[]" value="{{end}}"></label></div>{{/rows}}
+        <div class="nk-form"><label>{{#str}} time_weekhours, local_nika {{/str}}<input class="form-control" type="number" name="hours" min="1" max="60" value="{{hours}}" required></label>
+        <label>{{#str}} time_reserve, local_nika {{/str}}<input class="form-control" type="number" name="reserve" min="0" max="80" value="{{reserve}}" required></label>
+        <button class="btn btn-primary">{{#str}} save, core {{/str}}</button></div></form></section>
+<section class="nk-part"><h2>{{#str}} time_absences, local_nika {{/str}}</h2>
+    <ul class="nk-rows">{{#absences}}<li><span>{{days}}. {{kind}}</span><form method="post" action="{{{action}}}"><input type="hidden" name="sesskey" value="{{sesskey}}"><button class="btn btn-link" name="delete" value="{{id}}" aria-label="{{#str}} delete, core {{/str}}: {{days}}">{{#str}} delete, core {{/str}}</button></form></li>{{/absences}}</ul>
+    <form method="post" action="{{{action}}}" class="nk-form"><input type="hidden" name="sesskey" value="{{sesskey}}"><label>{{#str}} time_kind, local_nika {{/str}}<select class="form-select" name="kind">{{#kinds}}<option value="{{key}}"{{#selected}} selected{{/selected}}>{{name}}</option>{{/kinds}}</select></label>
+        <label>{{#str}} time_first, local_nika {{/str}}<input class="form-control" type="date" name="first" required></label><label>{{#str}} time_last, local_nika {{/str}}<input class="form-control" type="date" name="last"></label>
+        <button class="btn btn-primary">{{#str}} add, core {{/str}}</button></form></section>
+<section class="nk-part"><h2>{{#str}} time_slots, local_nika {{/str}}</h2>{{#slots.0}}<ul class="nk-links nk-slots">{{#slots}}<li><a href="{{{url}}}">{{when}}</a></li>{{/slots}}</ul>{{/slots.0}}{{^slots.0}}<p>{{#str}} time_noslots, local_nika {{/str}}</p>{{/slots.0}}</section>
+<p><a href="{{{profileurl}}}">{{#str}} teacher, local_nika {{/str}}</a></p>

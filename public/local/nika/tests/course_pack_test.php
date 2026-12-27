@@ -46,12 +46,12 @@ final class course_pack_test extends \advanced_testcase {
         }
 
         $lesson = current(array_filter(material::all($course->id), fn($material) => $material->number == 1));
-        material::approve($lesson->id);
+        material::set_status($lesson->id, 'approved');
         $this->assertCount(0, $seen());
-        material::open($lesson->id, true);
+        material::set_status($lesson->id, 'published');
         $this->assertCount(7, $seen());
         $this->assertCount(1, trainer::decks($student->id));
-        material::withdraw($lesson->id);
+        material::set_status($lesson->id, 'outdated', 'A mistake');
         $this->assertCount(0, $seen());
     }
 

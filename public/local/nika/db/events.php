@@ -41,6 +41,10 @@ $observers = [
         'callback' => \local_nika\material::class . '::changed',
     ],
     [
+        'eventname' => \core\event\question_updated::class,
+        'callback' => \local_nika\material::class . '::changed',
+    ],
+    [
         'eventname' => \core\event\user_enrolment_created::class,
         'callback' => \local_nika\course_view::class . '::enrolled',
     ],

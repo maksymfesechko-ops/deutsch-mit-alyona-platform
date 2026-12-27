@@ -18,7 +18,7 @@ require_once($CFG->libdir . '/resourcelib.php');
 use stdClass;
 
 /**
- * Builds the course START from the folder content/start. Everything arrives as a draft that students cannot see.
+ * Builds the course START from the folder content/start. Nothing in it is approved, students cannot see it.
  */
 class course_pack {
     /** @var string Short name of the course. */
@@ -26,6 +26,9 @@ class course_pack {
 
     /** @var int Questions loaded. */
     public int $questions = 0;
+
+    /** @var string State of the materials: ready for the internal test only if the manifest says so for every lesson. */
+    private string $status = 'draft';
 
     /** @var stdClass The new course. */
     private stdClass $course;
@@ -77,6 +80,8 @@ class course_pack {
         $manifest = array_map(str_getcsv(...), file("$this->dir/manifest.csv", FILE_IGNORE_NEW_LINES));
         $columns = array_shift($manifest);
         $lessons = array_map(fn($row) => (object) array_combine($columns, $row), $manifest);
+        $ready = array_filter($lessons, fn($lesson) => ($lesson->status ?? '') === 'ready_for_internal_testing');
+        $this->status = $lessons && count($ready) === count($lessons) ? 'testing' : 'draft';
         $this->course = create_course((object) [
             'fullname' => 'START',
             'shortname' => self::COURSE,
@@ -134,7 +139,7 @@ class course_pack {
             'sectionid' => $section->id,
             'plan' => $this->file("$teacher/{$code}_plan.html"),
             'listening' => $this->file("$teacher/{$code}_hoeren_text.html"),
-            'status' => 'draft',
+            'status' => $this->status,
             'contenthash' => hash_final($hash),
         ]);
     }
@@ -197,7 +202,10 @@ class course_pack {
                 'itemid' => 0,
             ],
         ]);
-        $this->quiz($number + 1, "{$lesson->id}_hoeren", ['Слушаем на уроке', 'Слухаємо на уроці']);
+        $this->quiz($number + 1, "{$lesson->id}_hoeren", ['Слушаем на уроке', 'Слухаємо на уроці'], [
+            // Help with the words before listening. The text of the recording is for the teacher only.
+            'introduction' => is_file("$this->dir/ru/{$lesson->id}_hoeren.html") ? $this->text("{$lesson->id}_hoeren.html") : '',
+        ]);
         $this->homework($number + 1, self::both('Домашнее задание', 'Домашнє завдання'), $this->text("{$lesson->id}_homework.html"));
     }
 

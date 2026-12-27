@@ -7,7 +7,7 @@
 // (at your option) any later version.
 
 /**
- * The teacher reads, approves and opens the lessons.
+ * All lessons and tests of the course with their state.
  *
  * @package    local_nika
  * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
@@ -20,47 +20,21 @@ require(__DIR__ . '/../../config.php');
 
 require_login(null, false);
 [$courseid, $context] = output_page::teacher_course();
-$id = optional_param('id', 0, PARAM_INT);
 output_page::start('materials', ['course' => $courseid]);
-$mayapprove = has_capability('local/nika:approve', $context, null, false);
 
-if (data_submitted()) {
-    require_capability('local/nika:approve', $context, null, false);
-    output_page::act(function () use ($id, $courseid) {
-        if (material::get($id)->courseid != $courseid) {
-            throw new core\exception\moodle_exception('invalidrecord', 'error');
-        }
-        match (required_param('do', PARAM_ALPHA)) {
-            'approve' => material::approve($id),
-            'withdraw' => material::withdraw($id),
-            'open' => material::open($id, true),
-            'close' => material::open($id, false),
-        };
-    }, new core\url($PAGE->url, null, "material-$id"));
-}
-
-$modinfo = get_fast_modinfo($courseid);
-$groups = [];
-foreach (material::all($courseid) as $row) {
-    $approved = $row->status === 'approved';
-    $groups[] = [
-        'id' => $row->id,
-        'name' => ($row->number ? "$row->number. " : '') . format_string($row->name),
-        'reserve' => $row->kind === 'reserve',
-        'approved' => $approved,
-        'state' => $approved ? get_string('material_approvedby', 'local_nika', [
-            'name' => fullname(core_user::get_user($row->userid)),
-            'time' => userdate($row->timeapproved, get_string('strftimedate', 'langconfig')),
-        ]) : get_string('material_draft', 'local_nika'),
-        'open' => (bool) $row->visible,
-        'parts' => array_map(fn($cmid) => [
-            'name' => $modinfo->get_cm($cmid)->get_formatted_name(),
-            'url' => $modinfo->get_cm($cmid)->url?->out(false),
-        ], array_values(array_filter($modinfo->sections[$row->section] ?? [], fn($cmid) => $modinfo->get_cm($cmid)->url))),
-        'plan' => $row->plan,
-        'listening' => $row->listening,
-        'mayapprove' => $mayapprove,
-    ];
-}
-$waiting = count(array_filter($groups, fn($group) => !$group['approved']));
-output_page::show('materials', ['materials' => $groups, 'waiting' => $waiting ? get_string('material_waiting', 'local_nika', $waiting) : '']);
+$counts = array_count_values(array_column(material::all($courseid), 'status'));
+$groups = array_map(fn($row) => [
+    'name' => ($row->number ? "$row->number. " : '') . format_string($row->name),
+    'reserve' => $row->kind === 'reserve',
+    'state' => $row->status,
+    'status' => get_string("material_$row->status", 'local_nika'),
+    'shown' => (bool) $row->visible,
+    'url' => (new core\url('/local/nika/material.php', ['id' => $row->id]))->out(false),
+], material::all($courseid));
+output_page::show('materials', [
+    'materials' => array_values($groups),
+    'counts' => array_map(fn($status) => [
+        'name' => get_string("material_$status", 'local_nika'),
+        'count' => $counts[$status] ?? 0,
+    ], material::STATUSES),
+]);
