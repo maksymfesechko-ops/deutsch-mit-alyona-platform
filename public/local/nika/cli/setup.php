@@ -56,6 +56,8 @@ set_config('forcelogin', 0);
 if (get_string_manager()->translation_exists('ru')) {
     set_config('lang', 'ru');
 }
+// The button that shows the password replaces the field when it appears, a password typed before that is lost.
+set_config('loginpasswordtoggle', 0);
 // Students log in with their email.
 set_config('authloginviaemail', 1);
 // A long password is easier to remember than one with special characters.
