@@ -1,6 +1,6 @@
 #!/bin/bash
 # Checks the test server of the school from outside, through the internet. For Google Cloud Shell, after google-test-server.sh install.
-#   bash remote.sh PROJECT [video|journey|load ...]
+#   bash remote.sh PROJECT [video|relay|journey|load|machines ...]
 # Fills the server with invented people first. The password stays in this process and on the server.
 set -euo pipefail
 here=$(cd "$(dirname "$0")" && pwd)
@@ -27,11 +27,18 @@ if ! command -v google-chrome > /dev/null; then
 fi
 cd "$here"
 [ -d node_modules ] || npm ci --no-audit --no-fund --silent
+# Packets the machines themselves have dropped, and how busy they are: tells a slow checking machine from a slow server.
+state='nstat -asz UdpRcvbufErrors UdpSndbufErrors | tail -n +2; echo "load $(cut -d" " -f1 /proc/loadavg) of $(nproc)"; sysctl net.core.rmem_max'
+machines() {
+    echo "server:" $(server bash -s <<< "$state")
+    echo "here:" $(bash -c "$state")
+}
 for check in "${@:-video journey load}"; do
     for one in $check; do
         echo "== $one"
         case $one in
-        video) node video.js 60 || true ;;
+        video) machines; node video.js 60 || true; machines ;;
+        machines) machines ;;
         relay) RELAY=yes node video.js 30 || true ;;
         journey) node journey.js || true ;;
         load) NIKA_USERS=schueler,test1,test2,test3 node load.js 40 || true ;;

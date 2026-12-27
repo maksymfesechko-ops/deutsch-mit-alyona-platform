@@ -159,6 +159,9 @@ echo "$address" > /etc/school-address
 sed -e "s/@ADDRESS@/$address/" -e "s/@KEY@/$video_key/" -e "s/@SECRET@/$video_secret/" "$here/livekit.yaml" > /etc/livekit.yaml
 chown root:livekit /etc/livekit.yaml
 chmod 640 /etc/livekit.yaml
+# Видео идёт пачками пакетов, обычного буфера системы для них мало.
+printf 'net.core.rmem_max=5000000\nnet.core.wmem_max=5000000\n' > /etc/sysctl.d/60-school-video.conf
+sysctl -q -p /etc/sysctl.d/60-school-video.conf || true
 cp "$here/livekit.service" /etc/systemd/system/
 systemctl daemon-reload
 systemctl enable -q --now livekit
