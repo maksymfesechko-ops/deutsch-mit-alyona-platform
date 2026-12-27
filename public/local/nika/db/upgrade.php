@@ -137,5 +137,48 @@ function xmldb_local_nika_upgrade($oldversion) {
         upgrade_plugin_savepoint(true, 2026122901, 'local', 'nika');
     }
 
+    if ($oldversion < 2026123000) {
+        foreach (['local_nika_product', 'local_nika_demo', 'local_nika_goal', 'local_nika_training'] as $name) {
+            if (!$dbman->table_exists($name)) {
+                $dbman->install_one_table_from_xmldb_file(__DIR__ . '/install.xml', $name);
+            }
+        }
+        // Later upgrades may change the tables, so the columns stand here as they were.
+        $columns = [
+            ['local_nika_request', 'source', XMLDB_TYPE_CHAR, '20', null],
+            ['local_nika_request', 'score', XMLDB_TYPE_INTEGER, '3', '-1'],
+            ['local_nika_request', 'answers', XMLDB_TYPE_CHAR, '100', null],
+            ['local_nika_request', 'lang', XMLDB_TYPE_CHAR, '10', null],
+            ['local_nika_request', 'demoid', XMLDB_TYPE_INTEGER, '10', '0'],
+            ['local_nika_cohort', 'product', XMLDB_TYPE_CHAR, '20', 'START'],
+            ['local_nika_order', 'answer', XMLDB_TYPE_CHAR, '10', null],
+            ['local_nika_order', 'answerreason', XMLDB_TYPE_CHAR, '20', null],
+            ['local_nika_order', 'answernote', XMLDB_TYPE_CHAR, '255', null],
+            ['local_nika_order', 'report', XMLDB_TYPE_INTEGER, '10', '0'],
+            ['local_nika_entry', 'category', XMLDB_TYPE_CHAR, '20', null],
+            ['local_nika_entry', 'product', XMLDB_TYPE_CHAR, '20', null],
+        ];
+        foreach ($columns as [$name, $column, $type, $length, $default]) {
+            $table = new xmldb_table($name);
+            $field = new xmldb_field($column, $type, $length, null, XMLDB_NOTNULL, null, $default);
+            if (!$dbman->field_exists($table, $field)) {
+                $dbman->add_field($table, $field);
+            }
+        }
+        $table = new xmldb_table('local_nika_order');
+        $field = new xmldb_field('teacherword', XMLDB_TYPE_TEXT);
+        if (!$dbman->field_exists($table, $field)) {
+            $dbman->add_field($table, $field);
+        }
+        $DB->set_field('local_nika_entry', 'category', 'other', ['type' => 'expense', 'category' => '']);
+        // The offer moves into the register of products and waits for a new confirmation.
+        \local_nika\product::seed();
+        foreach (['offerprice', 'offerstart', 'offerschedule', 'economy', 'confirmed_price', 'confirmed_finance'] as $name) {
+            unset_config($name, 'local_nika');
+        }
+        set_config('offerapproved', 0, 'local_nika');
+        upgrade_plugin_savepoint(true, 2026123000, 'local', 'nika');
+    }
+
     return true;
 }

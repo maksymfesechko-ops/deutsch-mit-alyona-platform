@@ -128,6 +128,30 @@ class progress {
     }
 
     /**
+     * What a student wants to reach, in their own words.
+     *
+     * @param int $userid
+     * @return string
+     */
+    public static function goal(int $userid): string {
+        global $DB;
+        return (string) $DB->get_field('local_nika_goal', 'goal', ['userid' => $userid]);
+    }
+
+    /**
+     * Save the goal of a student.
+     *
+     * @param int $userid
+     * @param string $goal
+     */
+    public static function set_goal(int $userid, string $goal): void {
+        global $DB;
+        $new = ['userid' => $userid, 'goal' => \core_text::substr(trim($goal), 0, 255), 'timemodified' => time()];
+        $id = $DB->get_field('local_nika_goal', 'id', ['userid' => $userid]);
+        $id ? $DB->update_record('local_nika_goal', (object) ($new + ['id' => $id])) : $DB->insert_record('local_nika_goal', (object) $new);
+    }
+
+    /**
      * One thing to do next, chosen by plain rules: weak test first, then words, then mistakes.
      *
      * @param stdClass $progress

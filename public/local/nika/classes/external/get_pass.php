@@ -13,6 +13,7 @@ use core_external\external_function_parameters;
 use core_external\external_single_structure;
 use core_external\external_value;
 use local_nika\classroom;
+use local_nika\demo;
 use local_nika\request;
 
 /**
@@ -29,7 +30,7 @@ class get_pass extends external_api {
             'courseid' => new external_value(PARAM_INT, 'Course, 0 for a trial lesson'),
             'groupid' => new external_value(PARAM_INT, 'Group'),
             'studentid' => new external_value(PARAM_INT, 'Student, 0 for the room of the group'),
-            'visit' => new external_value(PARAM_ALPHANUM, 'Key of a trial lesson', VALUE_DEFAULT, ''),
+            'visit' => new external_value(PARAM_ALPHANUM, 'Key of a guest, or demo and its number for the teacher', VALUE_DEFAULT, ''),
         ]);
     }
 
@@ -54,15 +55,15 @@ class get_pass extends external_api {
         }
         // No validate_context() here: it asks for a login, and the guest has only the key.
         $PAGE->set_context(\context_system::instance());
-        $request = request::by_key($params['visit']);
         $host = isloggedin() && has_capability('local/nika:managerequests', \context_system::instance());
-        if (!$request || (!$host && !request::is_open($request))) {
+        if ($host && preg_match('/^demo(\d+)$/', $params['visit'], $found)) {
+            return ['pass' => classroom::pass(demo::room((int) demo::get((int) $found[1])->id), "user-$USER->id", $USER->firstname, true)];
+        }
+        $request = request::by_key($params['visit']);
+        if (!$request || !request::is_open($request)) {
             throw new \core\exception\moodle_exception('visit_invalid', 'local_nika');
         }
-        $room = request::room($request);
-        return ['pass' => $host
-            ? classroom::pass($room, "user-$USER->id", $USER->firstname, true)
-            : classroom::pass($room, "guest-$request->id", $request->name, false)];
+        return ['pass' => classroom::pass(request::room($request), "guest-$request->id", $request->name, false)];
     }
 
     /**

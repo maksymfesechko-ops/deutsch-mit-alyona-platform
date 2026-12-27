@@ -46,6 +46,8 @@ class provider implements
             'contact' => 'privacy:contact',
             'level' => 'level_short',
             'goal' => 'goal_short',
+            'source' => 'source',
+            'answers' => 'diagnose',
             'trialtime' => 'trialtime',
             'userid' => 'privacy:userid',
         ], 'privacy:request');
@@ -62,7 +64,11 @@ class provider implements
             'number' => 'money_number',
             'amount' => 'money_price',
             'discountreason' => 'money_reasonfield',
+            'answernote' => 'renewal_note',
+            'teacherword' => 'report',
         ], 'privacy:order');
+        $collection->add_database_table('local_nika_goal', ['userid' => 'privacy:userid', 'goal' => 'goal'], 'goal');
+        $collection->add_database_table('local_nika_training', ['userid' => 'privacy:userid', 'topic' => 'training', 'timedue' => 'privacy:timedue'], 'trainings');
         $collection->add_database_table('local_nika_refund', [
             'amount' => 'money_amount',
             'reason' => 'money_reasonfield',
@@ -89,8 +95,10 @@ class provider implements
                     OR EXISTS (SELECT 1 FROM {local_nika_lesson} l WHERE l.studentid = :userid3)
                     OR EXISTS (SELECT 1 FROM {local_nika_attendance} a WHERE a.userid = :userid4)
                     OR EXISTS (SELECT 1 FROM {local_nika_order} o WHERE o.userid = :userid5)
-                    OR EXISTS (SELECT 1 FROM {local_nika_teacher} t WHERE t.userid = :userid6))",
-            ['level' => CONTEXT_SYSTEM] + array_fill_keys(['userid1', 'userid2', 'userid3', 'userid4', 'userid5', 'userid6'], $userid),
+                    OR EXISTS (SELECT 1 FROM {local_nika_teacher} t WHERE t.userid = :userid6)
+                    OR EXISTS (SELECT 1 FROM {local_nika_goal} g WHERE g.userid = :userid7)
+                    OR EXISTS (SELECT 1 FROM {local_nika_training} x WHERE x.userid = :userid8))",
+            ['level' => CONTEXT_SYSTEM] + array_fill_keys(['userid1', 'userid2', 'userid3', 'userid4', 'userid5', 'userid6', 'userid7', 'userid8'], $userid),
         );
         return $list;
     }
@@ -102,6 +110,8 @@ class provider implements
             $userlist->add_from_sql('userid', 'SELECT userid FROM {local_nika_request} WHERE userid > 0', []);
             $userlist->add_from_sql('studentid', 'SELECT studentid FROM {local_nika_lesson} WHERE studentid > 0', []);
             $userlist->add_from_sql('userid', 'SELECT userid FROM {local_nika_attendance}', []);
+            $userlist->add_from_sql('userid', 'SELECT userid FROM {local_nika_goal}', []);
+            $userlist->add_from_sql('userid', 'SELECT userid FROM {local_nika_training}', []);
             $userlist->add_from_sql('userid', 'SELECT userid FROM {local_nika_order} WHERE userid > 0', []);
             $userlist->add_from_sql('userid', 'SELECT userid FROM {local_nika_teacher} WHERE userid > 0', []);
         }
@@ -128,7 +138,9 @@ class provider implements
                       WHERE a.userid = ?',
                     [$userid],
                 )),
-                'orders' => array_values($DB->get_records('local_nika_order', ['userid' => $userid], '', 'id, number, lessons, amount, discount, discountreason, status, timecreated')),
+                'orders' => array_values($DB->get_records('local_nika_order', ['userid' => $userid], '', 'id, number, lessons, amount, discount, discountreason, status, answer, answerreason, answernote, teacherword, timecreated')),
+                'goal' => array_values($DB->get_records('local_nika_goal', ['userid' => $userid], '', 'id, goal')),
+                'trainings' => array_values($DB->get_records('local_nika_training', ['userid' => $userid], '', 'id, topic, step, timedue')),
                 'journal' => array_values($DB->get_records_sql(
                     'SELECT p.id, o.number, e.type, e.timeeffective, p.account, p.amount
                        FROM {local_nika_posting} p JOIN {local_nika_entry} e ON e.id = p.entryid JOIN {local_nika_order} o ON o.id = e.orderid
@@ -150,6 +162,8 @@ class provider implements
         if ($context instanceof \context_system) {
             $DB->delete_records('local_nika_progress');
             $DB->delete_records('local_nika_request');
+            $DB->delete_records('local_nika_goal');
+            $DB->delete_records('local_nika_training');
             $DB->delete_records_select('local_nika_lesson', 'studentid > 0');
             $DB->delete_records('local_nika_attendance');
             self::forget_teachers($DB->get_fieldset_select('local_nika_teacher', 'userid', 'userid > 0'));
@@ -182,6 +196,8 @@ class provider implements
         global $DB;
         $DB->delete_records_list('local_nika_progress', 'userid', $userids);
         $DB->delete_records_list('local_nika_request', 'userid', $userids);
+        $DB->delete_records_list('local_nika_goal', 'userid', $userids);
+        $DB->delete_records_list('local_nika_training', 'userid', $userids);
         $DB->delete_records_list('local_nika_lesson', 'studentid', $userids);
         $DB->delete_records_list('local_nika_attendance', 'userid', $userids);
         self::forget_teachers($userids);
@@ -209,7 +225,7 @@ class provider implements
     private static function forget_reasons(array $orderids): void {
         global $DB;
         foreach ($orderids as $id) {
-            $DB->set_field('local_nika_order', 'discountreason', '', ['id' => $id]);
+            $DB->update_record('local_nika_order', (object) ['id' => $id, 'discountreason' => '', 'answernote' => '', 'teacherword' => '']);
             $DB->set_field('local_nika_refund', 'reason', '', ['orderid' => $id]);
             // The number of cancelled lessons at the start of the note belongs to the accounts.
             $DB->execute("UPDATE {local_nika_entry} SET note = split_part(note, ':', 1) WHERE orderid = ? AND type = 'cancel'", [$id]);

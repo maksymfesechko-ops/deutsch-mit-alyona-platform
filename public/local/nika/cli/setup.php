@@ -86,7 +86,7 @@ $users = [];
 foreach ($people as $username => [$first, $last, $email]) {
     $users[$username] = user_create_user((object) [
         'username' => $username,
-        'password' => in_array($username, ['maksym', 'leitung']) ? $ownerpassword : $password,
+        'password' => $username === 'maksym' ? $ownerpassword : $password,
         'firstname' => $first,
         'lastname' => $last,
         'email' => $email,
@@ -144,7 +144,6 @@ if ($owner = $users['maksym'] ?? $users['leitung'] ?? 0) {
 }
 local_nika\teacher::create($users[$teacher]);
 if ($options['demo']) {
-    set_config('offerprice', 11200, 'local_nika');
     // Test accounts. Nobody approves lessons here, the preview shows them with a note.
     role_assign($roles['manager'], $users['verwaltung'], context_system::instance()->id);
     set_config('preview', 1, 'local_nika');

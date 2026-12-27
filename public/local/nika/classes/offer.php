@@ -19,20 +19,14 @@ namespace local_nika;
  * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
 class offer {
-    /** @var int Lessons in the package. */
-    public const LESSONS = 8;
-
-    /** @var int Places in a group. */
-    public const SEATS = 4;
-
     /**
      * Whether the owners have approved the date, the price and the trial lesson terms.
      *
      * @return bool
      */
     public static function is_approved(): bool {
-        $config = get_config('local_nika');
-        return !empty($config->offerapproved) && !empty($config->offerprice) && !empty($config->offerstart);
+        $product = product::get();
+        return get_config('local_nika', 'offerapproved') && $product->price > 0 && $product->renewalprice > 0 && $product->startdate !== '';
     }
 
     /**
@@ -50,11 +44,11 @@ class offer {
                 'trial' => $ui['trial_pending'],
             ];
         }
-        $config = get_config('local_nika');
+        $product = product::get();
         return [
-            'start' => userdate(strtotime($config->offerstart), get_string('strftimedate', 'langconfig')),
-            'price' => self::money((int) $config->offerprice),
-            'schedule' => $config->offerschedule ?: $ui['schedule_pending'],
+            'start' => userdate(product::first_lesson($product), get_string('strftimedate', 'langconfig')),
+            'price' => self::money((int) $product->price),
+            'schedule' => product::schedule($product) ?: $ui['schedule_pending'],
             'trial' => $ui['trial_approved'],
         ];
     }

@@ -7,11 +7,25 @@
     {
         "action": "#", "sesskey": "x", "requests": [{
             "id": 1, "name": "Oksana", "contact": "+49", "received": "1.02.27", "level": "A1", "goal": "Work", "closed": false,
-            "statuses": [{"key": "new", "name": "New request", "selected": true}], "formats": [{"key": "group", "name": "Mini-group", "selected": true}],
-            "trialtime": "2027-02-01T18:00", "hasaccount": false, "groups": [{"id": 1, "name": "START 1"}], "order": "", "orderurl": "", "message": "Hello", "roomurl": "#"
-        }]
+            "statuses": [{"key": "new", "name": "New request", "selected": true}], "demos": [{"id": 1, "name": "Monday, 18:00", "selected": true}],
+            "source": "Friends", "result": "12 / 20", "weak": "Word order", "replyurl": "#", "languages": [], "hasaccount": false, "groups": [{"id": 1, "name": "START 1"}], "order": "", "orderurl": "", "message": "Hello"
+        }], "planned": [{"id": 1, "when": "Monday, 18:00", "seats": "3 free", "people": [{"id": 1, "name": "Oksana"}], "over": false, "roomurl": "#"}], "seats": 4
     }
 }}
+<section class="nk-part"><h2>{{#str}} demos, local_nika {{/str}}</h2><p class="nk-text">{{#str}} demos_text, local_nika {{/str}}</p>
+    {{#planned}}<div class="nk-box"><h3>{{when}}</h3><p>{{seats}}</p>
+        <p><a class="btn btn-secondary" href="{{{roomurl}}}">{{#str}} trial_enter, local_nika {{/str}}</a></p>
+        {{#over}}<form method="post" action="{{{action}}}" class="nk-form"><input type="hidden" name="sesskey" value="{{sesskey}}"><input type="hidden" name="id" value="{{id}}">
+            <fieldset><legend>{{#str}} demo_came, local_nika {{/str}}</legend>{{#people}}<label class="nk-check"><input type="checkbox" name="came[]" value="{{id}}"> {{name}}</label>{{/people}}</fieldset>
+            <button class="btn btn-primary" name="do" value="hold">{{#str}} demo_hold, local_nika {{/str}}</button></form>{{/over}}
+        {{^over}}<p>{{#people}}{{name}}. {{/people}}</p>{{/over}}
+        <details><summary>{{#str}} demo_cancel, local_nika {{/str}}</summary><form method="post" action="{{{action}}}" class="nk-form"><input type="hidden" name="sesskey" value="{{sesskey}}"><input type="hidden" name="id" value="{{id}}">
+            <label>{{#str}} money_reasonfield, local_nika {{/str}}<input class="form-control" name="reason" maxlength="255" required></label><button class="btn btn-secondary" name="do" value="cancel">{{#str}} demo_cancel, local_nika {{/str}}</button></form></details></div>{{/planned}}
+    <form method="post" action="{{{action}}}" class="nk-form"><input type="hidden" name="sesskey" value="{{sesskey}}">
+        <label>{{#str}} demo_start, local_nika {{/str}}<input class="form-control" type="datetime-local" name="start" required></label>
+        <label>{{#str}} product_seats, local_nika {{/str}}<input class="form-control" type="number" name="seats" min="1" max="{{seats}}" value="{{seats}}" required></label>
+        <label class="nk-check"><input type="checkbox" name="force" value="1"> {{#str}} schedule_force, local_nika {{/str}}</label>
+        <button class="btn btn-primary" name="do" value="adddemo">{{#str}} demo_add, local_nika {{/str}}</button></form></section>
 <div class="nika-requests">
     {{#requests}}
     <article id="request-{{id}}"{{#closed}} class="is-closed"{{/closed}}>
@@ -19,21 +33,23 @@
         <dl>
             <div><dt>{{#str}} level_short, local_nika {{/str}}</dt><dd>{{level}}</dd></div>
             {{#goal}}<div><dt>{{#str}} goal_short, local_nika {{/str}}</dt><dd>{{goal}}</dd></div>{{/goal}}
+            {{#result}}<div><dt>{{#str}} diagnose, local_nika {{/str}}</dt><dd>{{result}}{{#weak}}<br>{{#str}} diagnose_weak, local_nika {{/str}}: {{weak}}{{/weak}}</dd></div>{{/result}}
+            {{#source}}<div><dt>{{#str}} source, local_nika {{/str}}</dt><dd>{{source}}</dd></div>{{/source}}
         </dl>
         <form method="post" action="{{{action}}}">
             <input type="hidden" name="sesskey" value="{{sesskey}}"><input type="hidden" name="id" value="{{id}}">
             <label>{{#str}} col_status, local_nika {{/str}}<select name="status" class="form-select">{{#statuses}}<option value="{{key}}"{{#selected}} selected{{/selected}}>{{name}}</option>{{/statuses}}</select></label>
-            <label>{{#str}} form_format, local_nika {{/str}}<select name="format" class="form-select">{{#formats}}<option value="{{key}}"{{#selected}} selected{{/selected}}>{{name}}</option>{{/formats}}</select></label>
-            <label>{{#str}} trialtime, local_nika {{/str}}<input type="datetime-local" name="trialtime" class="form-control" value="{{trialtime}}"></label>
+            <label>{{#str}} demo, local_nika {{/str}}<select name="demo" class="form-select"><option value="{{pastdemo}}">{{#str}} demo_none, local_nika {{/str}}</option>{{#demos}}<option value="{{id}}"{{#selected}} selected{{/selected}}>{{name}}</option>{{/demos}}</select></label>
             {{#groups.0}}<label>{{#str}} money_group, local_nika {{/str}}<select name="group" class="form-select">{{#groups}}<option value="{{id}}">{{name}}</option>{{/groups}}</select></label>{{/groups.0}}
             <label>{{#str}} request_reason, local_nika {{/str}}<input name="reason" class="form-control" maxlength="255"></label>
             <button class="btn btn-primary">{{#str}} save, core {{/str}}</button>
         </form>
         {{#order}}<p>{{#str}} request_order, local_nika {{/str}}: {{#orderurl}}<a href="{{{orderurl}}}">{{order}}</a>{{/orderurl}}{{^orderurl}}{{order}}{{/orderurl}}</p>{{/order}}
         {{#message}}
-        <div class="next"><label for="message-{{id}}">{{#str}} message_copy, local_nika {{/str}}</label><textarea id="message-{{id}}" class="form-control" rows="4" readonly>{{message}}</textarea></div>
+        <div class="next"><label for="message-{{id}}">{{#str}} message_copy, local_nika {{/str}}</label><textarea id="message-{{id}}" class="form-control" rows="7" readonly>{{message}}</textarea>
+            <p class="nk-langs">{{#languages}}<a href="{{{url}}}"{{#current}} aria-current="true"{{/current}}>{{code}}</a> {{/languages}}{{#replyurl}}<a class="btn btn-primary" href="{{{replyurl}}}" target="_blank" rel="noreferrer">{{#str}} message_open, local_nika {{/str}}</a>{{/replyurl}}</p></div>
         {{/message}}
-        {{#roomurl}}<a class="btn btn-secondary" href="{{{roomurl}}}">{{#str}} trial_enter, local_nika {{/str}}</a>{{/roomurl}}
+        {{#notapproved}}<p class="nk-test">{{#str}} offer_notapproved, local_nika {{/str}}</p>{{/notapproved}}
         {{#hasaccount}}<p class="done">{{#str}} account_made, local_nika {{/str}}</p>{{/hasaccount}}
     </article>
     {{/requests}}

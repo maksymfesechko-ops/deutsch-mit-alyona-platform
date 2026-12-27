@@ -118,6 +118,18 @@ class today {
             }
         }
 
+        foreach ($DB->get_records('local_nika_order', ['userid' => $USER->id], 'id DESC') as $order) {
+            if (!$order->answer && renewal::is_asked($order)) {
+                $items[] = self::item('renewal', get_string('renewal', 'local_nika'), new \core\url('/local/nika/progress.php', null, 'renewal'));
+            }
+            if ($order->report > time() - self::FEEDBACK_AGE) {
+                $items[] = self::item('report', $order->number, new \core\url('/local/nika/report.php', ['order' => $order->id]));
+            }
+        }
+        foreach (service::trainings($courseid, (int) $USER->id) as $training) {
+            $items[] = self::item('training', $training['name'], new \core\url($training['url']));
+        }
+
         $due = $DB->get_records_sql(
             "SELECT w.deckid, COUNT(*) AS words
                FROM {local_nika_progress} p
@@ -158,6 +170,11 @@ class today {
             $new = $DB->count_records('local_nika_request', ['status' => 'new']);
             if ($new) {
                 $items[] = self::item('requests', (string) $new, new \core\url('/local/nika/requests.php'));
+            }
+        }
+        foreach ($DB->get_records('local_nika_order', ['status' => 'finished', 'report' => 0], 'id') as $order) {
+            if ($order->userid && service::data()) {
+                $items[] = self::item('writereport', fullname(\core_user::get_user($order->userid)), new \core\url('/local/nika/report.php', ['order' => $order->id]));
             }
         }
         $open = $DB->count_records_select(

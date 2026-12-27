@@ -35,9 +35,10 @@ final class lesson_test extends \advanced_testcase {
         parent::setUp();
         $this->resetAfterTest();
         $this->setAdminUser();
-        set_config('offerprice', 11200, 'local_nika');
         $this->course = $this->getDataGenerator()->create_course(['shortname' => course_pack::COURSE, 'numsections' => 10]);
         $this->groupid = cohort::create($this->course->id, 'START 1', 4);
+        // A price that divides evenly keeps the examples readable.
+        product::save(product::START, ['price' => 11200]);
         $this->teacher = $this->getDataGenerator()->create_and_enrol($this->course, 'editingteacher');
         for ($i = 0; $i < 5; $i++) {
             $this->students[] = $this->getDataGenerator()->create_and_enrol($this->course, 'student');

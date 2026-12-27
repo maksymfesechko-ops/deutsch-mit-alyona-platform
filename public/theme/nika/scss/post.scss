@@ -122,7 +122,7 @@ body.pagelayout-login .login-input-wrapper .input-group { flex-wrap: nowrap; #pa
 }
 
 // Trial lesson requests and the schedule.
-.nika-requests { article { border-top: 1px solid $nk-line; padding: 1.5rem 0 2rem; display: grid; gap: 1rem; justify-items: start; &.is-closed { opacity: .7; } > * { max-width: 100%; } }
+.nika-requests { article { border-top: 1px solid $nk-line; padding: 1.5rem 0 2rem; display: grid; gap: 1rem; justify-items: start; &.is-closed h2 { color: $nk-muted; } > * { max-width: 100%; } }
     header { display: flex; flex-wrap: wrap; gap: .25rem 1.5rem; align-items: baseline; h2 { font-size: 1.4rem; margin: 0; color: $nk-navy; } p { margin: 0; overflow-wrap: anywhere; } }
     dl { display: flex; flex-wrap: wrap; gap: .75rem 2.5rem; margin: 0; dt { font-weight: 400; color: $nk-muted; } dd { margin: 0; font-weight: 500; overflow-wrap: anywhere; } }
     form { display: flex; flex-wrap: wrap; gap: .75rem 1rem; align-items: end; label { margin: 0; } }
@@ -290,7 +290,7 @@ body:has(.nika-today) .block_myoverview { display: none; }
 .nk-part { padding: 1.5rem 0; border-top: 1px solid $nk-line; > h2, .nk-head h2 { font-size: 1.375rem; color: $nk-navy; margin: 0 0 .75rem; } > h3 { font-size: 1.125rem; } }
 .nk-head { display: flex; flex-wrap: wrap; align-items: center; gap: .35rem 1.25rem; margin-bottom: .75rem; h2, p { margin: 0 !important; } .btn { margin-left: auto; } }
 .nk-box { background: $nk-mist; border-radius: .875rem; padding: 1rem 1.25rem; margin: 0 0 1rem; h2, h3 { font-size: 1.125rem; color: $nk-navy; margin: 0 0 .35rem; } p:last-child, ul { margin: 0; }
-    a { display: inline-block; padding-block: .3rem; } }
+    a:not(.btn) { display: inline-block; padding-block: .3rem; } }
 .nk-todo { background: $nk-sand; ul { padding-left: 1.1rem; } }
 details { > summary { cursor: pointer; font-weight: 600; color: $nk-blue; min-height: 2.75rem; display: flex; align-items: center; gap: .5rem; list-style: none; &::-webkit-details-marker { display: none; } &::before { content: "+"; font-size: 1.35rem; line-height: 1; width: 1rem; } } &[open] > summary::before { content: "\2212"; } }
 .nk-form { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr)); gap: 1rem 1.25rem; align-items: end; max-width: 46rem; padding-block: .5rem;
@@ -337,3 +337,8 @@ details { > summary { cursor: pointer; font-weight: 600; color: $nk-blue; min-he
 .nika-schedule { .move { grid-column: 1 / -1; summary { min-height: 2.75rem; padding: .6rem 0; cursor: pointer; color: $nk-blue; } form { display: grid; gap: .75rem; max-width: 26rem; } label { display: grid; gap: .25rem; } } .tick { display: flex !important; align-items: center; gap: .6rem; input { flex: none; width: 1.25rem !important; height: 1.25rem; } } }
 .nika-schedule .add > label { text-align: left; display: grid; gap: .25rem; align-content: start; }
 .nk-tabs { display: flex; flex-wrap: wrap; gap: .25rem .5rem; margin-bottom: 1.25rem; a { padding: .6rem 1rem; border-radius: .5rem; text-decoration: none; &[aria-current] { background: $nk-navy; color: #fff; } } }
+.nk-quiz { max-width: 46rem; fieldset { min-width: 0; margin: 0 0 1rem; padding: 1rem 1.25rem; } legend { float: left; width: 100%; font-size: 1.0625rem; font-weight: 600; color: $nk-navy; margin: 0 0 .5rem; + * { clear: both; } }
+    label { display: inline-flex; align-items: center; gap: .5rem; min-height: 2.75rem; margin: 0 1.5rem 0 0; cursor: pointer; } input { width: 1.25rem; height: 1.25rem; margin: 0; accent-color: $nk-blue; flex: none; } }
+.nk-mistake.is-good .right { margin: 0; }
+.nk-check { display: flex; align-items: center; gap: .6rem; min-height: 2.75rem; input { width: 1.25rem; height: 1.25rem; margin: 0; flex: none; accent-color: $nk-blue; } }
+.nk-langs { display: flex; flex-wrap: wrap; align-items: center; gap: .25rem .75rem; margin: .75rem 0 0; a:not(.btn) { display: inline-grid; place-items: center; min-width: 2.75rem; min-height: 2.75rem; border-radius: .5rem; &[aria-current] { background: $nk-mist; font-weight: 600; text-decoration: none; } } .btn { margin-inline-start: auto; } }

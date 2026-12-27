@@ -18,6 +18,7 @@ use local_nika\cohort;
 use local_nika\gates;
 use local_nika\ledger;
 use local_nika\material;
+use local_nika\plan;
 use local_nika\offer;
 use local_nika\output_page;
 use local_nika\request;
@@ -34,8 +35,15 @@ $balance = ledger::balances();
 $groups = cohort::all($courseid);
 $seats = array_sum(array_column($groups, 'seats'));
 $taken = array_sum(array_column($groups, 'taken'));
-$counts = $DB->get_records_sql_menu('SELECT status, COUNT(*) FROM {local_nika_request} GROUP BY status');
-$requests = array_sum($counts);
+$sources = [];
+foreach ($DB->get_records_sql_menu("SELECT source, COUNT(*) FROM {local_nika_request} GROUP BY source ORDER BY COUNT(*) DESC") as $source => $count) {
+    $sources[get_string($source === '' ? 'control_nodata' : "source_$source", 'local_nika')] = (int) $count;
+}
+$bars = fn(array $counts) => array_map(fn($name, $count) => [
+    'name' => $name,
+    'count' => $count,
+    'width' => round($count / max(1, ...array_values($counts)) * 100),
+], array_keys($counts), $counts);
 $load = array_map(fn($teacher) => availability::weeks($teacher, 1)[0], teacher::all());
 $hours = array_sum(array_column(teacher::all(), 'hours'));
 $planned = array_sum(array_column($load, 'hours'));
@@ -59,16 +67,13 @@ output_page::show('panel', [
         $figure('week', get_string('panel_load', 'local_nika', ['hours' => format_float($planned, 1, true, true), 'percent' => round($planned / $hours * 100)]), 'availability'),
         $figure('approved', count(array_filter($materials, fn($row) => in_array($row->status, material::TEACHER))) . ' / ' . count($materials)),
     ],
-    'funnel' => array_map(fn($key) => [
-        'name' => get_string("status_$key", 'local_nika'),
-        'count' => (int) ($counts[$key] ?? 0),
-        'width' => $requests ? round(($counts[$key] ?? 0) / $requests * 100) : 0,
-    ], request::STATUSES),
+    'funnel' => $bars(plan::funnel()),
+    'sources' => $bars($sources),
     'groups' => array_values(array_map(fn($group) => [
         'name' => format_string($group->name),
         'seats' => get_string('group_seats', 'local_nika', ['taken' => $group->taken, 'seats' => $group->seats, 'waiting' => $group->waiting]),
     ], $groups)),
-    'pages' => array_map(fn($name) => ['name' => get_string($name, 'local_nika'), 'url' => (new core\url("/local/nika/$name.php"))->out(false)], ['launch', 'economy', 'availability', 'teacher', 'gates']),
+    'pages' => array_map(fn($name) => ['name' => get_string($name, 'local_nika'), 'url' => (new core\url("/local/nika/$name.php"))->out(false)], ['launch', 'products', 'economy', 'control', 'plan', 'availability', 'teacher', 'gates']),
     'gates' => array_map(fn($key) => ['state' => $key, 'name' => get_string("gate_$key", 'local_nika'), 'count' => $status[$key] ?? 0], gates::STATUSES),
     'go' => gates::is_go(),
     'gatesurl' => (new core\url('/local/nika/gates.php'))->out(false),

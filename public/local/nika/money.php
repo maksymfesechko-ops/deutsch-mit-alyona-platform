@@ -18,6 +18,8 @@ use local_nika\ledger;
 use local_nika\offer;
 use local_nika\orders;
 use local_nika\output_page;
+use local_nika\plan;
+use local_nika\product;
 use local_nika\schedule;
 
 require(__DIR__ . '/../../config.php');
@@ -92,7 +94,17 @@ if (data_submitted()) {
             case 'expense':
                 $amount = $cents('amount');
                 $key = 'expense:' . required_param('reference', PARAM_TEXT);
-                ledger::book($key, 'expense', ['expense' => $amount, 'bank' => -$amount], ['note' => $reason]);
+                $category = required_param('category', PARAM_ALPHA);
+                if ($category === 'capital') {
+                    // Money the owners put in is neither income nor an expense.
+                    ledger::book($key, 'capital', ['bank' => $amount, 'capital' => -$amount], ['note' => $reason]);
+                    break;
+                }
+                $product = required_param('product', PARAM_ALPHA);
+                if (!in_array($category, plan::CATEGORIES, true) || ($product && !isset(array_column(product::all(), null, 'code')[$product]))) {
+                    throw new core\exception\moodle_exception('money_wrong', 'local_nika');
+                }
+                ledger::book($key, 'expense', ['expense' => $amount, 'bank' => -$amount], ['note' => $reason, 'category' => $category, 'product' => $product]);
                 break;
             case 'close':
                 $time = schedule::parse_time(required_param('until', PARAM_RAW_TRIMMED) . 'T23:59');
@@ -194,6 +206,8 @@ output_page::show('money', [
         'url' => (new core\url('/local/nika/money.php', ['order' => $refund->orderid]))->out(false),
         'text' => $money((int) $refund->amount) . ': ' . get_string("refund_$refund->status", 'local_nika') . ". $refund->reason",
     ], $refunds)),
+    'categories' => output_page::options('category', [...plan::CATEGORIES, 'capital'], ''),
+    'products' => array_values(array_map(fn($product) => ['code' => $product->code, 'name' => $product->name], product::all())),
     'unbalanced' => ledger::unbalanced(),
     'closed' => ledger::closed_until() ? get_string('money_closeduntil', 'local_nika', userdate(ledger::closed_until(), get_string('strftimedate', 'langconfig'))) : '',
     'exporturl' => (new core\url('/local/nika/money.php', ['export' => 1, 'sesskey' => sesskey()]))->out(false),

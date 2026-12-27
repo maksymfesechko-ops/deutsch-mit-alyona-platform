@@ -4,6 +4,7 @@ const fs = require('fs');
 const axe = fs.existsSync('node_modules/axe-core/axe.min.js') ? fs.readFileSync(require.resolve('axe-core/axe.min.js'), 'utf8') : null;
 const P = [
     '/?redirect=0',
+    '/local/nika/diagnose.php?x=1',
     '/local/nika/trial.php?x=1',
     ...['courses', 'program', 'method', 'about', 'saturday', 'prices', 'faq', 'contacts', 'impressum', 'datenschutz'].map(
         (p) => '/local/nika/page.php?p=' + p,
@@ -51,7 +52,9 @@ const W = [
                         const d = document.documentElement;
                         if (d.scrollWidth > d.clientWidth) o.push('overflow ' + d.scrollWidth);
                         for (const e of document.querySelectorAll('a,button,summary,input,select')) {
-                            const s = e.getBoundingClientRect();
+                            // A radio button is pressed through its label.
+                            const target = (/radio|checkbox/.test(e.type) && e.closest('label')) || e;
+                            const s = target.getBoundingClientRect();
                             if (!s.width || e.closest('.trap,.skip,p,[hidden]') || e.type === 'hidden') continue;
                             if (s.height < 36 && !e.closest('.legal'))
                                 o.push('small ' + Math.round(s.height) + ' ' + (e.textContent || e.name).trim().slice(0, 25));
@@ -96,8 +99,8 @@ const W = [
                 if ((l === 'de' || l === 'en') && /[а-яё]/i.test(t)) say(where, 'cyrillic', t.match(/.{0,20}[а-яё]+/i)[0]);
                 if (l === 'uk' && /[ыэъё]/i.test(t)) say(where, 'russian letters', t.match(/.{0,20}[ыэъё].{0,20}/i)[0]);
                 if (l === 'ru' && /[іїєґ]/i.test(t)) say(where, 'ukrainian', t.match(/.{0,20}[іїєґ].{0,20}/i)[0]);
-                if (/112|09\.02|февраля 2027|\{[a-z]+\}|\[\[/.test(t))
-                    say(where, 'fact', t.match(/.{0,20}(112|09\.02|\{[a-z]+\}|\[\[).{0,20}/));
+                if (/112|129|139|09\.02|февраля 2027|\{[a-z]+\}|\[\[/.test(t))
+                    say(where, 'fact', t.match(/.{0,20}(112|129|139|09\.02|\{[a-z]+\}|\[\[).{0,20}/));
             }
             await c.close();
         }),

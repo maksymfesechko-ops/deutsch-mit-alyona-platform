@@ -15,6 +15,8 @@
 {{^sent}}
     <div><h1>{{texts.title}}</h1><p class="lead{{#closed}} note{{/closed}}" style="margin-bottom:0">{{intro}}</p></div>
     {{#problem}}<p class="note note-bad" role="alert" style="margin:0">{{problem}}</p>{{/problem}}
+    {{#diagnoseurl}}<p class="note"><b>{{#str}} diagnose, local_nika {{/str}}.</b> {{#str}} diagnose_teaser, local_nika {{/str}} <a href="{{{diagnoseurl}}}">{{#str}} diagnose_start, local_nika {{/str}}</a></p>{{/diagnoseurl}}
+    {{#result}}<p class="note note-ok"><b>{{title}}.</b> {{#str}} diagnose_kept, local_nika, {{score}} {{/str}}</p>{{/result}}
     <form class="form" method="post" action="{{{action}}}" novalidate>
         <input type="hidden" name="sesskey" value="{{sesskey}}">
         <div class="field"><label for="f-name">{{texts.name}}</label>
@@ -29,6 +31,8 @@
             {{#errors.level}}<p class="bad" id="e-level">{{errors.level}}</p>{{/errors.level}}</div>
         <div class="field"><label for="f-goal">{{texts.goal}}</label>
             <textarea id="f-goal" name="goal" rows="3" maxlength="1000" aria-describedby="h-goal">{{values.goal}}</textarea><small id="h-goal">{{texts.goal_hint}}</small></div>
+        <div class="field"><label for="f-source">{{#str}} source_ask, local_nika {{/str}}</label>
+            <select id="f-source" name="source"><option value="">{{#str}} source_none, local_nika {{/str}}</option>{{#sources}}<option value="{{key}}"{{#selected}} selected{{/selected}}>{{name}}</option>{{/sources}}</select></div>
         <div class="trap" aria-hidden="true"><label>Website <input name="website" tabindex="-1" autocomplete="off"></label></div>
         <p class="muted">{{texts.privacy}} <a href="{{{privacyurl}}}">Datenschutz</a></p>
         <div><button class="btn" type="submit">{{submit}}</button></div>

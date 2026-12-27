@@ -1,0 +1,24 @@
+{{!
+    @template local_nika/plan
+
+    Plan and fact.
+
+    Example context (json):
+    {"test": true, "figures": [{"name": "Free", "value": "100 €", "bad": false}], "lines": [{"name": "Income", "plan": "495 €", "fact": "400 €", "difference": "−95 €", "warn": true}],
+     "weeks": [{"start": "28.12", "in": "0 €", "out": "50 €", "balance": "400 €", "bad": false}], "products": [{"name": "START", "income": "1 €", "labour": "1 €", "other": "1 €", "result": "1 €"}], "reasons": [], "moneyurl": "#"}
+}}
+{{#test}}<p class="nk-test">{{#str}} money_test, local_nika {{/str}}</p>{{/test}}
+<p class="nk-lead">{{#str}} plan_intro, local_nika {{/str}}</p>
+<dl class="nk-figures">{{#figures}}<div{{#bad}} class="is-bad"{{/bad}}><dt>{{name}}</dt><dd>{{value}}</dd></div>{{/figures}}</dl>
+<section class="nk-part"><h2>{{#str}} plan_compare, local_nika {{/str}}</h2><p class="nk-text">{{#str}} plan_comparetext, local_nika {{/str}}</p>
+    <table class="nk-table"><thead><tr><th>{{#str}} plan_line, local_nika {{/str}}</th><th>{{#str}} plan_plan, local_nika {{/str}}</th><th>{{#str}} plan_fact, local_nika {{/str}}</th><th>{{#str}} plan_difference, local_nika {{/str}}</th></tr></thead>
+    <tbody>{{#lines}}<tr><th scope="row">{{name}}</th><td data-name="{{#str}} plan_plan, local_nika {{/str}}">{{plan}}</td><td data-name="{{#str}} plan_fact, local_nika {{/str}}">{{fact}}</td><td data-name="{{#str}} plan_difference, local_nika {{/str}}">{{#warn}}<b class="is-bad">{{difference}}</b>{{/warn}}{{^warn}}{{difference}}{{/warn}}</td></tr>{{/lines}}</tbody></table></section>
+<section class="nk-part"><h2>{{#str}} plan_products, local_nika {{/str}}</h2>
+    <table class="nk-table"><thead><tr><th>{{#str}} plan_product, local_nika {{/str}}</th><th>{{#str}} plan_income, local_nika {{/str}}</th><th>{{#str}} plan_labour, local_nika {{/str}}</th><th>{{#str}} plan_other, local_nika {{/str}}</th><th>{{#str}} plan_result, local_nika {{/str}}</th></tr></thead>
+    <tbody>{{#products}}<tr><th scope="row">{{name}}</th><td data-name="{{#str}} plan_income, local_nika {{/str}}">{{income}}</td><td data-name="{{#str}} plan_labour, local_nika {{/str}}">{{labour}}</td><td data-name="{{#str}} plan_other, local_nika {{/str}}">{{other}}</td><td data-name="{{#str}} plan_result, local_nika {{/str}}">{{result}}</td></tr>{{/products}}</tbody></table>
+    {{^products}}<p>{{#str}} plan_nothing, local_nika {{/str}}</p>{{/products}}</section>
+<section class="nk-part"><h2>{{#str}} plan_forecast, local_nika {{/str}}</h2><p class="nk-text">{{#str}} plan_forecasttext, local_nika {{/str}}</p>
+    <table class="nk-table"><thead><tr><th>{{#str}} plan_week, local_nika {{/str}}</th><th>{{#str}} plan_in, local_nika {{/str}}</th><th>{{#str}} plan_out, local_nika {{/str}}</th><th>{{#str}} plan_balance, local_nika {{/str}}</th></tr></thead>
+    <tbody>{{#weeks}}<tr><th scope="row">{{start}}</th><td data-name="{{#str}} plan_in, local_nika {{/str}}">{{in}}</td><td data-name="{{#str}} plan_out, local_nika {{/str}}">{{out}}</td><td data-name="{{#str}} plan_balance, local_nika {{/str}}">{{#bad}}<b class="is-bad">{{balance}}</b>{{/bad}}{{^bad}}{{balance}}{{/bad}}</td></tr>{{/weeks}}</tbody></table></section>
+<section class="nk-part"><h2>{{#str}} plan_reasons, local_nika {{/str}}</h2><ul class="nk-rows">{{#reasons}}<li><span>{{name}}{{#note}}: {{note}}{{/note}}</span><span>{{time}}</span></li>{{/reasons}}</ul>{{^reasons}}<p>{{#str}} plan_noreasons, local_nika {{/str}}</p>{{/reasons}}</section>
+<p><a href="{{{moneyurl}}}">{{#str}} money, local_nika {{/str}}</a></p>

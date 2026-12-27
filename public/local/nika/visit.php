@@ -82,12 +82,15 @@ if (!$request) {
     $text = get_string($open ? 'visit_open' : 'visit_wait', 'local_nika');
     $button = $open ? [new core\url($PAGE->url, ['enter' => 1]), get_string('trial_enter', 'local_nika')] : null;
     $image = 'nika-calendar';
-} else if ($request->status === 'attended' || ($request->trialtime && request::is_over($request))) {
+} else if (in_array($request->status, ['attended', 'offered'], true) || ($request->trialtime && request::is_over($request))) {
     $title = get_string('visit_after', 'local_nika');
     $text = get_string('visit_after_text', 'local_nika');
 } else {
     $title = get_string('visit_new', 'local_nika');
     $text = get_string('visit_new_text', 'local_nika');
+    if ($request->answers === '' && local_nika\service::is_ready()) {
+        $button = [new core\url('/local/nika/diagnose.php', ['k' => $key]), get_string('diagnose_start', 'local_nika')];
+    }
 }
 
 echo $OUTPUT->header();

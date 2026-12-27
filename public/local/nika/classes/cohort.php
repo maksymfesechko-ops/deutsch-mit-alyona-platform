@@ -19,17 +19,19 @@ class cohort {
      *
      * @param int $courseid
      * @param string $name
-     * @param int $seats
+     * @param int $seats 0 for as many as the product has
      * @return int id of the course group
      */
-    public static function create(int $courseid, string $name, int $seats = offer::SEATS): int {
+    public static function create(int $courseid, string $name, int $seats = 0): int {
         global $CFG, $DB;
         require_once("$CFG->dirroot/group/lib.php");
+        $product = product::get();
         $transaction = $DB->start_delegated_transaction();
         $groupid = groups_create_group((object) ['courseid' => $courseid, 'name' => $name]);
         $DB->insert_record('local_nika_cohort', (object) [
             'groupid' => $groupid,
-            'seats' => max(1, min(offer::SEATS, $seats)),
+            'seats' => $seats > 0 ? min($product->seats, $seats) : $product->seats,
+            'product' => $product->code,
             'test' => (int) ledger::is_test(),
             'timecreated' => time(),
         ]);

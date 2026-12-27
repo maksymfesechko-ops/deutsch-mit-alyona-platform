@@ -1,0 +1,15 @@
+{{!
+    @template local_nika/training
+
+    Six questions about one topic.
+
+    Example context (json):
+    {"look": "Lesson 1", "score": "", "next": "", "checked": [], "unknown": "I do not know", "questions": [{"number": 1, "stem": "Ich … aus Polen.", "options": [{"index": 0, "text": "komme"}]}], "backurl": "#", "action": "#"}
+}}
+{{#score}}<p class="nk-lead" role="status"><b>{{score}}</b> {{next}}</p>{{/score}}
+<p class="nk-text">{{look}}</p>
+{{#checked}}<div class="nk-mistake{{#good}} is-good{{/good}}"><p><b lang="de">{{stem}}</b></p>{{^good}}{{#answer}}<p class="was">{{#str}} progress_was, local_nika {{/str}}: <span lang="de">{{answer}}</span></p>{{/answer}}{{/good}}<p class="right">{{#str}} progress_right, local_nika {{/str}}: <span lang="de">{{right}}</span></p><p>{{hint}}</p></div>{{/checked}}
+{{#questions.0}}<form method="post" action="{{{action}}}" class="nk-quiz"><input type="hidden" name="sesskey" value="{{sesskey}}">
+    {{#questions}}<fieldset class="nk-box"><legend><span class="visually-hidden">{{number}}</span> <span lang="de">{{stem}}</span></legend>{{#options}}<label><input type="radio" name="q[{{number}}]" value="{{index}}"> <span lang="de">{{text}}</span></label>{{/options}}<label><input type="radio" name="q[{{number}}]" value="x"> {{unknown}}</label></fieldset>{{/questions}}
+    <button class="btn btn-primary">{{#str}} training_check, local_nika {{/str}}</button></form>{{/questions.0}}
+<p class="mt-3"><a href="{{{backurl}}}" class="btn btn-secondary">{{#str}} progress, local_nika {{/str}}</a></p>

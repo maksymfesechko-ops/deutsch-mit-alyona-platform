@@ -157,11 +157,14 @@ final class launch_test extends \advanced_testcase {
 
         $this->setUser($owner);
         $this->assertSame('launch_notyours', $this->refusal(fn() => launch::confirm('schedule')));
+        product::save(product::START, ['price' => 11200]);
+        $this->assertSame('control_blocked', $this->refusal(fn() => launch::confirm('price')));
+        product::save(product::START, ['price' => 12900, 'startdate' => '']);
         $this->assertSame('launch_noprice', $this->refusal(fn() => launch::confirm('price')));
-        launch::set_offer(12000, '2027-02-09', 'Di, Do 19:00');
+        product::save(product::START, ['startdate' => '2027-02-09']);
         launch::confirm('price');
         $this->assertTrue(offer::is_approved());
-        launch::set_offer(14400, '2027-02-09', 'Di, Do 19:00');
+        product::save(product::START, ['price' => 14400]);
         $this->assertFalse(offer::is_approved());
         launch::confirm('price');
         launch::confirm('finance');
@@ -180,16 +183,20 @@ final class launch_test extends \advanced_testcase {
         foreach (['videourl' => 'wss://school.test', 'videokey' => 'key', 'videosecret' => 'secret'] as $name => $value) {
             set_config($name, $value, 'local_nika');
         }
-        $this->assertCount(8, launch::obstacles());
+        // The gates of eight directions and the health check that has not run.
+        $this->assertCount(9, launch::obstacles());
+        set_config('healthtime', time(), 'local_nika');
+        set_config('health', '', 'local_nika');
         $this->assertSame('launch_notready', $this->refusal(fn() => launch::set_open(true)));
         foreach (array_keys(gates::GATES) as $code) {
             gates::record($code, 'pass', '1.0.0', 'Works', 'Report');
         }
         $this->assertSame([], launch::obstacles());
         // Changed costs need a new confirmation.
-        economy::save(['rate' => 30]);
+        economy::save(['rate' => 24]);
         $this->assertSame('launch_notready', $this->refusal(fn() => launch::set_open(true)));
         launch::confirm('finance');
+        $this->assertSame([], launch::obstacles());
         launch::set_open(true);
         $this->assertTrue(site::is_open());
         $this->assertEquals(1, get_config('local_nika', 'realmoney'));

@@ -49,7 +49,7 @@ class site {
     }
 
     /**
-     * Address of a page. Besides website pages, "home", "login" and "trial" are known.
+     * Address of a page. Besides website pages, "home", "login", "trial" and "diagnose" are known.
      *
      * @param string $name
      * @return url
@@ -59,6 +59,7 @@ class site {
             'home' => new url('/', ['redirect' => 0]),
             'login' => new url('/my/courses.php'),
             'trial' => new url('/local/nika/trial.php'),
+            'diagnose' => new url('/local/nika/diagnose.php'),
             default => new url('/local/nika/page.php', ['p' => $name]),
         };
     }
@@ -218,7 +219,7 @@ class site {
     }
 
     /**
-     * The invitation to a trial lesson. While the website is closed it leads to the test form and says so.
+     * The invitation to a demonstration, and to the diagnostic before it. While the website is closed it leads to the test form and says so.
      *
      * @return array
      */
@@ -227,6 +228,8 @@ class site {
         $state = self::is_open() ? 'open' : 'closed';
         return [
             'trialurl' => self::url('trial')->out(false),
+            'diagnoseurl' => service::is_ready() ? self::url('diagnose')->out(false) : '',
+            'diagnose' => self::texts('menu')['diagnose'],
             'cta' => $ui["cta_$state"],
             'ctanote' => $ui["note_$state"],
             'final' => array_combine(['title', 'text'], $ui["final_$state"]),

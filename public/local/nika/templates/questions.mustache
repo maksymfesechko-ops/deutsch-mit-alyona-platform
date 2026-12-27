@@ -1,0 +1,22 @@
+{{!
+    @template local_nika/questions
+
+    The diagnostic for visitors.
+
+    Example context (json):
+    {"title": "Diagnostic", "text": "20 questions", "pick": "Choose", "unknown": "I do not know", "questions": [{"number": 1, "stem": "Ich … aus Polen.", "options": [{"index": 0, "text": "komme"}]}],
+     "goaltitle": "Goal", "goals": [{"id": "arbeit", "name": "Work"}], "submit": "See the result", "action": "#"}
+}}
+<section class="band"><div class="wrap"><div class="form quiz">
+    <div><h1>{{title}}</h1><p class="lead">{{text}}</p></div>
+    {{#buttonurl}}<div><a class="btn" href="{{{buttonurl}}}">{{buttontext}}</a></div>{{/buttonurl}}
+    {{#questions.0}}<form class="form" method="post" action="{{{action}}}">
+        <input type="hidden" name="sesskey" value="{{sesskey}}">
+        <p class="muted">{{pick}}</p>
+        {{#questions}}<fieldset class="question"><legend><b>{{number}}</b> <span lang="de">{{stem}}</span></legend>
+            {{#options}}<label><input type="radio" name="q[{{number}}]" value="{{index}}"><span lang="de">{{text}}</span></label>{{/options}}
+            <label class="muted"><input type="radio" name="q[{{number}}]" value="x"><span>{{unknown}}</span></label></fieldset>{{/questions}}
+        {{#goals.0}}<fieldset class="question"><legend>{{goaltitle}}</legend>{{#goals}}<label><input type="radio" name="goal" value="{{id}}"><span>{{name}}</span></label>{{/goals}}</fieldset>{{/goals.0}}
+        <div><button class="btn" type="submit">{{submit}}</button></div>
+    </form>{{/questions.0}}
+</div></div></section>

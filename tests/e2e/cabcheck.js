@@ -12,7 +12,15 @@ const E = Object.fromEntries(
         .map((x) => x.split('=')),
 );
 const R = {
-    schueler: ['/my/courses.php', L + 'schedule.php', L + 'trainer.php', L + 'progress.php', L + 'classroom.php'],
+    schueler: [
+        '/my/courses.php',
+        L + 'schedule.php',
+        L + 'trainer.php',
+        L + 'progress.php',
+        L + 'classroom.php',
+        L + 'training.php?topic=verben',
+        L + 'diagnose.php',
+    ],
     lehrer: [
         '/my/courses.php',
         L + 'schedule.php',
@@ -28,6 +36,10 @@ const R = {
         L + 'panel.php',
         L + 'launch.php',
         L + 'economy.php',
+        L + 'products.php',
+        L + 'control.php',
+        L + 'plan.php',
+        L + 'requests.php',
         L + 'availability.php',
         L + 'teacher.php',
         L + 'money.php',

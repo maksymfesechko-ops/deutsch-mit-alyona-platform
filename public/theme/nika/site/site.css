@@ -9,6 +9,7 @@ body { margin: 0; background: var(--nk-paper); color: var(--nk-ink); font: 400 v
 img, svg { display: block; max-width: 100%; height: auto; }
 h1, h2, h3 { margin: 0; color: var(--nk-navy); font-weight: 650; text-wrap: balance; }
 h1 { font-size: var(--nk-h1); line-height: 1.1; letter-spacing: -.025em; }
+@media (max-width: 22rem) { h1 { font-size: 1.75rem; } }
 h2 { font-size: var(--nk-h2); line-height: 1.18; letter-spacing: -.018em; }
 h3 { font-size: var(--nk-h3); line-height: 1.32; }
 p { margin: 0; text-wrap: pretty; }
@@ -219,6 +220,7 @@ h1 + .lead, h2 + .lead { margin-top: .875rem; }
 .final .wrap { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 1.25rem 3rem; padding-block: clamp(2rem, 4vw, 3.25rem); }
 .final h2 { font-size: clamp(1.375rem, 1.2rem + .8vw, 1.75rem); }
 .final p { margin-top: .4rem; max-width: 36em; color: var(--nk-muted); }
+.final .actions { display: flex; flex-wrap: wrap; gap: .75rem; max-width: none; }
 
 /* Inner pages */
 .page-head { padding-block: clamp(1.75rem, 4vw, 3.5rem); background: var(--nk-mist); }
@@ -265,6 +267,17 @@ h2 + .two, h2 + .ideas, h2 + .prose { margin-top: 1.5rem; }
 .field [aria-invalid="true"] { border-color: var(--nk-red); box-shadow: 0 0 0 1px var(--nk-red); }
 .field .bad { margin-top: .3rem; color: var(--nk-red); font-weight: 550; }
 .trap { position: absolute; left: -200vw; }
+
+/* Diagnostic */
+.quiz { max-width: 46rem; }
+.question { min-width: 0; margin: 0; padding: 1.125rem 1.25rem; border: 1px solid var(--nk-line); border-radius: var(--nk-radius); background: var(--nk-paper); display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr)); gap: .25rem 1rem; }
+.question legend { float: left; grid-column: 1 / -1; padding: 0; margin: 0 0 .375rem; font-weight: 600; font-size: 1.125rem; }
+.question legend b { color: var(--nk-blue); margin-inline-end: .375rem; }
+.question label { display: flex; align-items: center; gap: .625rem; min-height: 2.75rem; cursor: pointer; }
+.question input { width: 1.25rem; height: 1.25rem; margin: 0; flex: none; accent-color: var(--nk-blue); }
+.found { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 13rem), 1fr)); gap: 1.25rem 2rem; margin: 0; }
+.found dt { color: var(--nk-muted); font-size: .9375rem; }
+.found dd { margin: .125rem 0 0; font-weight: 600; }
 
 /* Footer */
 .foot { background: var(--nk-ink); color: #d6dbea; padding-block: clamp(2.25rem, 4vw, 3.5rem) 1.5rem; }

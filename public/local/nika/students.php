@@ -27,6 +27,7 @@ output_page::start('students', ['course' => $courseid]);
 
 if (data_submitted()) {
     output_page::act(function () use ($courseid) {
+        local_nika\control::require_free('group');
         $name = required_param('name', PARAM_TEXT);
         cohort::create($courseid, $name, required_param('seats', PARAM_INT));
     });
@@ -74,5 +75,5 @@ output_page::show('students', [
         'name' => output_page::time($lesson->timestart) . ". $lesson->number. " . ($names[$lesson->number] ?? ''),
         'url' => (new core\url('/local/nika/lesson.php', ['id' => $lesson->id]))->out(false),
     ], $open)),
-    'seats' => local_nika\offer::SEATS,
+    'seats' => local_nika\product::get()->seats,
 ]);

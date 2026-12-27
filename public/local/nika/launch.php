@@ -14,10 +14,12 @@
  */
 
 use local_nika\availability;
+use local_nika\control;
 use local_nika\economy;
 use local_nika\launch;
 use local_nika\offer;
 use local_nika\output_page;
+use local_nika\product;
 use local_nika\teacher;
 
 require(__DIR__ . '/../../config.php');
@@ -36,13 +38,6 @@ if (data_submitted()) {
         $do = required_param('do', PARAM_ALPHA);
         if ($do === 'confirm') {
             launch::confirm(required_param('step', PARAM_ALPHA));
-        } else if ($do === 'offer' && $owner) {
-            $price = str_replace(',', '.', required_param('price', PARAM_RAW_TRIMMED));
-            launch::set_offer(
-                is_numeric($price) ? (int) round($price * 100) : -1,
-                required_param('start', PARAM_RAW_TRIMMED),
-                required_param('schedule', PARAM_TEXT),
-            );
         } else if ($do === 'open' || $do === 'close') {
             launch::set_open($do === 'open');
         }
@@ -50,14 +45,19 @@ if (data_submitted()) {
 }
 
 $page = fn(string $name) => (new core\url("/local/nika/$name.php"))->out(false);
-$config = get_config('local_nika');
-$least = economy::calculate(economy::params())['min_price_first'];
-$price = (int) ($config->offerprice ?? 0) / 100;
+$product = product::get();
+$result = economy::calculate(economy::params());
 $facts = [
     'materials' => ($open = launch::unapproved()) ? get_string('launch_waiting', 'local_nika') . ': ' . implode('; ', $open) : '',
     'schedule' => implode('. ', array_map(fn($teacher) => teacher::name($teacher) . ': ' . availability::describe($teacher->id), teacher::all())),
-    'finance' => get_string('economy_min_price_first', 'local_nika') . ': ' . ($least === null ? get_string('economy_never', 'local_nika') : offer::money((int) round($least * 100))),
-    'price' => $price && $least !== null && $price < $least ? get_string('launch_lowprice', 'local_nika', offer::money((int) round($least * 100))) : '',
+    'finance' => get_string('economy_group_new', 'local_nika') . ': ' . offer::money((int) round($result['profit_new'] * 100))
+        . '. ' . get_string('economy_group_renewal', 'local_nika') . ': ' . offer::money((int) round($result['profit_renewal'] * 100)),
+    'price' => implode('. ', [
+        get_string('product_price', 'local_nika') . ': ' . offer::money((int) $product->price),
+        get_string('product_renewalprice', 'local_nika') . ': ' . offer::money((int) $product->renewalprice),
+        userdate(product::first_lesson($product), get_string('strftimedate', 'langconfig')) . ', ' . product::schedule($product),
+        ...control::reasons('price'),
+    ]),
     'teacher' => get_string(match (true) {
         count(teacher::visible()) > 1 => 'look_several',
         !teacher::visible() => 'look_brand',
@@ -71,7 +71,7 @@ $facts = [
     )),
     'open' => ($obstacles = launch::obstacles()) ? get_string('launch_obstacles', 'local_nika') . ': ' . implode('; ', $obstacles) : '',
 ];
-$links = ['materials' => $first->userid == $USER->id ? 'materials' : '', 'schedule' => 'availability', 'finance' => $owner ? 'economy' : '', 'teacher' => 'teacher', 'open' => $owner ? 'gates' : ''];
+$links = ['materials' => $first->userid == $USER->id ? 'materials' : '', 'schedule' => 'availability', 'finance' => $owner ? 'economy' : '', 'price' => $owner ? 'products' : '', 'teacher' => 'teacher', 'open' => $owner ? 'gates' : ''];
 output_page::show('launch', [
     'steps' => array_map(function (string $step, int $i) use ($facts, $links, $page, $owner) {
         $last = launch::confirmation($step);
@@ -89,14 +89,10 @@ output_page::show('launch', [
             'confirmed' => $confirmed && $last['userid'] ? get_string('launch_by', 'local_nika', [
                 'name' => fullname(core_user::get_user($last['userid'])), 'time' => output_page::time($last['time']),
             ]) : '',
-            'isprice' => $step === 'price' && $owner,
             'isopen' => $step === 'open' && $owner,
         ];
     }, launch::STEPS, array_keys(launch::STEPS)),
     'count' => count(array_filter(launch::STEPS, launch::is_done(...))),
-    'price' => $price ?: '',
-    'start' => $config->offerstart ?? '',
-    'schedule' => $config->offerschedule ?? '',
     'ready' => !$obstacles,
     'opened' => local_nika\site::is_open(),
 ]);

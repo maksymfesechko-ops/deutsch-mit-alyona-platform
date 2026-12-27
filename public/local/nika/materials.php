@@ -28,7 +28,7 @@ $groups = array_map(fn($row) => [
     'reserve' => $row->kind === 'reserve',
     'state' => $row->status,
     'status' => get_string("material_$row->status", 'local_nika'),
-    'shown' => (bool) $row->visible,
+    'shown' => $row->visible ? get_string($row->status === 'published' ? 'material_isopen' : 'material_istest', 'local_nika') : '',
     'url' => (new core\url('/local/nika/material.php', ['id' => $row->id]))->out(false),
 ], material::all($courseid));
 // The first course and its continuations.

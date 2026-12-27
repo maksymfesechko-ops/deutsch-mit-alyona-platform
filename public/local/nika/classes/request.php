@@ -24,13 +24,16 @@ use stdClass;
  */
 class request {
     /** @var string[] Statuses, the same as in the school's CRM. */
-    public const STATUSES = ['new', 'inprogress', 'scheduled', 'attended', 'student', 'declined', 'noanswer'];
+    public const STATUSES = ['new', 'inprogress', 'scheduled', 'attended', 'offered', 'student', 'declined', 'noanswer'];
 
     /** @var string[] Self-assessed levels. */
     public const LEVELS = ['zero', 'a1', 'a2', 'unsure'];
 
-    /** @var string[] Lesson formats. Only the group is on offer, the other one is kept for later. */
-    public const FORMATS = ['group', 'single'];
+    /** @var string[] Where people hear of the school, in the order of importance. Paid advertising needs a decision of the owner first. */
+    public const SOURCES = ['social', 'friend', 'svit', 'umzaro', 'content', 'search', 'ads', 'other'];
+
+    /** @var string[] Languages of the website and of the ready answers. */
+    public const LANGS = ['ru', 'uk', 'de', 'en'];
 
     /** @var string[] Statuses after which the request is deleted when its time is up. */
     public const CLOSED = ['student', 'declined', 'noanswer'];
@@ -65,7 +68,7 @@ class request {
     /**
      * Save a new request and tell the people who handle requests.
      *
-     * @param stdClass $data checked name, contact, level and goal
+     * @param stdClass $data checked name, contact, level and goal; optional source and answers of the diagnostic
      * @return bool false when too many requests arrive at once
      */
     public static function create(stdClass $data): bool {
@@ -79,6 +82,10 @@ class request {
             'level' => $data->level,
             'format' => 'group',
             'goal' => \core_text::substr($data->goal, 0, 1000),
+            'source' => in_array($data->source ?? '', self::SOURCES, true) ? $data->source : '',
+            'answers' => $data->answers ?? '',
+            'score' => ($data->answers ?? '') === '' ? -1 : substr_count($data->answers, '1'),
+            'lang' => in_array(current_language(), self::LANGS, true) ? current_language() : self::LANGS[0],
             'status' => 'new',
             'accesskey' => random_string(32),
             'timecreated' => time(),
@@ -125,34 +132,114 @@ class request {
     }
 
     /**
-     * Change the status, the format and the time of the trial lesson.
+     * Change the status and the demonstration.
      *
      * @param stdClass $request
      * @param string $status
-     * @param string $format
-     * @param int $trialtime 0 when there is no time yet
+     * @param int $demoid demonstration the person takes part in, 0 for none
      * @param int $groupid the group a new student joins, 0 for none
      * @param string $reason
      */
-    public static function update(stdClass $request, string $status, string $format, int $trialtime, int $groupid = 0, string $reason = ''): void {
+    public static function update(stdClass $request, string $status, int $demoid, int $groupid = 0, string $reason = ''): void {
         global $DB;
-        if (!in_array($status, self::STATUSES, true) || !in_array($format, self::FORMATS, true)) {
-            throw new \invalid_parameter_exception('Unknown status or format');
+        if (!in_array($status, self::STATUSES, true)) {
+            throw new \invalid_parameter_exception('Unknown status');
         }
-        if ($trialtime && $trialtime != $request->trialtime && in_array($status, ['new', 'inprogress'], true)) {
+        if ($demoid && $demoid != $request->demoid && in_array($status, ['new', 'inprogress'], true)) {
             $status = 'scheduled';
         }
-        $change = ['id' => $request->id, 'status' => $status, 'format' => $format, 'trialtime' => $trialtime, 'timemodified' => time()];
+        if ($status === 'scheduled' && !$demoid) {
+            throw new \core\exception\moodle_exception('demo_choose', 'local_nika');
+        }
+        if ($status === 'offered' && $request->status !== 'offered' && !ledger::is_test() && !offer::is_approved()) {
+            throw new \core\exception\moodle_exception('offer_notapproved', 'local_nika');
+        }
+        $change = ['id' => $request->id, 'status' => $status, 'demoid' => $demoid, 'timemodified' => time()];
         if ($status === 'student' && $request->status !== 'student') {
             $change['timeinvited'] = time();
         }
         $transaction = $DB->start_delegated_transaction();
+        if ($demoid != $request->demoid) {
+            $change['trialtime'] = 0;
+            if ($demoid) {
+                // Two people cannot take the last seat.
+                $demo = $DB->get_record_sql("SELECT * FROM {local_nika_demo} WHERE id = ? AND status = 'planned' FOR UPDATE", [$demoid], MUST_EXIST);
+                if (count(demo::people($demoid)) >= $demo->seats) {
+                    throw new \core\exception\moodle_exception('demo_full', 'local_nika');
+                }
+                $change['trialtime'] = $demo->timestart;
+            }
+        }
         $DB->update_record('local_nika_request', (object) $change);
         audit::log('request', $request->id, $request->status, $status, $reason);
-        if ($status === 'student' && $format === 'group' && $groupid && !$request->userid) {
+        if ($status === 'student' && $groupid && !$request->userid) {
             orders::place($groupid, ['requestid' => $request->id]);
         }
         $transaction->allow_commit();
+    }
+
+    /**
+     * The ready answer to a request. A person sends it, the school never writes on its own.
+     *
+     * @param stdClass $request
+     * @param string $lang
+     * @return string empty when there is nothing to say
+     */
+    public static function message(stdClass $request, string $lang): string {
+        $say = function (string $key, array $values = []) use ($request, $lang): string {
+            $values += ['name' => $request->name, 'link' => self::link($request)->out(false)];
+            return get_string_manager()->get_string($key, 'local_nika', $values, $lang);
+        };
+        if (self::is_invited($request)) {
+            return $say('message_student');
+        }
+        switch ($request->status) {
+            case 'new':
+            case 'inprogress':
+                $times = array_map(
+                    fn($demo) => userdate($demo->timestart, get_string_manager()->get_string('when', 'local_nika', null, $lang), \core_date::get_server_timezone()),
+                    array_filter(demo::planned(), fn($demo) => $demo->free && $demo->timestart > time()),
+                );
+                $text = $say(service::is_ready() && $request->answers === '' ? 'message_diagnostic' : 'message_first');
+                return $text . ($times ? "\n" . $say('message_times', ['times' => implode("\n", $times)]) : '');
+            case 'scheduled':
+                return $request->trialtime && !self::is_over($request) ? $say('message_trial', [
+                    'time' => userdate($request->trialtime, get_string_manager()->get_string('when', 'local_nika', null, $lang), \core_date::get_server_timezone()),
+                ]) : '';
+            case 'attended':
+            case 'offered':
+                if (!ledger::is_test() && !offer::is_approved()) {
+                    return '';
+                }
+                $product = product::get();
+                return $say('message_offer', [
+                    'price' => offer::money((int) $product->price),
+                    'lessons' => $product->lessons,
+                    'minutes' => $product->minutes,
+                    'seats' => $product->seats,
+                    'start' => userdate(product::first_lesson($product), get_string_manager()->get_string('when', 'local_nika', null, $lang), \core_date::get_server_timezone()),
+                ]);
+        }
+        return '';
+    }
+
+    /**
+     * An address that opens the person's messenger or email with the answer in it.
+     *
+     * @param string $contact
+     * @param string $message
+     * @return string empty when the contact is neither an email nor a telephone number nor a Telegram name
+     */
+    public static function reply_url(string $contact, string $message): string {
+        $contact = trim($contact);
+        if (validate_email($contact)) {
+            return "mailto:$contact?body=" . rawurlencode($message);
+        }
+        if (preg_match('/^@(\w{5,32})$/', $contact, $found)) {
+            return "https://t.me/$found[1]";
+        }
+        $number = preg_replace(['/[\s()\/.-]+/', '/^00/', '/^\+/', '/^0/'], ['', '', '', '49'], $contact);
+        return preg_match('/^\d{9,15}$/', $number) ? "https://wa.me/$number?text=" . rawurlencode($message) : '';
     }
 
     /**
@@ -167,13 +254,13 @@ class request {
     }
 
     /**
-     * The room of a trial lesson on the video server.
+     * The room of the demonstration on the video server.
      *
      * @param stdClass $request
      * @return string
      */
     public static function room(stdClass $request): string {
-        return "trial-$request->id";
+        return demo::room((int) $request->demoid);
     }
 
     /**
@@ -183,7 +270,7 @@ class request {
      * @return bool
      */
     public static function is_open(stdClass $request): bool {
-        return $request->status === 'scheduled' && $request->trialtime - self::OPENS <= time() && !self::is_over($request);
+        return $request->status === 'scheduled' && $request->demoid && $request->trialtime - self::OPENS <= time() && !self::is_over($request);
     }
 
     /**
@@ -193,7 +280,9 @@ class request {
      * @return bool
      */
     public static function is_over(stdClass $request): bool {
-        return $request->trialtime + self::CLOSES < time();
+        // The check of the video server gives people longer.
+        $closes = (int) get_config('local_nika', 'visithours') * HOURSECS ?: self::CLOSES;
+        return $request->trialtime + $closes < time();
     }
 
     /**
@@ -262,6 +351,9 @@ class request {
             'mnethostid' => $CFG->mnet_localhost_id,
             'lang' => current_language(),
         ]);
+        if (trim((string) $request->goal) !== '') {
+            progress::set_goal($userid, $request->goal);
+        }
         $courseid = self::courseid();
         $instance = $DB->get_record('enrol', ['courseid' => $courseid, 'enrol' => 'manual'], '*', MUST_EXIST);
         $role = $DB->get_field('role', 'id', ['shortname' => 'student'], MUST_EXIST);

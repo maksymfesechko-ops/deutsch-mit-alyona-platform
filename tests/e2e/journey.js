@@ -62,17 +62,29 @@ const U = process.env.SITE || 'http://localhost:8080',
         mail = `olena${stamp}@example.invalid`;
     let link, order, room;
     const card = () => a.locator('.nika-requests article', {hasText: name});
-    await step('01 гость отправляет заявку', async () => {
-        await g.goto('/local/nika/trial.php');
+    await step('01 гость проходит диагностику и отправляет заявку', async () => {
+        await g.goto('/local/nika/diagnose.php');
+        for (const q of await g.locator('.question').all()) await q.locator('input').nth(0).check();
+        await g.click('.form button');
+        const score = (await g.innerText('main')).match(/\d+ \/ 20/)[0];
+        await g.locator('main a.btn[href*="trial.php"]').click();
+        assert((await g.innerText('main')).includes(score));
+        await g.selectOption('[name=source]', 'friend');
         await g.fill('[name=name]', name);
         await g.fill('[name=contact]', mail);
         await g.selectOption('[name=level]', 'a1');
         await g.click('.form button');
         await g.waitForURL(/sent=1/);
+        return score;
     });
-    await step('02 преподаватель назначает пробный урок', async () => {
+    await step('02 преподаватель назначает демонстрацию', async () => {
         await a.goto('/local/nika/requests.php');
-        await card().locator('[name=trialtime]').fill(local(6e4));
+        assert.match(await card().innerText(), /\d+ \/ 20/);
+        await a.fill('form:has(button[value=adddemo]) [name=start]', local(12e4));
+        await a.check('form:has(button[value=adddemo]) [name=force]');
+        await a.click('button[value=adddemo]');
+        await ok(a);
+        await card().locator('[name=demo]').selectOption({index: 1});
         await card().locator('button').click();
         await ok(a);
         link = (await card().locator('textarea').inputValue()).match(/https?:\S+/)[0];
@@ -86,7 +98,7 @@ const U = process.env.SITE || 'http://localhost:8080',
     });
     await step('04 преподаватель встречает гостя', async () => {
         await a.goto('/local/nika/requests.php');
-        await card().locator('a[href*="trial="]').click();
+        await a.locator('.nk-box', {hasText: name}).locator('a[href*="demo="]').click();
         await a.click('[data-action=join]');
         await a.waitForFunction(() => document.querySelectorAll('.cl-tile').length >= 2);
         await g.waitForFunction(() => document.querySelectorAll('.cl-tile').length >= 2);
@@ -254,7 +266,7 @@ const U = process.env.SITE || 'http://localhost:8080',
     await step('17 урок стал доходом только у тех, кто был или не предупредил', async () => {
         await m.goto('/local/nika/money.php');
         await m.locator('tr', {hasText: 'Оксана'}).locator('a').click();
-        assert.match(await m.innerText('.nk-figures'), /28.€/);
+        assert.match(await m.innerText('.nk-figures'), /32,25.€/);
         await m.goto('/local/nika/money.php');
         await m.locator('tr', {hasText: 'Марина'}).locator('a').click();
         assert.match(await m.innerText('.nk-lead'), /0 из 8/);
@@ -268,9 +280,9 @@ const U = process.env.SITE || 'http://localhost:8080',
             await m.click('details[open] button');
             await m.waitForLoadState('networkidle');
         };
-        await pay('112,00', 'J' + stamp);
-        await pay('112', 'J' + stamp);
-        assert.match(await m.innerText('.nk-figures'), /Получено\s+112.€|112.€\s+Получено/);
+        await pay('129,00', 'J' + stamp);
+        await pay('129', 'J' + stamp);
+        assert.match(await m.innerText('.nk-figures'), /Получено\s+129.€|129.€\s+Получено/);
         assert.equal(await m.locator('.nk-rows li', {hasText: 'Оплата'}).count(), 1);
         await pay('-5', 'K' + stamp);
         assert.equal(await m.locator('.alert-danger').count(), 1);
@@ -283,7 +295,7 @@ const U = process.env.SITE || 'http://localhost:8080',
         await m.click('details[open] button');
         await ok(m);
         await m.locator('summary', {hasText: 'Запросить возврат'}).click();
-        assert.equal(await m.inputValue('details[open] [name=amount]'), '28,00');
+        assert.equal(await m.inputValue('details[open] [name=amount]'), '32,25');
         await m.fill('details[open] [name=reason]', 'Отпуск');
         await m.click('details[open] button');
         await ok(m);
@@ -294,7 +306,7 @@ const U = process.env.SITE || 'http://localhost:8080',
         await m.goto(order);
         await m.click('button[value=payrefund]');
         await ok(m);
-        assert.match(await m.innerText('.nk-figures'), /84.€/);
+        assert.match(await m.innerText('.nk-figures'), /96,75.€/);
     });
     const status = async (value, note = '') => {
         await a.selectOption('[name=status]', value);
@@ -386,29 +398,34 @@ const U = process.env.SITE || 'http://localhost:8080',
     await step('26 калькулятор пересчитывает сразу', async () => {
         await m.goto('/local/nika/economy.php', {waitUntil: 'networkidle'});
         const before = await m.innerText('.nk-figures');
-        assert.match(before, /138,37/);
+        assert.match(before, /117,77/);
         await m.fill('[name="value[rate]"]', '30');
-        await m.waitForFunction(() => /161,62/.test(document.querySelector('.nk-figures').innerText));
+        await m.waitForFunction(() => /65,27/.test(document.querySelector('.nk-figures').innerText));
         await m.goto('/local/nika/economy.php');
-        assert.match(await m.innerText('.nk-figures'), /138,37/, 'без кнопки ничего не сохраняется');
+        assert.match(await m.innerText('.nk-figures'), /117,77/, 'без кнопки ничего не сохраняется');
     });
     await step('27 мастер: цена подтверждается, школа не открывается', async () => {
         const offer = async (price) => {
-            await m.fill('#price [name=price]', price);
-            await m.fill('#price [name=start]', local(60 * 864e5).slice(0, 10));
-            await m.fill('#price [name=schedule]', 'Di, Do 19:00');
-            await m.locator('#price form', {has: m.locator('[name=price]')}).locator('button').click();
+            await m.goto('/local/nika/products.php');
+            const form = m.locator('#START form');
+            await form.locator('[name="value[price]"]').fill(price);
+            await form.locator('button').click();
             await ok(m);
+            await m.goto('/local/nika/launch.php');
         };
-        await m.goto('/local/nika/launch.php');
-        await offer('112');
+        await offer('129');
         await m.click('#price button[value=price]');
         await ok(m);
         assert(await m.locator('#price.is-done').count());
         assert.equal(await m.locator('button[value=open]:enabled').count(), 0);
         assert.equal(await m.locator('button[value=schedule], button[value=teacher], button[value=materials]').count(), 0);
-        await offer('113');
+        await offer('130');
         assert.equal(await m.locator('#price.is-done').count(), 0, 'новая цена требует нового подтверждения');
+        await offer('110');
+        await m.click('#price button[value=price]');
+        await m.waitForLoadState('networkidle');
+        assert.match(await m.innerText('.alert-danger'), /Маржа новой группы ниже/);
+        await offer('129');
     });
     await step('28 профиль преподавателя: без имени и согласия ничего не видно', async () => {
         await a.goto('/local/nika/teacher.php');
@@ -439,6 +456,24 @@ const U = process.env.SITE || 'http://localhost:8080',
         await v.goto('/local/nika/materials.php');
         await v.locator('.nk-rows a').first().click();
         assert.equal(await v.locator('[name=status] option[value=approved]').count(), 0);
+    });
+    await step('31 вторая группа ждёт решения руководителя', async () => {
+        await a.goto('/local/nika/students.php');
+        const form = a.locator('form', {has: a.locator('[name=seats]')});
+        if (!(await form.isVisible())) await a.locator('summary', {has: a.locator('xpath=..//input[@name="seats"]')}).first().click();
+        await form.locator('input:not([type=hidden])').first().fill('START X');
+        await form.locator('button').click();
+        await a.waitForLoadState('networkidle');
+        assert.match(await a.innerText('.alert-danger'), /Первая группа ещё не всё подтвердила/);
+        await m.goto('/local/nika/plan.php');
+        assert.match(await m.innerText('main, #region-main'), /Результат групп/);
+    });
+    await step('32 тренировка темы: шесть вопросов, следующая позже', async () => {
+        await g.goto('/local/nika/training.php?topic=' + (process.env.TOPIC || 'zeit') + '&lang=ru');
+        for (const q of await g.locator('.nk-quiz fieldset').all()) await q.locator('input').first().check();
+        await g.click('.nk-quiz button');
+        assert.match(await g.innerText('.nk-lead[role=status]'), /Правильно: \d из 6/);
+        assert.equal(await g.locator('.nk-mistake').count(), 6);
     });
     console.log(good + ' ok, ' + bad + ' bad; errors:', [...new Set(er)]);
     await b.close();

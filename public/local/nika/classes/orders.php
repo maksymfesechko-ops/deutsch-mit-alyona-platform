@@ -30,10 +30,15 @@ class orders {
      */
     public static function place(int $groupid, array $person, array $terms = []): stdClass {
         global $DB;
-        $price = (int) get_config('local_nika', 'offerprice');
+        $product = product::get();
+        $renews = (int) ($terms['previousid'] ?? 0);
+        $price = (int) ($renews ? $product->renewalprice : $product->price);
         $discount = (int) ($terms['discount'] ?? 0);
         if ($price <= 0 || $discount < 0 || $discount >= $price || ($discount && empty($terms['discountreason']))) {
             throw new moodle_exception('order_noprice', 'local_nika');
+        }
+        if ($renews) {
+            control::require_free('renewal');
         }
         $transaction = $DB->start_delegated_transaction();
         $cohort = self::lock($groupid);
@@ -41,7 +46,7 @@ class orders {
         if (!$where) {
             throw new \coding_exception('An order needs a person');
         }
-        if (empty($terms['previousid'])) {
+        if (!$renews) {
             // The same button pressed twice makes one order.
             foreach ($where as $field => $value) {
                 $known = $DB->get_record_select('local_nika_order', "$field = ? AND groupid = ? AND status IN ('waiting', 'accepted')", [$value, $groupid], '*', IGNORE_MULTIPLE);
@@ -50,15 +55,14 @@ class orders {
                     return $known;
                 }
             }
-        } else if ($DB->record_exists_select('local_nika_order', "previousid = ? AND status <> 'cancelled'", [$terms['previousid']])) {
+        } else if ($DB->record_exists_select('local_nika_order', "previousid = ? AND status <> 'cancelled'", [$renews])) {
             throw new moodle_exception('order_renewed', 'local_nika');
         }
-        $renews = $terms['previousid'] ?? 0;
         $order = (object) ($where + [
             'number' => 'tmp' . random_string(12),
             'groupid' => $groupid,
             'previousid' => $renews,
-            'lessons' => offer::LESSONS,
+            'lessons' => (int) $product->lessons,
             'amount' => $price - $discount,
             'discount' => $discount,
             'discountreason' => $terms['discountreason'] ?? '',

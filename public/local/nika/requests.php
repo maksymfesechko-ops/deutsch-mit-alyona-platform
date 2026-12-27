@@ -13,8 +13,10 @@
  * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
 
+use local_nika\demo;
 use local_nika\request;
 use local_nika\schedule;
+use local_nika\service;
 
 require(__DIR__ . '/../../config.php');
 
@@ -29,13 +31,28 @@ $PAGE->set_heading(get_string('requests', 'local_nika'));
 $PAGE->set_primary_active_tab('local_nika_requests');
 
 $id = optional_param('id', 0, PARAM_INT);
+$do = optional_param('do', '', PARAM_ALPHA);
+if ($do && data_submitted()) {
+    local_nika\output_page::act(function () use ($do, $id) {
+        switch ($do) {
+            case 'adddemo':
+                $time = schedule::parse_time(required_param('start', PARAM_RAW_TRIMMED));
+                demo::add($time ? $time->getTimestamp() : 0, required_param('seats', PARAM_INT), optional_param('force', false, PARAM_BOOL));
+                break;
+            case 'hold':
+                demo::hold($id, optional_param_array('came', [], PARAM_INT));
+                break;
+            case 'cancel':
+                demo::cancel($id, required_param('reason', PARAM_TEXT));
+                break;
+        }
+    });
+}
 if ($id && data_submitted()) {
-    $time = schedule::parse_time(optional_param('trialtime', '', PARAM_RAW_TRIMMED));
     local_nika\output_page::act(fn() => request::update(
         $DB->get_record('local_nika_request', ['id' => $id], '*', MUST_EXIST),
         required_param('status', PARAM_ALPHA),
-        required_param('format', PARAM_ALPHA),
-        $time ? $time->getTimestamp() : 0,
+        required_param('demo', PARAM_INT),
         optional_param('group', 0, PARAM_INT),
         optional_param('reason', '', PARAM_TEXT),
     ), new core\url($PAGE->url, null, "request-$id"));
@@ -47,20 +64,14 @@ $options = fn(string $prefix, array $keys, string $current): array => array_map(
     array_map(fn($key) => get_string("{$prefix}_$key", 'local_nika'), $keys),
 );
 $groups = local_nika\cohort::all(request::courseid());
+$planned = demo::planned();
 $cards = [];
+$language = optional_param('language', '', PARAM_ALPHA);
 foreach ($DB->get_records('local_nika_request', null, 'timecreated DESC') as $request) {
     $order = request::order($request);
-    $link = request::link($request)->out(false);
-    $message = '';
-    if (request::is_invited($request)) {
-        $message = get_string('message_student', 'local_nika', ['name' => $request->name, 'link' => $link]);
-    } else if ($request->status === 'scheduled' && $request->trialtime && !request::is_over($request)) {
-        $message = get_string('message_trial', 'local_nika', [
-            'name' => $request->name,
-            'time' => local_nika\schedule::when((int) $request->trialtime),
-            'link' => $link,
-        ]);
-    }
+    $lang = in_array($language, request::LANGS, true) ? $language : ($request->lang ?: request::LANGS[0]);
+    $message = request::message($request, $lang);
+    $result = $request->answers !== '' && service::data() ? service::result($request->answers) : null;
     $cards[] = [
         'id' => $request->id,
         'name' => $request->name,
@@ -69,8 +80,15 @@ foreach ($DB->get_records('local_nika_request', null, 'timecreated DESC') as $re
         'level' => get_string("level_$request->level", 'local_nika'),
         'goal' => $request->goal,
         'statuses' => $options('status', request::STATUSES, $request->status),
-        'formats' => $options('format', request::FORMATS, $request->format),
-        'trialtime' => schedule::field_time((int) $request->trialtime),
+        'source' => $request->source ? get_string("source_$request->source", 'local_nika') : '',
+        'result' => $result ? "$result[score]. $result[title]" : '',
+        'weak' => $result ? implode(', ', array_column($result['weak'], 'name')) : '',
+        'demos' => array_values(array_map(fn($demo) => [
+            'id' => $demo->id,
+            'name' => schedule::when((int) $demo->timestart) . ', ' . get_string('demo_free', 'local_nika', $demo->free),
+            'selected' => $demo->id == $request->demoid,
+        ], array_filter($planned, fn($demo) => $demo->free || $demo->id == $request->demoid))),
+        'pastdemo' => $request->demoid && !isset($planned[$request->demoid]) ? $request->demoid : 0,
         'closed' => in_array($request->status, request::CLOSED, true) && !$message,
         'groups' => $order ? [] : array_values(array_map(fn($group) => [
             'id' => $group->id,
@@ -85,8 +103,13 @@ foreach ($DB->get_records('local_nika_request', null, 'timecreated DESC') as $re
             ? (new core\url('/local/nika/money.php', ['order' => $order->id]))->out(false) : '',
         'hasaccount' => (bool) $request->userid,
         'message' => $message,
-        'roomurl' => $request->status === 'scheduled'
-            ? (new core\url('/local/nika/classroom.php', ['trial' => $request->id]))->out(false) : '',
+        'replyurl' => $message ? request::reply_url($request->contact, $message) : '',
+        'notapproved' => !$message && in_array($request->status, ['attended', 'offered'], true),
+        'languages' => array_map(fn($code) => [
+            'code' => strtoupper($code),
+            'url' => (new core\url($PAGE->url, ['language' => $code], "request-$request->id"))->out(false),
+            'current' => $code === $lang,
+        ], request::LANGS),
     ];
 }
 
@@ -95,5 +118,14 @@ echo $OUTPUT->render_from_template('local_nika/requests', [
     'action' => $PAGE->url->out(false),
     'sesskey' => sesskey(),
     'requests' => $cards,
+    'planned' => array_values(array_map(fn($demo) => [
+        'id' => $demo->id,
+        'when' => schedule::when((int) $demo->timestart),
+        'seats' => get_string('demo_free', 'local_nika', $demo->free),
+        'people' => array_values(array_map(fn($person) => ['id' => $person->id, 'name' => $person->name], $demo->people)),
+        'over' => $demo->timestart < time(),
+        'roomurl' => (new core\url('/local/nika/classroom.php', ['demo' => $demo->id]))->out(false),
+    ], $planned)),
+    'seats' => demo::SEATS,
 ]);
 echo $OUTPUT->footer();

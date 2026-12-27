@@ -1,0 +1,17 @@
+{{!
+    @template local_nika/products
+
+    Register of products.
+
+    Example context (json):
+    {"approved": false, "launchurl": "#", "products": [{"code": "START", "name": "START", "text": "Weak A1", "release": "R1.0", "status": "Closed test", "unit": "package", "price": "129 €", "renewalprice": "139 €", "start": true,
+     "fields": [{"key": "price", "name": "Price", "type": "number", "value": "129.00", "step": "0.01"}], "weekdays": [{"number": 2, "name": "Tue", "checked": true}]}]}
+}}
+<p class="nk-lead">{{#str}} products_intro, local_nika {{/str}}</p>
+<p>{{#approved}}{{#str}} products_approved, local_nika {{/str}}{{/approved}}{{^approved}}{{#str}} products_waiting, local_nika {{/str}}{{/approved}} <a href="{{{launchurl}}}">{{#str}} launch_price, local_nika {{/str}}</a></p>
+{{#products}}<section class="nk-part" id="{{code}}"><div class="nk-head"><h2>{{name}}</h2><p><span class="nk-state">{{release}}</span> <span class="nk-state">{{status}}</span></p></div>
+    <p class="nk-text">{{text}}</p><p><b>{{price}}</b>, {{unit}}{{#renewalprice}}. {{#str}} product_renewalprice, local_nika {{/str}}: <b>{{renewalprice}}</b>{{/renewalprice}}</p>
+    <details{{#start}} open{{/start}}><summary>{{#str}} product_change, local_nika {{/str}}</summary><form method="post" action="{{{action}}}" class="nk-form"><input type="hidden" name="sesskey" value="{{sesskey}}"><input type="hidden" name="code" value="{{code}}">
+        {{#fields}}<label>{{name}}<input class="form-control" type="{{type}}" name="value[{{key}}]" value="{{value}}"{{#step}} step="{{step}}" min="0" inputmode="decimal"{{/step}}></label>{{/fields}}
+        {{#start}}<fieldset class="nk-checks"><legend>{{#str}} schedule_days, local_nika {{/str}}</legend>{{#weekdays}}<label><input type="checkbox" name="weekdays[]" value="{{number}}"{{#checked}} checked{{/checked}}> {{name}}</label>{{/weekdays}}</fieldset>{{/start}}
+        <button class="btn btn-primary">{{#str}} save, core {{/str}}</button></form></details></section>{{/products}}

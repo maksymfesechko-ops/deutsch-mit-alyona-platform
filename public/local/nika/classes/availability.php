@@ -159,32 +159,79 @@ class availability {
     }
 
     /**
+     * Demonstrations that touch a span of time.
+     *
+     * @param int $teacherid
+     * @param int $from
+     * @param int $to
+     * @return stdClass[]
+     */
+    public static function demos(int $teacherid, int $from, int $to): array {
+        global $DB;
+        return $DB->get_records_select(
+            'local_nika_demo',
+            "teacherid = ? AND status IN ('planned', 'held') AND timestart > ? AND timestart < ?",
+            [$teacherid, $from - self::LENGTH, $to],
+            'timestart',
+        );
+    }
+
+    /**
+     * Whether a teacher has a lesson or a demonstration at this time.
+     *
+     * @param int $teacherid
+     * @param int $time
+     * @param int $except lesson that is being moved
+     * @return bool
+     */
+    public static function is_busy(int $teacherid, int $time, int $except = 0): bool {
+        $lessons = self::lessons($teacherid, $time, $time + self::LENGTH);
+        unset($lessons[$except]);
+        return array_filter($lessons, fn($lesson) => $lesson->status === 'planned')
+            || array_filter(self::demos($teacherid, $time, $time + self::LENGTH), fn($demo) => $demo->status === 'planned');
+    }
+
+    /**
      * What speaks against a lesson at this time. Whoever plans may overrule it, two lessons at once are never possible.
      *
      * @param int $teacherid
      * @param int $time
      * @param int $except lesson that is being looked at
+     * @param bool $demo whether it is a demonstration, which is shorter
      * @return string empty when nothing does, otherwise away, outside or overload
      */
-    public static function problem(int $teacherid, int $time, int $except = 0): string {
+    public static function problem(int $teacherid, int $time, int $except = 0, bool $demo = false): string {
         global $DB;
         if (self::is_away($teacherid, $time)) {
             return 'away';
         }
         $start = (new DateTimeImmutable("@$time"))->setTimezone(self::zone());
         $minute = $start->format('G') * 60 + (int) $start->format('i');
+        $length = $demo ? (int) economy::params()['demo_min'] : 60;
         $fits = array_filter(
             self::windows($teacherid),
-            fn($row) => $row->weekday == $start->format('N') && $row->minutestart <= $minute && $minute + 60 <= $row->minuteend,
+            fn($row) => $row->weekday == $start->format('N') && $row->minutestart <= $minute && $minute + $length <= $row->minuteend,
         );
         if (!$fits) {
             return 'outside';
         }
         $monday = $start->modify('monday this week')->setTime(0, 0);
-        $week = self::lessons($teacherid, $monday->getTimestamp() + self::LENGTH, $monday->modify('+7 days')->getTimestamp());
+        $span = [$monday->getTimestamp() + self::LENGTH, $monday->modify('+7 days')->getTimestamp()];
+        $week = self::lessons($teacherid, ...$span);
         unset($week[$except]);
+        $hours = count($week) * economy::lesson_hours() + count(self::demos($teacherid, ...$span)) * self::demo_hours();
+        $hours += $demo ? self::demo_hours() : economy::lesson_hours();
         $teacher = $DB->get_record('local_nika_teacher', ['id' => $teacherid], '*', MUST_EXIST);
-        return (count($week) + 1) * economy::lesson_hours() > self::limit($teacher) + 0.001 ? 'overload' : '';
+        return $hours > self::limit($teacher) + 0.001 ? 'overload' : '';
+    }
+
+    /**
+     * Work of a teacher for one demonstration.
+     *
+     * @return float hours
+     */
+    public static function demo_hours(): float {
+        return economy::params()['demo_min'] / 60;
     }
 
     /**
@@ -220,7 +267,11 @@ class availability {
         $free = [];
         $day = new DateTimeImmutable('today', self::zone());
         $windows = self::windows($teacherid);
-        $lessons = array_column(self::lessons($teacherid, time(), time() + ($days + 1) * DAYSECS), 'timestart');
+        $span = [time(), time() + ($days + 1) * DAYSECS];
+        $lessons = [
+            ...array_column(self::lessons($teacherid, ...$span), 'timestart'),
+            ...array_column(self::demos($teacherid, ...$span), 'timestart'),
+        ];
         for ($i = 0; $i < $days; $i++, $day = $day->modify('+1 day')) {
             foreach ($windows as $row) {
                 for ($minute = $row->minutestart; $row->weekday == $day->format('N') && $minute + 60 <= $row->minuteend; $minute += 30) {
@@ -240,17 +291,20 @@ class availability {
      *
      * @param stdClass $teacher
      * @param int $count
-     * @return array[] start, lessons, hours, limit, percent
+     * @return array[] start, lessons, demos, hours, limit, percent
      */
     public static function weeks(stdClass $teacher, int $count = 4): array {
         $monday = (new DateTimeImmutable('now', self::zone()))->modify('monday this week')->setTime(0, 0);
         $weeks = [];
         for ($i = 0; $i < $count; $i++, $monday = $monday->modify('+7 days')) {
-            $lessons = self::lessons($teacher->id, $monday->getTimestamp() + self::LENGTH, $monday->modify('+7 days')->getTimestamp());
-            $hours = count($lessons) * economy::lesson_hours();
+            $span = [$monday->getTimestamp() + self::LENGTH, $monday->modify('+7 days')->getTimestamp()];
+            $lessons = self::lessons($teacher->id, ...$span);
+            $demos = self::demos($teacher->id, ...$span);
+            $hours = count($lessons) * economy::lesson_hours() + count($demos) * self::demo_hours();
             $weeks[] = [
                 'start' => $monday->getTimestamp(),
                 'lessons' => $lessons,
+                'demos' => $demos,
                 'hours' => $hours,
                 'limit' => self::limit($teacher),
                 'percent' => (int) round($hours / $teacher->hours * 100),

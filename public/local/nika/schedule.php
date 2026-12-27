@@ -108,7 +108,7 @@ echo $OUTPUT->render_from_template('local_nika/schedule', [
     'weekdays' => array_map(fn($day) => [
         'number' => $day,
         'name' => userdate($monday + ($day - 1) * DAYSECS, '%a'),
-        'checked' => in_array($day, [2, 4], true),
+        'checked' => in_array($day, local_nika\product::weekdays(local_nika\product::get()), true),
     ], range(1, 7)),
 ]);
 echo $OUTPUT->footer();

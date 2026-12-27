@@ -16,7 +16,6 @@
 use local_nika\classroom;
 use local_nika\cohort;
 use local_nika\material;
-use local_nika\request;
 use local_nika\schedule;
 
 require(__DIR__ . '/../../config.php');
@@ -24,24 +23,24 @@ require(__DIR__ . '/../../config.php');
 $courseid = optional_param('id', 0, PARAM_INT);
 $groupid = optional_param('group', 0, PARAM_INT);
 $studentid = optional_param('student', 0, PARAM_INT);
-$trialid = optional_param('trial', 0, PARAM_INT);
+$demoid = optional_param('demo', 0, PARAM_INT);
 
-if ($trialid) {
-    // A trial lesson, seen by the teacher. The guest enters through visit.php.
+if ($demoid) {
+    // A demonstration, seen by the teacher. The guests enter through visit.php.
     require_login(null, false);
     $context = context_system::instance();
     require_capability('local/nika:managerequests', $context);
-    $request = $DB->get_record('local_nika_request', ['id' => $trialid], '*', MUST_EXIST);
+    $demo = local_nika\demo::get($demoid);
     $PAGE->set_context($context);
-    $PAGE->set_url('/local/nika/classroom.php', ['trial' => $trialid]);
+    $PAGE->set_url('/local/nika/classroom.php', ['demo' => $demoid]);
     $PAGE->set_pagelayout('embedded');
     $PAGE->set_title(get_string('trial', 'local_nika'));
     classroom::show([
-        'title' => get_string('trial', 'local_nika') . ': ' . $request->name,
+        'title' => get_string('trial', 'local_nika') . ': ' . schedule::when((int) $demo->timestart),
         'backurl' => new core\url('/local/nika/requests.php'),
-        'room' => request::room($request),
+        'room' => local_nika\demo::room($demoid),
         'teacher' => true,
-        'visit' => $request->accesskey,
+        'visit' => "demo$demoid",
     ]);
     exit;
 }

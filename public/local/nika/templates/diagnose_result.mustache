@@ -1,0 +1,18 @@
+{{!
+    @template local_nika/diagnose_result
+
+    What the diagnostic says.
+
+    Example context (json):
+    {"title": "The group suits you", "text": "Come to the demonstration.", "score": "12 / 20", "strong": [{"name": "Verbs"}], "weak": [{"name": "Time"}], "goal": "Work", "demo": true, "known": false, "nexturl": "#", "againurl": "#"}
+}}
+<section class="band"><div class="wrap"><div class="form quiz">
+    <img src="{{{config.wwwroot}}}/theme/nika/site/img/nika-proud.webp" alt="" style="height:8rem;width:auto">
+    <div><p class="muted">{{#str}} diagnose_score, local_nika {{/str}}: {{score}}</p><h1>{{title}}</h1><p class="lead">{{text}}</p></div>
+    <dl class="found">{{#strong.0}}<div><dt>{{#str}} diagnose_strong, local_nika {{/str}}</dt>{{#strong}}<dd>{{name}}</dd>{{/strong}}</div>{{/strong.0}}
+        {{#weak.0}}<div><dt>{{#str}} diagnose_weak, local_nika {{/str}}</dt>{{#weak}}<dd>{{name}}</dd>{{/weak}}</div>{{/weak.0}}
+        {{#goal}}<div><dt>{{#str}} diagnose_goal, local_nika {{/str}}</dt><dd>{{goal}}</dd></div>{{/goal}}</dl>
+    <div><a class="btn" href="{{{nexturl}}}">{{#known}}{{#str}} diagnose_back, local_nika {{/str}}{{/known}}{{^known}}{{#demo}}{{#str}} diagnose_todemo, local_nika {{/str}}{{/demo}}{{^demo}}{{#str}} diagnose_tolist, local_nika {{/str}}{{/demo}}{{/known}}</a>
+        <a class="btn btn-line" href="{{{againurl}}}">{{#str}} diagnose_again, local_nika {{/str}}</a></div>
+    <p class="muted">{{#str}} diagnose_note, local_nika {{/str}}</p>
+</div></div></section>

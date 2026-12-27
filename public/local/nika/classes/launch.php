@@ -113,6 +113,7 @@ class launch {
             throw new moodle_exception('launch_notyours', 'local_nika');
         }
         if ($step === 'price') {
+            control::require_free('price');
             set_config('offerapproved', 1, 'local_nika');
             if (!offer::is_approved()) {
                 set_config('offerapproved', 0, 'local_nika');
@@ -124,35 +125,15 @@ class launch {
     }
 
     /**
-     * Change the offer. Visitors read "to be announced" until the new values are confirmed.
-     *
-     * @param int $cents
-     * @param string $start day, yyyy-mm-dd or empty
-     * @param string $schedule for people, for example "Tuesday and Thursday, 19:00"
-     */
-    public static function set_offer(int $cents, string $start, string $schedule): void {
-        if ($cents < 0 || $start !== '' && !\DateTimeImmutable::createFromFormat('!Y-m-d', $start)) {
-            throw new moodle_exception('launch_noprice', 'local_nika');
-        }
-        $before = self::value('price');
-        set_config('offerprice', $cents, 'local_nika');
-        set_config('offerstart', $start, 'local_nika');
-        set_config('offerschedule', $schedule, 'local_nika');
-        if (self::value('price') !== $before) {
-            set_config('offerapproved', 0, 'local_nika');
-            audit::log('price', 0, self::spoken($before), self::spoken(self::value('price')));
-        }
-    }
-
-    /**
      * What keeps the school from opening.
      *
-     * @return string[] names of steps and directions
+     * @return string[] names of steps and directions, broken rules
      */
     public static function obstacles(): array {
         $steps = array_filter(array_slice(self::STEPS, 0, -1), fn($step) => !self::is_done($step));
         return [
             ...array_map(fn($step) => get_string("launch_$step", 'local_nika'), array_values($steps)),
+            ...control::reasons('open'),
             ...array_map(fn($key) => get_string('gates', 'local_nika') . ': ' . get_string("direction_$key", 'local_nika'), gates::missing('sales')),
         ];
     }
@@ -182,7 +163,6 @@ class launch {
      * @return string
      */
     private static function value(string $step): string {
-        $config = get_config('local_nika');
         return match ($step) {
             // Every teacher and all hours, in a form that does not depend on the language.
             'schedule' => json_encode(array_map(fn($teacher) => [
@@ -191,20 +171,11 @@ class launch {
                 array_values(array_map(fn($row) => "$row->weekday $row->minutestart $row->minuteend", availability::windows($teacher->id))),
             ], array_values(teacher::all()))),
             'finance' => sha1(json_encode(economy::params())),
-            'price' => implode(' | ', [$config->offerprice ?? '', $config->offerstart ?? '', $config->offerschedule ?? '']),
+            'price' => json_encode(array_intersect_key(
+                (array) product::get(),
+                array_flip(['price', 'renewalprice', 'seats', 'lessons', 'minutes', 'startdate', 'weekdays', 'minutestart']),
+            )),
             'teacher' => sha1(json_encode(array_column(teacher::all(), 'data'))),
         };
-    }
-
-    /**
-     * The offer for the list of changes, with the price in euros.
-     *
-     * @param string $offer price in cents, date and days
-     * @return string
-     */
-    private static function spoken(string $offer): string {
-        $parts = array_map('trim', explode('|', $offer));
-        $parts[0] = offer::money((int) $parts[0]);
-        return implode(', ', array_filter($parts));
     }
 }

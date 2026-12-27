@@ -18,7 +18,7 @@ use core\exception\moodle_exception;
  */
 class ledger {
     /** @var string[] Accounts. Debit is positive. */
-    public const ACCOUNTS = ['bank', 'owed', 'lessons', 'extra', 'refunds', 'income', 'expense', 'fees'];
+    public const ACCOUNTS = ['bank', 'owed', 'lessons', 'extra', 'refunds', 'income', 'expense', 'fees', 'capital'];
 
     /**
      * Book an event once. Booking it again returns the first entry and changes nothing.
@@ -26,7 +26,7 @@ class ledger {
      * @param string $eventkey names the event in the outside world, for example bank:REF123
      * @param string $type
      * @param int[] $lines cents by account; they add up to zero
-     * @param array $details orderid, lessonid, reversesid, note, test, timeeffective
+     * @param array $details orderid, lessonid, reversesid, note, category, product, test, timeeffective
      * @return int id of the entry
      */
     public static function book(string $eventkey, string $type, array $lines, array $details = []): int {
@@ -54,6 +54,8 @@ class ledger {
             'lessonid' => 0,
             'reversesid' => 0,
             'note' => '',
+            'category' => '',
+            'product' => '',
             'userid' => (int) $USER->id,
             'test' => (int) self::is_test(),
             'timeeffective' => $time,
@@ -85,6 +87,8 @@ class ledger {
             'lessonid' => $entry->lessonid,
             'reversesid' => $entryid,
             'note' => $reason,
+            'category' => $entry->category,
+            'product' => $entry->product,
             'test' => $entry->test,
         ]);
     }
@@ -106,6 +110,27 @@ class ledger {
             ['test' => (int) ($test ?? self::is_test()), 'start' => $from, 'orderid' => $orderid, 'until' => $until],
         );
         return array_map(intval(...), $sums) + array_fill_keys(self::ACCOUNTS, 0);
+    }
+
+    /**
+     * Money in the bank and what of it belongs to students: paid lessons that were not given, overpayments and open refunds.
+     *
+     * @return int[] bank, reserve and free
+     */
+    public static function cover(): array {
+        global $DB;
+        $test = (int) self::is_test();
+        // Counted order by order: what one student owes does not cover the lessons another one has paid for.
+        $reserve = (int) $DB->get_field_sql(
+            "SELECT COALESCE(SUM(b.advance + b.back), 0) FROM (
+                 SELECT GREATEST(0, SUM(CASE WHEN p.account = 'lessons' THEN -p.amount WHEN p.account = 'owed' THEN -p.amount ELSE 0 END)) AS advance,
+                        GREATEST(0, SUM(CASE WHEN p.account IN ('extra', 'refunds') THEN -p.amount ELSE 0 END)) AS back
+                   FROM {local_nika_posting} p JOIN {local_nika_entry} e ON e.id = p.entryid
+                  WHERE e.orderid > 0 AND e.test = ? GROUP BY e.orderid) b",
+            [$test],
+        );
+        $bank = self::balances()['bank'];
+        return ['bank' => $bank, 'reserve' => $reserve, 'free' => $bank - $reserve];
     }
 
     /**

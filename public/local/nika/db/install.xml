@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="UTF-8" ?>
-<XMLDB PATH="local/nika/db" VERSION="20261229" COMMENT="Trainer, requests, lessons, materials and money of the school" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="../../../lib/xmldb/xmldb.xsd">
+<XMLDB PATH="local/nika/db" VERSION="20261230" COMMENT="Trainer, requests, lessons, materials and money of the school" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="../../../lib/xmldb/xmldb.xsd">
   <TABLES>
     <TABLE NAME="local_nika_deck" COMMENT="Word decks">
       <FIELDS>
@@ -49,6 +49,11 @@
         <FIELD NAME="level" TYPE="char" LENGTH="20" NOTNULL="true" SEQUENCE="false"/>
         <FIELD NAME="format" TYPE="char" LENGTH="20" NOTNULL="true" SEQUENCE="false"/>
         <FIELD NAME="goal" TYPE="text" NOTNULL="false" SEQUENCE="false"/>
+        <FIELD NAME="source" TYPE="char" LENGTH="20" NOTNULL="true" SEQUENCE="false" COMMENT="Where the person heard of the school"/>
+        <FIELD NAME="score" TYPE="int" LENGTH="3" NOTNULL="true" DEFAULT="-1" SEQUENCE="false" COMMENT="Right answers of the diagnostic, -1 for none"/>
+        <FIELD NAME="answers" TYPE="char" LENGTH="100" NOTNULL="true" SEQUENCE="false" COMMENT="Answers of the diagnostic, right is 1"/>
+        <FIELD NAME="lang" TYPE="char" LENGTH="10" NOTNULL="true" SEQUENCE="false" COMMENT="Language of the person"/>
+        <FIELD NAME="demoid" TYPE="int" LENGTH="10" NOTNULL="true" DEFAULT="0" SEQUENCE="false" COMMENT="Demonstration the person takes part in"/>
         <FIELD NAME="status" TYPE="char" LENGTH="20" NOTNULL="true" DEFAULT="new" SEQUENCE="false"/>
         <FIELD NAME="accesskey" TYPE="char" LENGTH="32" NOTNULL="true" SEQUENCE="false" COMMENT="Secret part of the personal link"/>
         <FIELD NAME="trialtime" TYPE="int" LENGTH="10" NOTNULL="true" DEFAULT="0" SEQUENCE="false"/>
@@ -104,6 +109,7 @@
         <FIELD NAME="id" TYPE="int" LENGTH="10" NOTNULL="true" SEQUENCE="true"/>
         <FIELD NAME="groupid" TYPE="int" LENGTH="10" NOTNULL="true" SEQUENCE="false" COMMENT="Group of the course"/>
         <FIELD NAME="seats" TYPE="int" LENGTH="3" NOTNULL="true" DEFAULT="4" SEQUENCE="false"/>
+        <FIELD NAME="product" TYPE="char" LENGTH="20" NOTNULL="true" DEFAULT="START" SEQUENCE="false" COMMENT="Code of the product"/>
         <FIELD NAME="status" TYPE="char" LENGTH="20" NOTNULL="true" DEFAULT="open" SEQUENCE="false" COMMENT="open, running or finished"/>
         <FIELD NAME="test" TYPE="int" LENGTH="1" NOTNULL="true" DEFAULT="1" SEQUENCE="false"/>
         <FIELD NAME="timecreated" TYPE="int" LENGTH="10" NOTNULL="true" SEQUENCE="false"/>
@@ -123,10 +129,15 @@
         <FIELD NAME="amount" TYPE="int" LENGTH="10" NOTNULL="true" SEQUENCE="false" COMMENT="Price in cents after the discount"/>
         <FIELD NAME="discount" TYPE="int" LENGTH="10" NOTNULL="true" DEFAULT="0" SEQUENCE="false" COMMENT="In cents"/>
         <FIELD NAME="discountreason" TYPE="char" LENGTH="255" NOTNULL="true" SEQUENCE="false"/>
+        <FIELD NAME="answer" TYPE="char" LENGTH="10" NOTNULL="true" SEQUENCE="false" COMMENT="Does the student go on: yes, no or empty"/>
+        <FIELD NAME="answerreason" TYPE="char" LENGTH="20" NOTNULL="true" SEQUENCE="false" COMMENT="Why not"/>
+        <FIELD NAME="answernote" TYPE="char" LENGTH="255" NOTNULL="true" SEQUENCE="false" COMMENT="In the words of the student"/>
+        <FIELD NAME="report" TYPE="int" LENGTH="10" NOTNULL="true" DEFAULT="0" SEQUENCE="false" COMMENT="When the report was sent"/>
         <FIELD NAME="status" TYPE="char" LENGTH="20" NOTNULL="true" SEQUENCE="false" COMMENT="waiting, accepted, cancelled or finished"/>
         <FIELD NAME="test" TYPE="int" LENGTH="1" NOTNULL="true" DEFAULT="1" SEQUENCE="false"/>
         <FIELD NAME="timecreated" TYPE="int" LENGTH="10" NOTNULL="true" SEQUENCE="false"/>
         <FIELD NAME="timemodified" TYPE="int" LENGTH="10" NOTNULL="true" SEQUENCE="false"/>
+        <FIELD NAME="teacherword" TYPE="text" NOTNULL="false" SEQUENCE="false" COMMENT="Words of the teacher in the report"/>
       </FIELDS>
       <KEYS><KEY NAME="primary" TYPE="primary" FIELDS="id"/></KEYS>
       <INDEXES><INDEX NAME="number" UNIQUE="true" FIELDS="number"/><INDEX NAME="userid" UNIQUE="false" FIELDS="userid"/><INDEX NAME="requestid" UNIQUE="false" FIELDS="requestid"/><INDEX NAME="groupstatus" UNIQUE="false" FIELDS="groupid, status"/></INDEXES>
@@ -140,6 +151,8 @@
         <FIELD NAME="lessonid" TYPE="int" LENGTH="10" NOTNULL="true" DEFAULT="0" SEQUENCE="false"/>
         <FIELD NAME="reversesid" TYPE="int" LENGTH="10" NOTNULL="true" DEFAULT="0" SEQUENCE="false"/>
         <FIELD NAME="note" TYPE="char" LENGTH="255" NOTNULL="true" SEQUENCE="false"/>
+        <FIELD NAME="category" TYPE="char" LENGTH="20" NOTNULL="true" SEQUENCE="false" COMMENT="Kind of an expense"/>
+        <FIELD NAME="product" TYPE="char" LENGTH="20" NOTNULL="true" SEQUENCE="false" COMMENT="Product an expense belongs to"/>
         <FIELD NAME="userid" TYPE="int" LENGTH="10" NOTNULL="true" DEFAULT="0" SEQUENCE="false" COMMENT="Who booked it"/>
         <FIELD NAME="test" TYPE="int" LENGTH="1" NOTNULL="true" DEFAULT="1" SEQUENCE="false"/>
         <FIELD NAME="timeeffective" TYPE="int" LENGTH="10" NOTNULL="true" SEQUENCE="false"/>
@@ -246,6 +259,63 @@
       </FIELDS>
       <KEYS><KEY NAME="primary" TYPE="primary" FIELDS="id"/></KEYS>
       <INDEXES><INDEX NAME="teacherid" UNIQUE="false" FIELDS="teacherid"/></INDEXES>
+    </TABLE>
+    <TABLE NAME="local_nika_product" COMMENT="Products and tariffs, the only source of prices">
+      <FIELDS>
+        <FIELD NAME="id" TYPE="int" LENGTH="10" NOTNULL="true" SEQUENCE="true"/>
+        <FIELD NAME="code" TYPE="char" LENGTH="20" NOTNULL="true" SEQUENCE="false"/>
+        <FIELD NAME="name" TYPE="char" LENGTH="100" NOTNULL="true" SEQUENCE="false"/>
+        <FIELD NAME="status" TYPE="char" LENGTH="20" NOTNULL="true" SEQUENCE="false" COMMENT="closed or future"/>
+        <FIELD NAME="release" TYPE="char" LENGTH="20" NOTNULL="true" SEQUENCE="false" COMMENT="Version of the platform that brings it"/>
+        <FIELD NAME="unit" TYPE="char" LENGTH="20" NOTNULL="true" SEQUENCE="false" COMMENT="What the price is for"/>
+        <FIELD NAME="price" TYPE="int" LENGTH="10" NOTNULL="true" DEFAULT="0" SEQUENCE="false" COMMENT="In cents, 0 for none"/>
+        <FIELD NAME="renewalprice" TYPE="int" LENGTH="10" NOTNULL="true" DEFAULT="0" SEQUENCE="false" COMMENT="In cents"/>
+        <FIELD NAME="seats" TYPE="int" LENGTH="3" NOTNULL="true" DEFAULT="0" SEQUENCE="false"/>
+        <FIELD NAME="lessons" TYPE="int" LENGTH="3" NOTNULL="true" DEFAULT="0" SEQUENCE="false"/>
+        <FIELD NAME="minutes" TYPE="int" LENGTH="4" NOTNULL="true" DEFAULT="0" SEQUENCE="false"/>
+        <FIELD NAME="weeks" TYPE="int" LENGTH="3" NOTNULL="true" DEFAULT="0" SEQUENCE="false"/>
+        <FIELD NAME="startdate" TYPE="char" LENGTH="10" NOTNULL="true" SEQUENCE="false" COMMENT="yyyy-mm-dd or empty"/>
+        <FIELD NAME="weekdays" TYPE="char" LENGTH="20" NOTNULL="true" SEQUENCE="false" COMMENT="1 is Monday, separated by commas"/>
+        <FIELD NAME="minutestart" TYPE="int" LENGTH="4" NOTNULL="true" DEFAULT="0" SEQUENCE="false" COMMENT="Minutes after midnight, school time"/>
+        <FIELD NAME="sortorder" TYPE="int" LENGTH="3" NOTNULL="true" DEFAULT="0" SEQUENCE="false"/>
+        <FIELD NAME="timemodified" TYPE="int" LENGTH="10" NOTNULL="true" SEQUENCE="false"/>
+      </FIELDS>
+      <KEYS><KEY NAME="primary" TYPE="primary" FIELDS="id"/></KEYS>
+      <INDEXES><INDEX NAME="code" UNIQUE="true" FIELDS="code"/></INDEXES>
+    </TABLE>
+    <TABLE NAME="local_nika_demo" COMMENT="Group demonstrations for people who have sent a request">
+      <FIELDS>
+        <FIELD NAME="id" TYPE="int" LENGTH="10" NOTNULL="true" SEQUENCE="true"/>
+        <FIELD NAME="timestart" TYPE="int" LENGTH="10" NOTNULL="true" SEQUENCE="false"/>
+        <FIELD NAME="seats" TYPE="int" LENGTH="3" NOTNULL="true" DEFAULT="4" SEQUENCE="false"/>
+        <FIELD NAME="teacherid" TYPE="int" LENGTH="10" NOTNULL="true" DEFAULT="0" SEQUENCE="false" COMMENT="Row of local_nika_teacher"/>
+        <FIELD NAME="status" TYPE="char" LENGTH="20" NOTNULL="true" DEFAULT="planned" SEQUENCE="false" COMMENT="planned, held or cancelled"/>
+        <FIELD NAME="timecreated" TYPE="int" LENGTH="10" NOTNULL="true" SEQUENCE="false"/>
+      </FIELDS>
+      <KEYS><KEY NAME="primary" TYPE="primary" FIELDS="id"/></KEYS>
+      <INDEXES><INDEX NAME="timestart" UNIQUE="false" FIELDS="timestart"/></INDEXES>
+    </TABLE>
+    <TABLE NAME="local_nika_goal" COMMENT="Personal goal of a student">
+      <FIELDS>
+        <FIELD NAME="id" TYPE="int" LENGTH="10" NOTNULL="true" SEQUENCE="true"/>
+        <FIELD NAME="userid" TYPE="int" LENGTH="10" NOTNULL="true" SEQUENCE="false"/>
+        <FIELD NAME="goal" TYPE="char" LENGTH="255" NOTNULL="true" SEQUENCE="false"/>
+        <FIELD NAME="timemodified" TYPE="int" LENGTH="10" NOTNULL="true" SEQUENCE="false"/>
+      </FIELDS>
+      <KEYS><KEY NAME="primary" TYPE="primary" FIELDS="id"/></KEYS>
+      <INDEXES><INDEX NAME="userid" UNIQUE="true" FIELDS="userid"/></INDEXES>
+    </TABLE>
+    <TABLE NAME="local_nika_training" COMMENT="Short trainings of weak topics: how many went well in a row and when the next one is due">
+      <FIELDS>
+        <FIELD NAME="id" TYPE="int" LENGTH="10" NOTNULL="true" SEQUENCE="true"/>
+        <FIELD NAME="userid" TYPE="int" LENGTH="10" NOTNULL="true" SEQUENCE="false"/>
+        <FIELD NAME="topic" TYPE="char" LENGTH="20" NOTNULL="true" SEQUENCE="false"/>
+        <FIELD NAME="step" TYPE="int" LENGTH="4" NOTNULL="true" DEFAULT="0" SEQUENCE="false"/>
+        <FIELD NAME="timedue" TYPE="int" LENGTH="10" NOTNULL="true" DEFAULT="0" SEQUENCE="false" COMMENT="0 for none"/>
+        <FIELD NAME="timemodified" TYPE="int" LENGTH="10" NOTNULL="true" SEQUENCE="false"/>
+      </FIELDS>
+      <KEYS><KEY NAME="primary" TYPE="primary" FIELDS="id"/></KEYS>
+      <INDEXES><INDEX NAME="userid-topic" UNIQUE="true" FIELDS="userid, topic"/></INDEXES>
     </TABLE>
   </TABLES>
 </XMLDB>

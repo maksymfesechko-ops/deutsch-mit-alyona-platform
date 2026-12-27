@@ -145,12 +145,7 @@ class schedule {
      * @param int $except lesson that is being moved
      */
     private static function check(int $teacherid, int $time, bool $force, int $except = 0): void {
-        global $DB;
-        $busy = $DB->record_exists_select(
-            'local_nika_lesson',
-            "teacherid = ? AND status = 'planned' AND timestart > ? AND timestart < ? AND id <> ?",
-            [$teacherid, $time - availability::LENGTH, $time + availability::LENGTH, $except],
-        );
+        $busy = availability::is_busy($teacherid, $time, $except);
         $problem = $busy ? 'busy' : ($force ? '' : availability::problem($teacherid, $time, $except));
         if ($problem) {
             throw new moodle_exception("schedule_$problem", 'local_nika', '', self::when($time));

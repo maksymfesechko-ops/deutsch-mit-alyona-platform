@@ -1,0 +1,14 @@
+{{!
+    @template local_nika/control
+
+    Commercial rules.
+
+    Example context (json):
+    {"free": false, "rules": [{"key": "seats", "name": "Group size", "state": "fail", "statename": "Broken", "actual": "3", "norm": "4", "reason": "Fewer than 4 students", "decision": "", "maydecide": true}]}
+}}
+<p class="nk-lead">{{#str}} control_intro, local_nika {{/str}}</p>
+<p><span class="nk-state is-{{#free}}pass{{/free}}{{^free}}fail{{/free}}">{{#free}}{{#str}} control_free, local_nika {{/str}}{{/free}}{{^free}}{{#str}} control_stopped, local_nika {{/str}}{{/free}}</span></p>
+{{#rules}}<section class="nk-part" id="{{key}}"><div class="nk-head"><h2>{{name}}</h2><p><span class="nk-state is-{{state}}">{{statename}}</span></p></div>
+    <p>{{#open}}{{#str}} control_open, local_nika {{/str}}{{/open}}{{^open}}{{#str}} control_actual, local_nika {{/str}}{{/open}}: <b>{{actual}}{{^actual}}{{#str}} control_kept, local_nika {{/str}}{{/actual}}</b>{{#norm}}. {{#str}} control_norm, local_nika {{/str}}: {{norm}}{{/norm}}</p>
+    {{#reason}}<p>{{reason}}</p>{{/reason}}{{#decision}}<p>{{decision}}</p>{{/decision}}
+    {{#maydecide}}<details><summary>{{#str}} control_decide, local_nika {{/str}}</summary><form method="post" action="{{{action}}}" class="nk-form"><input type="hidden" name="sesskey" value="{{sesskey}}"><input type="hidden" name="rule" value="{{key}}"><label>{{#str}} control_why, local_nika {{/str}}<input class="form-control" name="reason" maxlength="200" required></label><button class="btn btn-secondary">{{#str}} control_allow, local_nika {{/str}}</button></form></details>{{/maydecide}}</section>{{/rules}}

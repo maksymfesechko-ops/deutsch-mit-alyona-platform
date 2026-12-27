@@ -26,7 +26,9 @@ final class economy_test extends \advanced_testcase {
         $this->assertNotEmpty($data['cases']);
         foreach ($data['cases'] as $case) {
             $input = array_map(floatval(...), $case['input']) + array_map(fn($param) => (float) $param[0], economy::PARAMS);
-            $this->assertEquals($case['expected'], array_intersect_key(economy::calculate($input), $case['expected']), $case['name']);
+            $result = array_intersect_key(economy::calculate($input), $case['expected']);
+            // The model rounds halves to the even digit.
+            $this->assertEqualsWithDelta($case['expected'], $result, 0.00011, $case['name']);
         }
     }
 
@@ -34,9 +36,9 @@ final class economy_test extends \advanced_testcase {
         $this->resetAfterTest();
         $this->setAdminUser();
         teacher::create(0);
-        $this->assertEqualsWithDelta(1.5, economy::lesson_hours(), 0.001);
-        economy::save(['price' => 144, 'hours_week' => 6]);
-        $this->assertEquals(144, economy::params()['price']);
+        $this->assertEqualsWithDelta(1.3125, economy::lesson_hours(), 0.0001);
+        economy::save(['price_new' => 144, 'hours_week' => 6]);
+        $this->assertEquals(144, economy::params()['price_new']);
         $this->assertEquals(6, teacher::get()->hours);
         $this->expectExceptionMessage(get_string('economy_wrong', 'local_nika', get_string('economy_seats', 'local_nika')));
         economy::save(['seats' => 9]);

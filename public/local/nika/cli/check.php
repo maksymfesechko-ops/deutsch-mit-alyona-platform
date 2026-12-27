@@ -71,4 +71,7 @@ if ($options['notify'] && $state !== (string) get_config('local_nika', 'health')
     }
     set_config('health', $state, 'local_nika');
 }
+if ($options['notify']) {
+    set_config('healthtime', time(), 'local_nika');
+}
 exit($problems ? 1 : 0);

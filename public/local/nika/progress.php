@@ -16,6 +16,8 @@
 use local_nika\orders;
 use local_nika\output_page;
 use local_nika\progress;
+use local_nika\renewal;
+use local_nika\service;
 
 require(__DIR__ . '/../../config.php');
 
@@ -35,10 +37,22 @@ if (!$own) {
     $PAGE->set_primary_active_tab('local_nika_students');
 }
 
+if ($own && data_submitted()) {
+    output_page::act(function () use ($userid) {
+        if (optional_param('goal', null, PARAM_TEXT) !== null) {
+            progress::set_goal($userid, required_param('goal', PARAM_TEXT));
+            return;
+        }
+        $order = orders::get(required_param('order', PARAM_INT));
+        renewal::answer($order, required_param('answer', PARAM_ALPHA), optional_param('why', '', PARAM_ALPHAEXT), optional_param('note', '', PARAM_TEXT));
+        return get_string('renewal_thanks', 'local_nika');
+    });
+}
+
 $figures = progress::of($courseid, $userid);
 $mistakes = progress::mistakes($courseid, $userid);
 $packages = [];
-foreach ($own ? $DB->get_records('local_nika_order', ['userid' => $userid], 'id DESC') : [] as $order) {
+foreach ($DB->get_records('local_nika_order', ['userid' => $userid], 'id DESC') as $order) {
     $money = orders::summary($order);
     $given = count(orders::given($order));
     $packages[] = [
@@ -48,6 +62,12 @@ foreach ($own ? $DB->get_records('local_nika_order', ['userid' => $userid], 'id 
         'price' => local_nika\offer::money($money['price']),
         'debt' => $money['debt'] ? local_nika\offer::money($money['debt']) : '',
         'test' => (bool) $order->test,
+        'id' => $order->id,
+        'asked' => $own && renewal::is_asked($order),
+        'said' => $order->answer ? get_string("renewal_$order->answer", 'local_nika') : '',
+        'why' => $order->answerreason ? get_string("reason_$order->answerreason", 'local_nika') : '',
+        'reasons' => output_page::options('reason', renewal::REASONS, $order->answerreason),
+        'reporturl' => $order->report || !$own && $given >= renewal::AFTER ? (new core\url('/local/nika/report.php', ['order' => $order->id]))->out(false) : '',
     ];
 }
 $lessons = $DB->get_records_sql(
@@ -74,5 +94,11 @@ output_page::show('progress', [
         'mark' => get_string("attendance_$lesson->status", 'local_nika'),
     ], $lessons)),
     'packages' => $packages,
+    'goal' => progress::goal($userid),
+    'goals' => array_map(fn($goal) => ['name' => service::text($goal)], service::data()['goals'] ?? []),
+    'trainings' => $own ? service::trainings($courseid, $userid) : array_map(
+        fn($topic) => ['name' => service::text(service::data()['topics'][$topic]), 'look' => service::data()['topics'][$topic]['lehrer']],
+        service::recommend(service::attempts($courseid, $userid), intdiv(time(), DAYSECS)),
+    ),
     'supporturl' => local_nika\site::url('contacts')->out(false),
 ]);

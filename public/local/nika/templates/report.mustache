@@ -1,0 +1,20 @@
+{{!
+    @template local_nika/report
+
+    The report after a package.
+
+    Example context (json):
+    {"titles": {"title": "Your report", "s1": "Done", "s2": "You can", "s3": "Final test", "s4": "Topics", "s5": "Teacher", "s6": "Next"}, "done": "8 of 8", "kann": ["Shopping"], "teile": ["Writing: 7 of 10"], "themen": [], "wort": "Well done", "note": "Internal", "next": "Go on", "teacher": true, "person": "Oksana", "number": "TEST-1", "ready": true, "word": "Well done", "progressurl": "#"}
+}}
+<p class="nk-lead">{{titles.title}}. {{person}} {{number}}</p>
+{{#senttime}}<p>{{#str}} report_senton, local_nika {{/str}}: {{senttime}}</p>{{/senttime}}
+<section class="nk-part"><h2>{{titles.s1}}</h2><p>{{done}}</p></section>
+{{#kann.0}}<section class="nk-part"><h2>{{titles.s2}}</h2><ul>{{#kann}}<li>{{.}}</li>{{/kann}}</ul></section>{{/kann.0}}
+<section class="nk-part"><h2>{{titles.s3}}</h2><ul>{{#teile}}<li>{{.}}</li>{{/teile}}</ul></section>
+{{#themen.0}}<section class="nk-part"><h2>{{titles.s4}}</h2><ul>{{#themen}}<li>{{.}}</li>{{/themen}}</ul></section>{{/themen.0}}
+<section class="nk-part"><h2>{{titles.s5}}</h2>{{^teacher}}<p>{{wort}}</p>{{/teacher}}
+    {{#teacher}}<form method="post" action="{{{action}}}"><input type="hidden" name="sesskey" value="{{sesskey}}"><label class="d-block">{{#str}} report_word, local_nika {{/str}}<textarea class="form-control" name="word" rows="4" maxlength="2000">{{word}}</textarea></label>
+        <button class="btn btn-secondary">{{#str}} save, core {{/str}}</button> <button class="btn btn-primary" name="send" value="1">{{#str}} report_send, local_nika {{/str}}</button></form>{{^ready}}<p class="nk-text">{{#str}} report_notready, local_nika {{/str}}</p>{{/ready}}{{/teacher}}</section>
+{{#next}}<section class="nk-part"><h2>{{titles.s6}}</h2><p>{{next}}</p></section>{{/next}}
+<p class="nk-text">{{note}}</p>
+<p><a href="{{{progressurl}}}">{{#str}} progress, local_nika {{/str}}</a></p>

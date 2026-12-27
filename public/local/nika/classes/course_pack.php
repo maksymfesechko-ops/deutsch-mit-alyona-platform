@@ -85,7 +85,7 @@ class course_pack {
         $this->status = $lessons && count($ready) === count($lessons) ? 'testing' : 'draft';
         // Only the first course asks what a new student already knows.
         $diagnostic = is_file("$this->dir/pruefung/ru/diagnostic.gift");
-        $finals = array_filter(['A', 'B'], fn($form) => is_file("$this->dir/pruefung/ru/final{$form}_sprache.gift"));
+        $finals = $this->forms();
         $this->course = create_course((object) [
             'fullname' => $name,
             'shortname' => $name,
@@ -106,10 +106,12 @@ class course_pack {
         foreach ($lessons as $lesson) {
             $this->lesson(array_shift($sections), $number++, $lesson);
         }
-        foreach ($finals as $form) {
-            $number = count($lessons) + (int) $diagnostic + ($form === 'A' ? 1 : 2);
-            $this->section(array_shift($sections), "final$form", 'test', 0, ["Итоговая проверка, вариант $form", "Підсумкова перевірка, варіант $form"]);
-            $this->finals($number, $form);
+        foreach ($finals as $i => $form) {
+            // The last package has a test for each part of the level: A11-A is form A for A1.1.
+            [$variant, $level] = array_pad(array_reverse(explode('-', $form)), 2, '');
+            $level = $level ? ' ' . preg_replace('/^(\w\d)(\d)$/', '$1.$2', $level) : '';
+            $this->section(array_shift($sections), "final$form", 'test', 0, ["Итоговая проверка$level, вариант $variant", "Підсумкова перевірка$level, варіант $variant"]);
+            $this->finals(count($lessons) + (int) $diagnostic + $i + 1, $form);
         }
         // Last of all, because hiding a section also closes the direct addresses of everything that is in it.
         foreach ($DB->get_records_select('course_sections', 'course = ? AND section > 0', [$this->course->id]) as $section) {
@@ -117,6 +119,17 @@ class course_pack {
         }
         rebuild_course_cache($this->course->id, true);
         return $this->course;
+    }
+
+    /**
+     * Forms of the final test in the folder: A and B, or A11-A, A11-B, A1-A and A1-B with the longer code first.
+     *
+     * @return string[]
+     */
+    private function forms(): array {
+        $forms = array_map(fn($file) => substr(basename($file, '_sprache.gift'), 5), glob("$this->dir/pruefung/ru/final*_sprache.gift"));
+        usort($forms, fn($a, $b) => [strlen($b), $a] <=> [strlen($a), $b]);
+        return $forms;
     }
 
     /**
@@ -221,7 +234,7 @@ class course_pack {
      * A final test: listening, reading, grammar, writing, speaking.
      *
      * @param int $section
-     * @param string $form A or B
+     * @param string $form one of forms()
      */
     private function finals(int $section, string $form): void {
         $code = "final$form";

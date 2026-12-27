@@ -4,13 +4,14 @@
     The owner's view of the school.
 
     Example context (json):
-    {"test": true, "figures": [], "funnel": [], "groups": [], "gates": [], "changes": [], "gatesurl": "#", "pages": []}
+    {"test": true, "figures": [], "funnel": [], "sources": [], "groups": [], "gates": [], "changes": [], "gatesurl": "#", "pages": []}
 }}
 {{#test}}<p class="nk-test">{{#str}} money_test, local_nika {{/str}}</p>{{/test}}
 <ul class="nk-links">{{#pages}}<li><a href="{{{url}}}">{{name}}</a></li>{{/pages}}</ul>
 <dl class="nk-figures">{{#figures}}<div><dt>{{name}}</dt><dd>{{#url}}<a href="{{{url}}}">{{value}}</a>{{/url}}{{^url}}{{value}}{{/url}}</dd></div>{{/figures}}</dl>
 <section class="nk-part"><div class="nk-head"><h2>{{#str}} gates, local_nika {{/str}}</h2><p>{{#gates}}<span class="nk-state is-{{state}}">{{name}}: {{count}}</span> {{/gates}}</p><a class="btn btn-secondary" href="{{{gatesurl}}}">{{#str}} panel_opengates, local_nika {{/str}}</a></div>
     <p>{{#go}}{{#str}} gate_go, local_nika {{/str}}{{/go}}{{^go}}{{#str}} gate_nogo, local_nika {{/str}}{{/go}} {{^offerapproved}}{{#str}} panel_offerpending, local_nika {{/str}}{{/offerapproved}} {{^open}}{{#str}} panel_closed, local_nika {{/str}}{{/open}}</p></section>
-<section class="nk-part"><h2>{{#str}} panel_funnel, local_nika {{/str}}</h2><ul class="nk-bars">{{#funnel}}<li><span>{{name}}</span><i style="width:{{width}}%"></i><b>{{count}}</b></li>{{/funnel}}</ul></section>
+<section class="nk-part"><h2>{{#str}} panel_funnel, local_nika {{/str}}</h2><ul class="nk-bars">{{#funnel}}<li><span>{{name}}</span><i style="width:{{width}}%"></i><b>{{count}}</b></li>{{/funnel}}</ul>
+    {{#sources.0}}<h3>{{#str}} source, local_nika {{/str}}</h3><ul class="nk-bars">{{#sources}}<li><span>{{name}}</span><i style="width:{{width}}%"></i><b>{{count}}</b></li>{{/sources}}</ul>{{/sources.0}}</section>
 <section class="nk-part"><h2>{{#str}} panel_groups, local_nika {{/str}}</h2><ul class="nk-rows">{{#groups}}<li><span>{{name}}</span><span>{{seats}}</span></li>{{/groups}}</ul></section>
 <section class="nk-part"><h2>{{#str}} panel_changes, local_nika {{/str}}</h2><ul class="nk-rows">{{#changes}}<li><span>{{time}}. {{what}}: {{text}}</span><span>{{who}}</span></li>{{/changes}}</ul></section>

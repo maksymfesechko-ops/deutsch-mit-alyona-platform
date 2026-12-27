@@ -4,12 +4,14 @@
     What follows from the numbers.
 
     Example context (json):
-    {"figures": [{"name": "Lowest price", "value": "138,37 €", "bad": true}], "rates": ["20 €"], "rows": [{"seats": 4, "current": true, "cells": [{"profit": "−12 €", "price": "115 €", "bad": true}]}],
-     "growth": [{"groups": 2, "teachers": "2", "hours": "6 h"}]}
+    {"blocks": ["Margin below 20 %"], "columns": [{"name": "New group", "bad": true, "figures": [{"name": "Result", "value": "−12 €", "bad": true}]}], "figures": [], "rates": ["20 €"],
+     "rows": [{"seats": 4, "current": true, "cells": [{"profit": "118 €", "margin": "23,8 %", "bad": false}]}], "growth": [{"groups": 2, "teachers": "2", "hours": "6 h"}]}
 }}
-<dl class="nk-figures">{{#figures}}<div{{#bad}} class="is-bad"{{/bad}}><dt>{{name}}</dt><dd>{{value}}</dd></div>{{/figures}}</dl>
+{{#blocks.0}}<div class="nk-box nk-todo"><ul>{{#blocks}}<li>{{.}}</li>{{/blocks}}</ul></div>{{/blocks.0}}
+{{#columns}}<h2>{{name}}</h2><dl class="nk-figures">{{#figures}}<div{{#bad}} class="is-bad"{{/bad}}><dt>{{name}}</dt><dd>{{value}}</dd></div>{{/figures}}</dl>{{/columns}}
+<h2>{{#str}} economy_behind, local_nika {{/str}}</h2><dl class="nk-figures">{{#figures}}<div{{#bad}} class="is-bad"{{/bad}}><dt>{{name}}{{#note}}<br>{{note}}{{/note}}</dt><dd>{{value}}</dd></div>{{/figures}}</dl>
 <h2>{{#str}} economy_compare, local_nika {{/str}}</h2><p>{{#str}} economy_comparetext, local_nika {{/str}}</p>
 <div class="nk-scroll" tabindex="0" role="region" aria-label="{{#str}} economy_compare, local_nika {{/str}}"><table class="nk-grid"><thead><tr><th scope="col">{{#str}} economy_seats, local_nika {{/str}}</th>{{#rates}}<th scope="col">{{.}}</th>{{/rates}}</tr></thead>
-    <tbody>{{#rows}}<tr{{#current}} class="is-current"{{/current}}><th scope="row">{{seats}}</th>{{#cells}}<td><b{{#bad}} class="is-bad"{{/bad}}>{{profit}}</b><small>{{price}}</small></td>{{/cells}}</tr>{{/rows}}</tbody></table></div>
+    <tbody>{{#rows}}<tr{{#current}} class="is-current"{{/current}}><th scope="row">{{seats}}</th>{{#cells}}<td><b{{#bad}} class="is-bad"{{/bad}}>{{profit}}</b><small>{{margin}}</small></td>{{/cells}}</tr>{{/rows}}</tbody></table></div>
 <h2>{{#str}} economy_growth, local_nika {{/str}}</h2><p>{{#str}} economy_growthtext, local_nika {{/str}}</p>
 <ul class="nk-rows">{{#growth}}<li><span>{{#str}} panel_groups, local_nika {{/str}}: {{groups}}. {{hours}}</span><span>{{#str}} economy_teachers, local_nika {{/str}}: {{teachers}}</span></li>{{/growth}}</ul>

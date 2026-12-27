@@ -17,6 +17,7 @@
 require(__DIR__ . '/../../config.php');
 
 use local_nika\request;
+use local_nika\service;
 use local_nika\site;
 
 $PAGE->set_context(context_system::instance());
@@ -26,7 +27,15 @@ $PAGE->set_title(site::about_page('trial')['title']);
 
 $texts = site::texts('trial');
 $state = site::is_open() ? '' : '_closed';
-$values = ['name' => '', 'contact' => '', 'level' => '', 'goal' => ''];
+$values = ['name' => '', 'contact' => '', 'level' => '', 'goal' => '', 'source' => ''];
+// Whoever has taken the diagnostic does not have to say the same again.
+$diagnostic = service::is_ready() ? $SESSION->local_nika_diagnostic ?? null : null;
+$result = $diagnostic ? service::result($diagnostic['answers']) : null;
+if ($diagnostic) {
+    $values['level'] = ['zu_frueh' => 'zero', 'zu_hoch' => 'a2'][$result['band']] ?? 'a1';
+    $goals = array_column(service::data()['goals'], null, 'id');
+    $values['goal'] = $diagnostic['goal'] ? service::text($goals[$diagnostic['goal']]) : '';
+}
 $errors = [];
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
@@ -39,10 +48,11 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     }
     // People do not see this field, programs that fill in every form do.
     $robot = optional_param('website', '', PARAM_RAW) !== '';
-    if (!$errors && !$robot && !request::create((object) $values)) {
+    if (!$errors && !$robot && !request::create((object) ($values + ['answers' => $diagnostic['answers'] ?? '']))) {
         $errors['session'] = $texts['busy'];
     }
     if (!$errors) {
+        unset($SESSION->local_nika_diagnostic);
         redirect(new core\url($PAGE->url, ['sent' => 1]));
     }
 }
@@ -50,6 +60,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 echo $OUTPUT->header();
 echo $OUTPUT->render_from_template('local_nika/trial', [
     'texts' => $texts,
+    'result' => $result,
+    'diagnoseurl' => !$diagnostic && service::is_ready() ? (new core\url('/local/nika/diagnose.php'))->out(false) : '',
+    'sources' => local_nika\output_page::options('source', array_values(array_diff(request::SOURCES, ['ads'])), $values['source']),
     'sent' => optional_param('sent', 0, PARAM_BOOL),
     'senttext' => $texts['sent' . ($state ?: '_text')],
     'intro' => $texts["text$state"],

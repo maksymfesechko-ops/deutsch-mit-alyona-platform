@@ -1,0 +1,761 @@
+{
+ "topics": {
+  "artikel": {
+   "ru": "Артикли",
+   "uk": "Артиклі",
+   "de": "Artikel",
+   "en": "Articles",
+   "lessons": [
+    1
+   ],
+   "look": {
+    "ru": "Урок 1, «Слова».",
+    "uk": "Урок 1, «Слова»."
+   },
+   "lehrer": "Учебный пример."
+  },
+  "zahlen": {
+   "ru": "Числа",
+   "uk": "Числа",
+   "de": "Zahlen",
+   "en": "Numbers",
+   "lessons": [
+    2
+   ],
+   "look": {
+    "ru": "Урок 1, «Слова».",
+    "uk": "Урок 1, «Слова»."
+   },
+   "lehrer": "Учебный пример."
+  }
+ },
+ "diag": [
+  "artikel",
+  "artikel",
+  "artikel",
+  "artikel",
+  "artikel",
+  "artikel",
+  "artikel",
+  "artikel",
+  "artikel",
+  "artikel",
+  "artikel",
+  "artikel",
+  "zahlen",
+  "zahlen",
+  "zahlen",
+  "zahlen",
+  "zahlen",
+  "zahlen",
+  "zahlen",
+  "zahlen"
+ ],
+ "tags": {
+  "lesson1": [
+   "artikel",
+   "artikel",
+   "artikel",
+   "artikel",
+   "artikel",
+   "artikel",
+   "artikel",
+   "artikel"
+  ],
+  "lesson2": [
+   "artikel",
+   "artikel",
+   "artikel",
+   "artikel",
+   "artikel",
+   "artikel",
+   "artikel",
+   "artikel"
+  ],
+  "lesson3": [
+   "artikel",
+   "artikel",
+   "artikel",
+   "artikel",
+   "artikel",
+   "artikel",
+   "artikel",
+   "artikel"
+  ],
+  "lesson4": [
+   "artikel",
+   "artikel",
+   "artikel",
+   "artikel",
+   "artikel",
+   "artikel",
+   "artikel",
+   "artikel"
+  ],
+  "lesson5": [
+   "artikel",
+   "artikel",
+   "artikel",
+   "artikel",
+   "artikel",
+   "artikel",
+   "artikel",
+   "artikel"
+  ],
+  "lesson6": [
+   "artikel",
+   "artikel",
+   "artikel",
+   "artikel",
+   "artikel",
+   "artikel",
+   "artikel",
+   "artikel"
+  ],
+  "lesson7": [
+   "artikel",
+   "artikel",
+   "artikel",
+   "artikel",
+   "artikel",
+   "artikel",
+   "artikel",
+   "artikel"
+  ],
+  "lesson8": [
+   "artikel",
+   "artikel",
+   "artikel",
+   "artikel",
+   "artikel",
+   "artikel",
+   "artikel",
+   "artikel"
+  ],
+  "reserve1": [
+   "artikel",
+   "artikel",
+   "artikel",
+   "artikel",
+   "artikel",
+   "artikel",
+   "artikel",
+   "artikel"
+  ],
+  "reserve2": [
+   "artikel",
+   "artikel",
+   "artikel",
+   "artikel",
+   "artikel",
+   "artikel",
+   "artikel",
+   "artikel"
+  ],
+  "finalA_sprache": [
+   "artikel",
+   "artikel",
+   "artikel",
+   "artikel",
+   "artikel",
+   "artikel",
+   "artikel",
+   "artikel",
+   "artikel",
+   "artikel"
+  ],
+  "finalB_sprache": [
+   "artikel",
+   "artikel",
+   "artikel",
+   "artikel",
+   "artikel",
+   "artikel",
+   "artikel",
+   "artikel",
+   "artikel",
+   "artikel"
+  ]
+ },
+ "train": {
+  "artikel": [
+   [
+    "___ Baum",
+    "der",
+    "die",
+    "das",
+    "Слово учат с артиклем. || Слово вчать з артиклем."
+   ],
+   [
+    "___ Haus",
+    "das",
+    "der",
+    "die",
+    "Слово учат с артиклем. || Слово вчать з артиклем."
+   ],
+   [
+    "___ Blume",
+    "die",
+    "der",
+    "das",
+    "Слово учат с артиклем. || Слово вчать з артиклем."
+   ],
+   [
+    "___ Tisch",
+    "der",
+    "die",
+    "das",
+    "Слово учат с артиклем. || Слово вчать з артиклем."
+   ],
+   [
+    "___ Buch",
+    "das",
+    "der",
+    "die",
+    "Слово учат с артиклем. || Слово вчать з артиклем."
+   ],
+   [
+    "___ Lampe",
+    "die",
+    "der",
+    "das",
+    "Слово учат с артиклем. || Слово вчать з артиклем."
+   ]
+  ],
+  "zahlen": [
+   [
+    "3 = ___",
+    "drei",
+    "fünf",
+    "zwölf",
+    "3 = drei || 3 = drei"
+   ],
+   [
+    "5 = ___",
+    "fünf",
+    "sieben",
+    "zwanzig",
+    "5 = fünf || 5 = fünf"
+   ],
+   [
+    "7 = ___",
+    "sieben",
+    "neun",
+    "vier",
+    "7 = sieben || 7 = sieben"
+   ],
+   [
+    "9 = ___",
+    "neun",
+    "zwölf",
+    "acht",
+    "9 = neun || 9 = neun"
+   ],
+   [
+    "12 = ___",
+    "zwölf",
+    "zwanzig",
+    "drei",
+    "12 = zwölf || 12 = zwölf"
+   ],
+   [
+    "20 = ___",
+    "zwanzig",
+    "vier",
+    "fünf",
+    "20 = zwanzig || 20 = zwanzig"
+   ]
+  ]
+ },
+ "goals": [
+  {
+   "id": "arbeit",
+   "ru": "Понимать и говорить на работе",
+   "uk": "Розуміти й говорити на роботі",
+   "de": "Im Beruf verstehen und sprechen",
+   "en": "Understand and speak at work",
+   "lessons": [
+    1,
+    2,
+    4,
+    "R2"
+   ]
+  },
+  {
+   "id": "amt",
+   "ru": "Записываться на приём и понимать время",
+   "uk": "Записуватися на прийом і розуміти час",
+   "de": "Termine machen und Uhrzeiten verstehen",
+   "en": "Make appointments and understand times",
+   "lessons": [
+    2,
+    4,
+    7
+   ]
+  }
+ ],
+ "results": [
+  {
+   "id": "zu_frueh",
+   "range": [
+    0,
+    5
+   ],
+   "next": "warteliste",
+   "ru": [
+    "Начните с самых основ",
+    "Эта группа рассчитана на тех, кто уже знает первые слова и фразы. Сейчас вам, скорее всего, было бы в ней трудно. Можно оставить контакт: мы напишем, если откроется группа с нуля."
+   ],
+   "uk": [
+    "Почніть із самих основ",
+    "Ця група розрахована на тих, хто вже знає перші слова та фрази. Зараз вам, найімовірніше, було б у ній важко. Можна залишити контакт: ми напишемо, якщо відкриється група з нуля."
+   ],
+   "de": [
+    "Beginnen Sie ganz am Anfang",
+    "Diese Gruppe ist für Menschen, die schon erste Wörter und Sätze kennen. Im Moment wäre sie für Sie wahrscheinlich zu schwer. Sie können Ihren Kontakt hinterlassen. Wir schreiben Ihnen, wenn eine Gruppe ohne Vorkenntnisse startet."
+   ],
+   "en": [
+    "Start with the very basics",
+    "This group is for people who already know some first words and phrases. Right now it would probably be too hard for you. You can leave your contact details, and we will write if a group for complete beginners opens."
+   ]
+  },
+  {
+   "id": "grenze_unten",
+   "range": [
+    6,
+    7
+   ],
+   "next": "demo",
+   "ru": [
+    "Возможно, подойдёт",
+    "Возможно, часть основ вы уже знаете. По ответам это пока не ясно. Приходите на бесплатное демонстрационное занятие: там станет видно, комфортен ли вам темп."
+   ],
+   "uk": [
+    "Можливо, підійде",
+    "Можливо, частину основ ви вже знаєте. З відповідей це поки не зрозуміло. Приходьте на безплатне демонстраційне заняття: там стане видно, чи комфортний вам темп."
+   ],
+   "de": [
+    "Vielleicht passt es",
+    "Vielleicht kennen Sie schon einen Teil der Grundlagen. Ihre Antworten zeigen das noch nicht klar. Kommen Sie zur kostenlosen Probestunde. Dort sehen Sie, ob das Tempo für Sie angenehm ist."
+   ],
+   "en": [
+    "This might suit you",
+    "You may already know some of the basics. Your answers do not show this clearly yet. Come to the free demo lesson and see whether the pace feels right."
+   ]
+  },
+  {
+   "id": "passt",
+   "range": [
+    8,
+    15
+   ],
+   "next": "demo",
+   "ru": [
+    "Группа START вам, скорее всего, подходит",
+    "Вы знаете основы, и есть что укрепить. Следующий шаг: бесплатное демонстрационное занятие, 30 минут, до четырёх человек. Там вместе проверим темп."
+   ],
+   "uk": [
+    "Група START вам, найімовірніше, підходить",
+    "Ви знаєте основи, і є що зміцнити. Наступний крок: безплатне демонстраційне заняття, 30 хвилин, до чотирьох людей. Там разом перевіримо темп."
+   ],
+   "de": [
+    "Die Gruppe START passt wahrscheinlich zu Ihnen",
+    "Sie kennen die Grundlagen und können sie festigen. Der nächste Schritt ist die kostenlose Probestunde: 30 Minuten, höchstens vier Personen. Dort prüfen wir gemeinsam das Tempo."
+   ],
+   "en": [
+    "The START group probably suits you",
+    "You know the basics and there is room to strengthen them. Next step: a free demo lesson, 30 minutes, up to four people. We will check the pace together there."
+   ]
+  },
+  {
+   "id": "grenze_oben",
+   "range": [
+    16,
+    17
+   ],
+   "next": "demo",
+   "ru": [
+    "START может быть лёгким",
+    "Основы вы знаете хорошо. Если трудно именно говорить, приходите на демонстрационное занятие и решите сами. Если говорите свободно, лучше дождаться следующей ступени."
+   ],
+   "uk": [
+    "START може бути легким",
+    "Основи ви знаєте добре. Якщо важко саме говорити, приходьте на демонстраційне заняття й вирішіть самі. Якщо говорите вільно, краще дочекатися наступного ступеня."
+   ],
+   "de": [
+    "START könnte zu leicht sein",
+    "Sie kennen die Grundlagen gut. Fällt Ihnen vor allem das Sprechen schwer? Dann kommen Sie zur Probestunde und entscheiden Sie selbst. Sprechen Sie schon flüssig, warten Sie besser auf die nächste Stufe."
+   ],
+   "en": [
+    "START may be too easy",
+    "You know the basics well. If speaking is the hard part, come to the demo lesson and decide for yourself. If you already speak easily, the next stage will suit you better."
+   ]
+  },
+  {
+   "id": "zu_hoch",
+   "range": [
+    18,
+    20
+   ],
+   "next": "warteliste",
+   "ru": [
+    "Вам нужна следующая ступень",
+    "Группа START была бы для вас слишком лёгкой. Можно оставить контакт: мы напишем, когда откроется группа выше."
+   ],
+   "uk": [
+    "Вам потрібен наступний ступінь",
+    "Група START була б для вас надто легкою. Можна залишити контакт: ми напишемо, коли відкриється група наступного ступеня."
+   ],
+   "de": [
+    "Sie brauchen die nächste Stufe",
+    "Die Gruppe START wäre für Sie zu leicht. Sie können Ihren Kontakt hinterlassen. Wir schreiben Ihnen, wenn eine höhere Gruppe startet."
+   ],
+   "en": [
+    "You need the next stage",
+    "The START group would be too easy for you. You can leave your contact details, and we will write when a higher group opens."
+   ]
+  }
+ ],
+ "ui": {
+  "intro": {
+   "ru": "20 вопросов, около 10 минут. Не знаете ответа? Нажмите «Не знаю», так результат будет точнее. Это не экзамен и не официальный уровень.",
+   "uk": "20 запитань, близько 10 хвилин. Не знаєте відповіді? Натисніть «Не знаю», так результат буде точнішим. Це не іспит і не офіційний рівень.",
+   "de": "20 Fragen, etwa 10 Minuten. Sie wissen die Antwort nicht? Wählen Sie „Ich weiß es nicht“, dann ist das Ergebnis genauer. Das ist keine Prüfung und kein offizielles Niveau.",
+   "en": "20 questions, about 10 minutes. Not sure? Choose “I don’t know” to make the result more accurate. This is not an exam or an official level."
+  },
+  "pick": {
+   "ru": "Выберите правильный вариант.",
+   "uk": "Виберіть правильний варіант.",
+   "de": "Wählen Sie die richtige Antwort.",
+   "en": "Choose the correct answer."
+  },
+  "dontknow": {
+   "ru": "Не знаю",
+   "uk": "Не знаю",
+   "de": "Ich weiß es nicht",
+   "en": "I don’t know"
+  },
+  "goal": {
+   "ru": "Что для вас сейчас важнее всего?",
+   "uk": "Що для вас зараз найважливіше?",
+   "de": "Was ist Ihnen im Moment am wichtigsten?",
+   "en": "What matters most to you right now?"
+  },
+  "strong": {
+   "ru": "Получается хорошо",
+   "uk": "Виходить добре",
+   "de": "Das klappt gut",
+   "en": "Going well"
+  },
+  "weak": {
+   "ru": "Стоит укрепить",
+   "uk": "Варто зміцнити",
+   "de": "Das sollten Sie üben",
+   "en": "Worth practising"
+  },
+  "goalline": {
+   "ru": "Ваша цель",
+   "uk": "Ваша мета",
+   "de": "Ihr Ziel",
+   "en": "Your goal"
+  }
+ },
+ "report": {
+  "title": {
+   "ru": "Ваш отчёт после пакета START",
+   "uk": "Ваш звіт після пакета START"
+  },
+  "s1": {
+   "ru": "Что вы сделали",
+   "uk": "Що ви зробили"
+  },
+  "s2": {
+   "ru": "Что вы теперь умеете",
+   "uk": "Що ви тепер умієте"
+  },
+  "s3": {
+   "ru": "Итоговая проверка",
+   "uk": "Підсумкова перевірка"
+  },
+  "s4": {
+   "ru": "Темы: вначале и сейчас",
+   "uk": "Теми: спочатку й тепер"
+  },
+  "s5": {
+   "ru": "Слово преподавателя",
+   "uk": "Слово викладача"
+  },
+  "s6": {
+   "ru": "Что дальше",
+   "uk": "Що далі"
+  },
+  "done": {
+   "ru": "Занятия: {{besucht}} из 8. Письменные задания: {{hausaufgaben}} из 8. Слова, которые вы помните: {{woerter}}.",
+   "uk": "Заняття: {{besucht}} із 8. Письмові завдання: {{hausaufgaben}} із 8. Слова, які ви пам’ятаєте: {{woerter}}."
+  },
+  "pass": {
+   "ru": "{{teil}}: {{punkte}} из {{max}}. Цель достигнута.",
+   "uk": "{{teil}}: {{punkte}} із {{max}}. Мети досягнуто."
+  },
+  "fail": {
+   "ru": "{{teil}}: {{punkte}} из {{max}}. До цели нужно {{ziel}}. Стоит повторить.",
+   "uk": "{{teil}}: {{punkte}} із {{max}}. До мети потрібно {{ziel}}. Варто повторити."
+  },
+  "missing": {
+   "ru": "{{teil}}: ещё не сдано.",
+   "uk": "{{teil}}: ще не складено."
+  },
+  "topic": {
+   "ru": "{{thema}}: в диагностике {{a}} из {{b}}, в последних заданиях {{c}} из {{d}}.",
+   "uk": "{{thema}}: у діагностиці {{a}} із {{b}}, в останніх завданнях {{c}} із {{d}}."
+  },
+  "topic_now": {
+   "ru": "{{thema}}: в последних заданиях {{c}} из {{d}}.",
+   "uk": "{{thema}}: в останніх завданнях {{c}} із {{d}}."
+  },
+  "note": {
+   "ru": "Это внутренняя проверка школы. Она не подтверждает уровень A1 и не заменяет экзамен. Задания вначале и в конце разные, поэтому сравнение приблизительное.",
+   "uk": "Це внутрішня перевірка школи. Вона не підтверджує рівень A1 і не замінює іспит. Завдання на початку й у кінці різні, тому порівняння приблизне."
+  },
+  "next_go": {
+   "ru": "Вы готовы к следующему пакету.",
+   "uk": "Ви готові до наступного пакета."
+  },
+  "next_repeat": {
+   "ru": "Повторите: {{themen}}. Короткая тренировка из шести вопросов будет появляться в кабинете через 1, 3, 7 и 14 дней. Ждать её конца не нужно: идти дальше можно уже сейчас.",
+   "uk": "Повторіть: {{themen}}. Коротке тренування із шести запитань з’являтиметься в кабінеті через 1, 3, 7 і 14 днів. Чекати на його завершення не потрібно: іти далі можна вже зараз."
+  },
+  "next_parts": {
+   "ru": "Сначала потренируйте: {{teile}}. Преподаватель подскажет, с чего начать.",
+   "uk": "Спершу потренуйте: {{teile}}. Викладач підкаже, із чого почати."
+  },
+  "parts": {
+   "hoerenlesen": {
+    "ru": "Слух и чтение",
+    "uk": "Слух і читання",
+    "max": 10,
+    "ziel": 6
+   },
+   "sprache": {
+    "ru": "Язык в ситуациях",
+    "uk": "Мова в ситуаціях",
+    "max": 10,
+    "ziel": 6
+   },
+   "schreiben": {
+    "ru": "Письмо",
+    "uk": "Письмо",
+    "max": 10,
+    "ziel": 6
+   },
+   "sprechen": {
+    "ru": "Разговор",
+    "uk": "Розмова",
+    "max": 20,
+    "ziel": 12
+   }
+  }
+ },
+ "diag_items": [
+  {
+   "n": 1,
+   "topic": "artikel",
+   "stem": "___ Baum",
+   "correct": "der",
+   "wrong": [
+    "die",
+    "das"
+   ]
+  },
+  {
+   "n": 2,
+   "topic": "artikel",
+   "stem": "___ Haus",
+   "correct": "das",
+   "wrong": [
+    "der",
+    "die"
+   ]
+  },
+  {
+   "n": 3,
+   "topic": "artikel",
+   "stem": "___ Blume",
+   "correct": "die",
+   "wrong": [
+    "der",
+    "das"
+   ]
+  },
+  {
+   "n": 4,
+   "topic": "artikel",
+   "stem": "___ Tisch",
+   "correct": "der",
+   "wrong": [
+    "die",
+    "das"
+   ]
+  },
+  {
+   "n": 5,
+   "topic": "artikel",
+   "stem": "___ Buch",
+   "correct": "das",
+   "wrong": [
+    "der",
+    "die"
+   ]
+  },
+  {
+   "n": 6,
+   "topic": "artikel",
+   "stem": "___ Lampe",
+   "correct": "die",
+   "wrong": [
+    "der",
+    "das"
+   ]
+  },
+  {
+   "n": 7,
+   "topic": "artikel",
+   "stem": "___ Apfel",
+   "correct": "der",
+   "wrong": [
+    "die",
+    "das"
+   ]
+  },
+  {
+   "n": 8,
+   "topic": "artikel",
+   "stem": "___ Bild",
+   "correct": "das",
+   "wrong": [
+    "der",
+    "die"
+   ]
+  },
+  {
+   "n": 9,
+   "topic": "artikel",
+   "stem": "___ Tasse",
+   "correct": "die",
+   "wrong": [
+    "der",
+    "das"
+   ]
+  },
+  {
+   "n": 10,
+   "topic": "artikel",
+   "stem": "___ Stuhl",
+   "correct": "der",
+   "wrong": [
+    "die",
+    "das"
+   ]
+  },
+  {
+   "n": 11,
+   "topic": "artikel",
+   "stem": "___ Fenster",
+   "correct": "das",
+   "wrong": [
+    "der",
+    "die"
+   ]
+  },
+  {
+   "n": 12,
+   "topic": "artikel",
+   "stem": "___ Tür",
+   "correct": "die",
+   "wrong": [
+    "der",
+    "das"
+   ]
+  },
+  {
+   "n": 13,
+   "topic": "zahlen",
+   "stem": "3 = ___",
+   "correct": "drei",
+   "wrong": [
+    "fünf",
+    "zwölf"
+   ]
+  },
+  {
+   "n": 14,
+   "topic": "zahlen",
+   "stem": "5 = ___",
+   "correct": "fünf",
+   "wrong": [
+    "sieben",
+    "zwanzig"
+   ]
+  },
+  {
+   "n": 15,
+   "topic": "zahlen",
+   "stem": "7 = ___",
+   "correct": "sieben",
+   "wrong": [
+    "neun",
+    "vier"
+   ]
+  },
+  {
+   "n": 16,
+   "topic": "zahlen",
+   "stem": "9 = ___",
+   "correct": "neun",
+   "wrong": [
+    "zwölf",
+    "acht"
+   ]
+  },
+  {
+   "n": 17,
+   "topic": "zahlen",
+   "stem": "12 = ___",
+   "correct": "zwölf",
+   "wrong": [
+    "zwanzig",
+    "drei"
+   ]
+  },
+  {
+   "n": 18,
+   "topic": "zahlen",
+   "stem": "20 = ___",
+   "correct": "zwanzig",
+   "wrong": [
+    "vier",
+    "fünf"
+   ]
+  },
+  {
+   "n": 19,
+   "topic": "zahlen",
+   "stem": "4 = ___",
+   "correct": "vier",
+   "wrong": [
+    "acht",
+    "sieben"
+   ]
+  },
+  {
+   "n": 20,
+   "topic": "zahlen",
+   "stem": "8 = ___",
+   "correct": "acht",
+   "wrong": [
+    "drei",
+    "neun"
+   ]
+  }
+ ]
+}
