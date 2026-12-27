@@ -85,12 +85,13 @@ class course_pack {
         $this->status = $lessons && count($ready) === count($lessons) ? 'testing' : 'draft';
         // Only the first course asks what a new student already knows.
         $diagnostic = is_file("$this->dir/pruefung/ru/diagnostic.gift");
+        $finals = array_filter(['A', 'B'], fn($form) => is_file("$this->dir/pruefung/ru/final{$form}_sprache.gift"));
         $this->course = create_course((object) [
             'fullname' => $name,
             'shortname' => $name,
             'category' => \core_course_category::get_default()->id,
             'format' => 'topics',
-            'numsections' => count($lessons) + 2 + (int) $diagnostic,
+            'numsections' => count($lessons) + count($finals) + (int) $diagnostic,
             'enablecompletion' => 1,
             'showactivitydates' => 0,
             'newsitems' => 0,
@@ -105,7 +106,7 @@ class course_pack {
         foreach ($lessons as $lesson) {
             $this->lesson(array_shift($sections), $number++, $lesson);
         }
-        foreach (['A', 'B'] as $form) {
+        foreach ($finals as $form) {
             $number = count($lessons) + (int) $diagnostic + ($form === 'A' ? 1 : 2);
             $this->section(array_shift($sections), "final$form", 'test', 0, ["Итоговая проверка, вариант $form", "Підсумкова перевірка, варіант $form"]);
             $this->finals($number, $form);
