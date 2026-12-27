@@ -49,6 +49,10 @@ jobs:
           npm ci --no-audit --no-fund
           node build-js.js
           git diff --exit-code -- ../public/local/nika/amd/build
+      - name: No known serious holes in our tools
+        run: |
+          (cd tools && npm audit --audit-level=high)
+          (cd tests/e2e && npm audit --audit-level=high)
 
   moodle:
     name: PHPUnit and the journey in Chrome
