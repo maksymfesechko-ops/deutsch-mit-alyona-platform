@@ -469,7 +469,7 @@ const U = process.env.SITE || 'http://localhost:8080',
         assert.match(await m.innerText('main, #region-main'), /Результат групп/);
     });
     await step('32 тренировка темы: шесть вопросов, следующая позже', async () => {
-        await g.goto('/local/nika/training.php?topic=' + (process.env.TOPIC || 'zeit') + '&lang=ru');
+        await g.goto('/local/nika/training.php?topic=artikel&lang=ru');
         for (const q of await g.locator('.nk-quiz fieldset').all()) await q.locator('input').first().check();
         await g.click('.nk-quiz button');
         assert.match(await g.innerText('.nk-lead[role=status]'), /Правильно: \d из 6/);

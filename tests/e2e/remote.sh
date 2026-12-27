@@ -1,6 +1,7 @@
 #!/bin/bash
 # Checks the test server of the school from outside, through the internet. For Google Cloud Shell, after google-test-server.sh install.
-#   bash remote.sh PROJECT [video|relay|journey|load|machines|udp ...]
+#   bash remote.sh PROJECT [fresh|video|relay|journey|load|machines|udp ...]
+# fresh empties the test school and fills it again: after an update that changes the lessons or the products.
 # Fills the server with invented people first. The password stays in this process and on the server.
 set -euo pipefail
 here=$(cd "$(dirname "$0")" && pwd)
@@ -11,6 +12,18 @@ SITE=$(server sed -n 's/^Сайт:.//p' /root/school-access.txt < /dev/null)
 NIKA_PASSWORD=$(server cat /root/school-access.txt < /dev/null | sed -n 's/^Тестовые люди.*пароль //p')
 export SITE NIKA_PASSWORD
 [ -n "$SITE" ] && [ -n "$NIKA_PASSWORD" ]
+
+if [ "${1:-}" = fresh ]; then
+    shift
+    server bash -s <<SH
+cd /tmp
+cp /root/school/tests/e2e/reset.php /tmp/reset.php
+MOODLE=/var/www/moodle runuser -u www-data -- php /tmp/reset.php
+NIKA_PASSWORD=$NIKA_PASSWORD runuser -u www-data -- php /var/www/moodle/public/local/nika/cli/setup.php --demo | tail -3
+rm -f /tmp/reset.php /root/.school-demo
+SH
+    set -- "${@:-machines}"
+fi
 
 server bash -s <<SH
 [ ! -f /root/.school-demo ] || exit 0

@@ -18,7 +18,7 @@ const R = {
         L + 'trainer.php',
         L + 'progress.php',
         L + 'classroom.php',
-        L + 'training.php?topic=verben',
+        L + 'training.php?topic=artikel',
         L + 'diagnose.php',
     ],
     lehrer: [
