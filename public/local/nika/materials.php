@@ -42,6 +42,7 @@ foreach (array_unique(array_column($DB->get_records('local_nika_material', null,
         ];
     }
 }
+usort($courses, fn($a, $b) => strnatcmp($a['name'], $b['name']));
 output_page::show('materials', [
     'courses' => count($courses) > 1 ? $courses : [],
     'materials' => array_values($groups),
