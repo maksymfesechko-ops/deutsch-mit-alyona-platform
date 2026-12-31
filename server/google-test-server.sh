@@ -5,6 +5,7 @@
 #   bash google-test-server.sh ПРОЕКТ install  поставить школу; папку content взять из ~/content.tar.xz, если она там есть
 #   bash google-test-server.sh ПРОЕКТ update   обновить школу, наполнить заново и проверить; идёт в фоне, итог в ~/update.log
 #   bash google-test-server.sh ПРОЕКТ quick    обновить и наполнить без долгих проверок, показать ход и ссылки для видео; удобно с телефона
+#   bash google-test-server.sh ПРОЕКТ status   работает ли школа и что было перед сбоем, ничего не меняет
 #   bash google-test-server.sh ПРОЕКТ links    две личные ссылки для проверки видео с телефона и компьютера
 #   bash google-test-server.sh ПРОЕКТ log      показать, как идёт установка
 #   bash google-test-server.sh ПРОЕКТ run ...  выполнить команду на сервере от root
@@ -97,6 +98,16 @@ update | quick)
     fi
     echo ГОТОВО
     ;;
+status)
+    on 'sudo bash -s' <<'SH'
+date; uptime; free -m | head -2; df -h / | tail -1
+systemctl is-active caddy postgresql livekit "$(systemctl list-units --plain --no-legend 'php*-fpm*' | cut -d' ' -f1)"
+systemctl --failed --no-legend --plain
+ss -tlnp | grep -c :443
+journalctl -u caddy --since -90min --no-pager -o cat | grep -viE '"level":"info"' | tail -12 | cut -c1-240
+journalctl --since -90min --no-pager | grep -iE 'oom|killed|Started apt|Stopp(ed|ing) caddy|Start(ed|ing) caddy|unattended|reboot' | tail -15 | cut -c1-160
+SH
+    ;;
 links)
     on 'cd /tmp && sudo -u www-data php /var/www/moodle/public/local/nika/cli/video_check.php' < /dev/null
     ;;
@@ -111,5 +122,5 @@ delete)
     gc compute instances delete $name --zone=$zone --quiet
     gc compute firewall-rules delete $name --quiet
     ;;
-*) echo 'check, create, install, update, quick, links, log, run или delete' >&2; exit 1 ;;
+*) echo 'check, create, install, update, quick, links, status, log, run или delete' >&2; exit 1 ;;
 esac
