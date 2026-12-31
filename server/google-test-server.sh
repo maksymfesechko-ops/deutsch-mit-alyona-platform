@@ -105,7 +105,7 @@ systemctl is-active caddy postgresql livekit "$(systemctl list-units --plain --n
 systemctl --failed --no-legend --plain
 ss -tlnp | grep -c :443
 journalctl -u caddy --since -90min --no-pager -o cat | grep -viE '"level":"info"' | tail -12 | cut -c1-240
-journalctl --since -90min --no-pager | grep -iE 'oom|killed|Started apt|Stopp(ed|ing) caddy|Start(ed|ing) caddy|unattended|reboot' | tail -15 | cut -c1-160
+journalctl --since -90min --no-pager | grep -iE '\boom\b|killed|Started apt|Stopp(ed|ing) caddy|Start(ed|ing) caddy|unattended|reboot' | tail -15 | cut -c1-160
 SH
     ;;
 links)
