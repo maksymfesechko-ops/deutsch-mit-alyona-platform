@@ -19,6 +19,15 @@ namespace theme_nika\output;
  * The page "My courses" opens with today's lesson instead of a bare title.
  */
 class core_renderer extends \theme_boost\output\core_renderer {
+    /**
+     * The teacher beside the login form.
+     *
+     * @return array|null name and photo, null when there is nothing the public may see
+     */
+    public function teacher_face(): ?array {
+        return class_exists(\local_nika\teacher::class) ? \local_nika\teacher::face() : null;
+    }
+
     #[\Override]
     public function full_header() {
         $note = '';

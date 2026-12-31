@@ -83,8 +83,8 @@ return [
         ]],
     ],
     'home' => [
-        'title' => 'Deutsch für Leben und Arbeit in Deutschland', 'description' => 'Live-Unterricht online mit Alyona in einer Gruppe bis zu vier Personen: 8 Termine zu je 60 Minuten.',
-        'hero' => ['title' => 'Deutsch für Leben und Arbeit in Deutschland', 'text' => 'Live-Unterricht mit Alyona in einer kleinen Gruppe. Wir üben Situationen, die Ihnen jeden Tag begegnen.',
+        'title' => 'Deutsch mit Alyona für Leben und Arbeit in Deutschland', 'description' => 'Live-Unterricht online mit Alyona in einer Gruppe bis zu vier Personen: 8 Termine zu je 60 Minuten.',
+        'hero' => ['title' => 'Deutsch mit Alyona für Leben und Arbeit in Deutschland', 'text' => '{teacher} unterrichtet Sie live in einer kleinen Gruppe. Mit ihr üben Sie Situationen, die Ihnen jeden Tag begegnen.',
             'proof' => ['8 Termine', 'bis zu 4 Personen', 'online'], 'link' => 'So läuft eine Stunde'],
         'talk' => ['title' => 'Probieren Sie es: in der Bäckerei', 'from' => 'Aus der Stunde „Einkaufen“', 'scene' => 'Die Verkäuferin spricht Sie an. Was antworten Sie?',
             'done' => 'Sie haben auf Deutsch Brötchen gekauft. Im Unterricht sagen Sie es laut, und Alyona hilft bei der Aussprache.', 'again' => 'Noch einmal',
@@ -101,7 +101,7 @@ return [
                 ]],
                 [['Das macht 90 Cent. Schönen Tag noch!', '']],
             ]],
-        'teacher' => ['title' => 'Alyona unterrichtet Sie', 'alt' => '{teacher}, Deutschlehrerin', 'link' => 'Mehr über Schule und Lehrerin',
+        'teacher' => ['title' => 'Alyona unterrichtet Sie', 'role' => 'Deutschlehrerin', 'trytitle' => 'Probieren Sie, wie wir im Unterricht sprechen', 'trytext' => 'Ein kurzes Gespräch aus der Stunde „Einkaufen“. Im Live-Unterricht sprechen Sie es laut, und Alyona hilft bei der Aussprache.', 'alt' => '{teacher}, Deutschlehrerin', 'link' => 'Mehr über Schule und Lehrerin',
             'text' => '{teacher} gibt Probestunden und Unterricht selbst, antwortet auf Hausaufgaben und entscheidet, was die Gruppe als Nächstes braucht.', 'more' => 'Fehler bespricht sie in Ruhe: Erst bringen Sie Ihren Gedanken zu Ende, dann verbessern Sie ihn gemeinsam.'],
         'say' => ['title' => 'Was Sie danach selbst sagen', 'text' => 'Jede Stunde endet mit einem Gespräch, das Sie noch in derselben Woche brauchen können.', 'link' => 'Alle acht Termine', 'items' => [
             ['Einen Termin absprechen', 'Passt Ihnen Dienstag um halb zehn?', ''],
@@ -130,7 +130,7 @@ return [
         ['type' => 'text', 'title' => 'Tempo', 'html' => '<p>Wir versprechen kein Niveau nach einer festen Zahl von Stunden. Es hängt davon ab, wo Sie beginnen und wie viel Sie dazwischen sprechen. Deshalb beginnt und endet der Kurs mit einem Test: Sie sehen den Unterschied.</p>'],
     ],
     'method' => [
-        ['type' => 'head', 'image' => 'board', 'title' => 'Erst sprechen, dann die Regel', 'text' => 'Wir unterrichten Deutsch als Zweitsprache: für Menschen, die in Deutschland leben und die Sprache jeden Tag hören.'],
+        ['type' => 'head', 'title' => 'Erst sprechen, dann die Regel', 'text' => 'Wir unterrichten Deutsch als Zweitsprache: für Menschen, die in Deutschland leben und die Sprache jeden Tag hören.'],
         ['type' => 'walk', 'title' => 'Eine Stunde, fünf Schritte', 'text' => 'Beispiel: „Einkaufen“, 60 Minuten.'],
         ['type' => 'ideas', 'tone' => 'mist', 'title' => 'Worauf der Unterricht baut', 'items' => [['So viele Regeln wie heute nötig', 'Grammatik erklären wir dort, wo ein Satz sie braucht.'], ['Fehler in Ruhe besprechen', 'Erst sprechen Sie zu Ende, dann verbessern wir.'], ['Wiederholen und zurückkommen', 'Die Stunde beginnt mit dem letzten Thema, schwierige Wörter kommen wieder.'], ['Sie sprechen', 'Der größte Teil der Zeit gehört Ihnen.']]],
         ['type' => 'text', 'title' => 'Zwischen den Terminen', 'html' => '<p>In Ihrem Bereich liegen Sätze und Dialog der Stunde, ein Selbsttest und eine Hausaufgabe, auf die Alyona antwortet. Wörter üben Sie mit den „Nüssen“: Sie wählen der, die oder das, und die Nuss springt auf.</p><p>Das dauert jeweils 30 bis 40 Minuten.</p>'],
@@ -138,7 +138,7 @@ return [
     'about' => [
         ['type' => 'teacher', 'title' => '{teacher}, Lehrerin', 'html' => '<p>Alyona gibt den gesamten Unterricht der Schule: Probestunden, Gruppe und Besprechung der Hausaufgaben. Sie prüft auch jede Stunde, bevor sie in den Kurs kommt.</p><p>Sie erklärt auf Russisch und achtet darauf, dass vor allem Sie sprechen.</p>'],
         ['type' => 'ideas', 'tone' => 'mist', 'title' => 'So arbeiten wir', 'items' => [['Ehrlich über das Niveau', 'Nach der Probestunde wissen Sie, was schon klappt und ob die Gruppe passt.'], ['Kleine Gruppe', 'Höchstens vier Personen. Alle haben genug Zeit zum Sprechen.'], ['Keine großen Versprechen', 'Wir garantieren weder Prüfung noch Niveau. Wir zeigen, was Sie gelernt haben.'], ['Ihre Daten sind geschützt', 'Wir zeichnen nichts auf, das Video läuft über den eigenen Server der Schule.']]],
-        ['type' => 'text', 'title' => 'Eine Schule aus Hamburg', 'html' => '<p>Deutsch mit Alyona wurde von {teacher} und {cofounder} gegründet. Alyona verantwortet den Unterricht, Maksym Plattform und Organisation.</p><p>Das Eichhörnchen Nika hilft im Lernbereich: Es gibt Tipps, erklärt Fehler und hütet Ihre Wörter. Ein neues Wort ist wie eine Nuss: außen hart, und wenn sie aufspringt, gehört es Ihnen.</p>'],
+        ['type' => 'text', 'title' => 'Eine Schule aus Hamburg', 'html' => '<p>Deutsch mit Alyona wurde von {teacher} und {cofounder} gegründet. Alyona verantwortet den Unterricht, Maksym Plattform und Organisation.</p><p>Zwischen den Terminen gibt das Eichhörnchen Nika im Lernbereich Tipps.</p>'],
     ],
     'saturday' => [
         ['type' => 'head', 'title' => 'Treffen in Hamburg', 'text' => 'Eine Idee für später: gemeinsam mit Alyona im Café Deutsch sprechen. Termine und Bedingungen stehen noch nicht fest.'],
@@ -149,7 +149,7 @@ return [
         ['type' => 'offer', 'title' => 'Was im Preis steckt', 'columns' => [['Enthalten', ['8 Live-Termine zu je 60 Minuten', 'Test am Anfang und am Ende', 'Lernbereich, Material und „Nüsse“', 'Alyonas Antworten auf Hausaufgaben']], ['Nicht enthalten', ['Aufzeichnungen', 'Prüfung und Zertifikat']]]],
         ['type' => 'text', 'tone' => 'mist', 'title' => 'Zahlung und Absage', 'html' => '<p>Eine Zahlung auf der Website gibt es noch nicht. Zahlungsart und Regeln für Verschiebung und Rücktritt erhalten Sie schriftlich, bevor Sie etwas bezahlen.</p>'],
     ],
-    'faq' => [['type' => 'head', 'image' => 'question', 'title' => 'Fragen und Antworten', 'text' => 'Ihre Frage fehlt? Schreiben Sie uns.'], ['type' => 'faq']],
+    'faq' => [['type' => 'head', 'title' => 'Fragen und Antworten', 'text' => 'Ihre Frage fehlt? Schreiben Sie uns.'], ['type' => 'faq']],
     'contacts' => [['type' => 'contacts', 'title' => 'Schreiben Sie uns', 'text' => 'Erzählen Sie kurz, wie gut Sie Deutsch sprechen und wo Sie es am meisten brauchen. Alyona antwortet.', 'items' => [['WhatsApp', '{phone}', '{phonelink}'], ['E-Mail', '{email}', 'mailto:{email}'], ['Ort', 'Hamburg, Unterricht online', '']]]],
     'trial' => ['title' => 'Probestunde', 'text' => '30 Minuten in einer Gruppe mit höchstens vier Personen: Sie probieren Unterricht und Videoraum aus. Erzählen Sie kurz von sich, dann schlagen wir einen Termin vor.', 'text_closed' => 'Dies ist ein Test der Anmeldung. Bitte geben Sie erfundene Namen und Kontaktdaten an, echte Anfragen nehmen wir noch nicht an.',
         'name' => 'Wie dürfen wir Sie ansprechen?', 'contact' => 'Telefon, WhatsApp oder E-Mail', 'contact_hint' => 'Wir melden uns dort, wo es Ihnen passt.', 'level' => 'Ihr Deutsch heute', 'goal' => 'Wofür brauchen Sie Deutsch?', 'goal_hint' => 'Freiwillig. Zum Beispiel: Arbeit, Arzt, Schule des Kindes.',

@@ -237,6 +237,23 @@ class teacher {
     }
 
     /**
+     * The teacher whose face stands for the school: the first one who has agreed to show the photo.
+     *
+     * @param int[] $userids only these people, everybody when empty
+     * @return array|null name and photo
+     */
+    public static function face(array $userids = []): ?array {
+        foreach (self::all() as $teacher) {
+            $public = $teacher->data['public'] ?? [];
+            $photo = !array_diff(['name', 'photo'], $public) ? self::photo_url($teacher->id) : '';
+            if ($photo && (!$userids || in_array($teacher->userid, $userids))) {
+                return ['name' => $teacher->data['name'][site::language()], 'photo' => $photo];
+            }
+        }
+        return null;
+    }
+
+    /**
      * Read the profile of a row.
      *
      * @param stdClass $teacher

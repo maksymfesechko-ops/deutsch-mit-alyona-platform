@@ -15,34 +15,32 @@
         <div class="act"><a class="btn" href="{{{trialurl}}}">{{cta}}</a><a class="more" href="#lesson">{{hero.link}}</a></div>
         <p class="act-note">{{ctanote}}</p>
     </div>
-    <div class="talk" data-talk role="group" aria-label="{{talk.title}}">
-        <header><b>{{talk.title}}</b><span class="muted">{{talk.from}}</span></header>
-        <div class="talk-log" data-scroll role="log" tabindex="0" aria-label="{{talk.title}}"><ol data-log>{{#talk.first}}<li><b lang="de">{{german}}</b><span>{{text}}</span></li>{{/talk.first}}</ol></div>
-        <div class="talk-foot">
-            <p class="talk-hint"><img src="{{{base}}}/img/nika-wave.webp" width="296" height="360" alt="{{ui.nika}}"><span data-hint aria-live="polite">{{talk.scene}}</span></p>
-            <div class="talk-choices" data-choices></div>
-        </div>
-        <script type="application/json">{{{talk.json}}}</script>
-    </div>
+    {{#face}}<figure class="portrait"><img src="{{{photo}}}" width="752" height="800" fetchpriority="high" alt="{{teacher.alt}}"><figcaption><b>{{name}}</b>{{teacher.role}}</figcaption></figure>{{/face}}
+    {{^face}}{{> theme_nika/talk }}{{/face}}
 </div></section>
 
 <section class="band band-sand" id="start"><div class="wrap first">
     <div class="teacher">
-        {{#teachers}}{{#brand}}<img class="teacher-nika" src="{{{base}}}/img/nika-board.webp" loading="lazy" alt="{{ui.nika}}">{{/brand}}{{/teachers}}
         <h2>{{teacher.title}}</h2>
-        {{#teachers}}{{#brand}}<p>{{teacher.text}}</p><p class="wide">{{teacher.more}}</p>{{/brand}}{{^brand}}{{> local_nika/teachers }}{{/brand}}{{/teachers}}
+        {{#teachers.several}}{{#teachers}}{{> local_nika/teachers }}{{/teachers}}{{/teachers.several}}
+        {{^teachers.several}}<p>{{teacher.text}}</p><p class="wide">{{teacher.more}}</p>{{#teachers.one}}{{#qualification}}<p><strong>{{qualification}}</strong></p>{{/qualification}}{{#about}}<p>{{about}}</p>{{/about}}{{/teachers.one}}{{/teachers.several}}
         <a class="more" href="{{{pageurl.about}}}">{{teacher.link}}</a>
     </div>
     {{#offer}}{{> local_nika/offer }}{{/offer}}
 </div></section>
 
-<section class="band"><div class="wrap">
+{{#face}}<section class="band"><div class="wrap first">
+    <div><h2>{{teacher.trytitle}}</h2><p class="lead">{{teacher.trytext}}</p></div>
+    {{> theme_nika/talk }}
+</div></section>{{/face}}
+
+<section class="band{{#face}} band-mist{{/face}}"><div class="wrap">
     <h2>{{say.title}}</h2><p class="lead wide">{{say.text}}</p>
     <ul class="say">{{#say.items}}<li><h3>{{name}}</h3><div><p class="de" lang="de">{{german}}</p><p>{{text}}</p></div></li>{{/say.items}}</ul>
     <a class="more" href="{{{pageurl.program}}}">{{say.link}}</a>
 </div></section>
 
-<section class="band band-mist" id="platform"><div class="wrap">
+<section class="band{{^face}} band-mist{{/face}}" id="platform"><div class="wrap">
     <h2>{{tour.title}}</h2><p class="lead wide">{{tour.text}}</p>
     <div class="tour" data-tabs>
         <div class="tour-tabs" role="tablist" aria-label="{{tour.title}}">
@@ -63,12 +61,12 @@
     </div>
 </div></section>
 
-<section class="band" id="lesson"><div class="wrap lesson">
+<section class="band{{#face}} band-mist{{/face}}" id="lesson"><div class="wrap lesson">
     <div><h2>{{lesson.title}}</h2><p class="lead">{{lesson.text}}</p><a class="more" href="{{{pageurl.method}}}">{{lesson.link}}</a></div>
     <ol class="steps">{{#lesson.steps}}<li><h3>{{name}}</h3><p>{{text}}</p>{{#german}}<p class="says" lang="de">{{german}}</p>{{/german}}</li>{{/lesson.steps}}</ol>
 </div></section>
 
-<section class="band band-mist"><div class="wrap">
+<section class="band{{^face}} band-mist{{/face}}"><div class="wrap">
     <h2>{{route.title}}</h2><p class="lead">{{route.text}}</p>
     <ol class="route">{{#route.items}}<li class="n-{{nut}}{{#now}} is-now{{/now}}">{{> theme_nika/nut }}<b>{{name}}</b><span>{{status}}</span></li>{{/route.items}}</ol>
     <a class="more" href="{{{pageurl.program}}}#route">{{route.link}}</a>

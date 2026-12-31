@@ -2,7 +2,7 @@
 
 | Что | Команда | Последний результат, 27.12.2026 |
 |---|---|---|
-| Правила школы (PHPUnit) | `vendor/bin/phpunit --testsuite local_nika_testsuite` | 49 тестов, 313 проверок, всё сошлось |
+| Правила школы (PHPUnit) | `vendor/bin/phpunit --testsuite local_nika_testsuite` | 49 тестов, 317 проверок, всё сошлось |
 | Личные данные: описание, выгрузка, удаление | `vendor/bin/phpunit --filter nika public/privacy/tests/privacy/provider_test.php` | 7 тестов |
 | Путь гостя, ученика, тестового преподавателя, руководителя и администратора | `tests/e2e/prepare.sh`, затем `run.sh` | 32 из 32 |
 | Потерял место, вышел из класса | `expel.js` | отключён за 0,3 с, назад не войти |

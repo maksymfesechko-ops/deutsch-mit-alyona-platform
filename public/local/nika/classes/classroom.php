@@ -219,6 +219,7 @@ class classroom {
             'teacher' => $lesson['teacher'],
             'courseurl' => $lesson['backurl']->out(false),
             'brandurl' => "$CFG->wwwroot/theme/nika/site/img/brand.svg",
+            'face' => $lesson['teacher'] ? null : teacher::face(),
             'nikaurl' => $OUTPUT->image_url('nika-wave', 'theme')->out(false),
             'roomname' => $lesson['title'],
             'next' => $lesson['next'],

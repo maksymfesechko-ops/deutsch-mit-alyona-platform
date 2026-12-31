@@ -120,7 +120,7 @@ class site {
      */
     public static function teachers(): array {
         $people = teacher::visible();
-        return ['people' => $people, 'brand' => !$people, 'several' => count($people) > 1];
+        return ['people' => $people, 'one' => count($people) === 1 ? $people[0] : null, 'brand' => !$people, 'several' => count($people) > 1];
     }
 
     /**
@@ -232,6 +232,7 @@ class site {
             'diagnose' => self::texts('menu')['diagnose'],
             'cta' => $ui["cta_$state"],
             'ctanote' => $ui["note_$state"],
+            'face' => teacher::face(),
             'final' => array_combine(['title', 'text'], $ui["final_$state"]),
         ];
     }

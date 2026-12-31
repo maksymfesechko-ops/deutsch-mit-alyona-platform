@@ -1,0 +1,17 @@
+{{!
+    @template theme_nika/talk
+
+    A short conversation from a lesson to try on the home page. Nika gives the hints.
+
+    Example context (json):
+    {"base": "#", "ui": {"nika": "Nika"}, "talk": {"title": "In a bakery", "from": "Shopping", "scene": "What do you say?", "json": "", "first": []} }
+}}
+<div class="talk" data-talk role="group" aria-label="{{talk.title}}">
+    <header><b>{{talk.title}}</b><span class="muted">{{talk.from}}</span></header>
+    <div class="talk-log" data-scroll role="log" tabindex="0" aria-label="{{talk.title}}"><ol data-log>{{#talk.first}}<li><b lang="de">{{german}}</b><span>{{text}}</span></li>{{/talk.first}}</ol></div>
+    <div class="talk-foot">
+        <p class="talk-hint"><img src="{{{base}}}/img/nika-wave.webp" width="296" height="360" alt="{{ui.nika}}"><span data-hint aria-live="polite">{{talk.scene}}</span></p>
+        <div class="talk-choices" data-choices></div>
+    </div>
+    <script type="application/json">{{{talk.json}}}</script>
+</div>

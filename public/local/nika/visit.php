@@ -60,7 +60,7 @@ if ($form && $_SERVER['REQUEST_METHOD'] === 'POST') {
 
 $text = '';
 $button = null;
-$image = 'nika-wave';
+$image = local_nika\teacher::face()['photo'] ?? '';
 if (!$request) {
     $title = get_string('visit_invalid', 'local_nika');
     $text = get_string('visit_invalid_text', 'local_nika');
@@ -68,7 +68,7 @@ if (!$request) {
 } else if ($form) {
     $title = get_string('account_title', 'local_nika');
     $text = get_string('account_text', 'local_nika');
-    $image = 'nika-proud';
+    $image = "$CFG->wwwroot/theme/nika/site/img/nika-proud.webp";
 } else if ($request->userid) {
     $title = get_string('account_exists', 'local_nika');
     $button = [new core\url('/login/index.php'), local_nika\site::texts('ui')['login']];
@@ -81,7 +81,6 @@ if (!$request) {
     $open = request::is_open($request);
     $text = get_string($open ? 'visit_open' : 'visit_wait', 'local_nika');
     $button = $open ? [new core\url($PAGE->url, ['enter' => 1]), get_string('trial_enter', 'local_nika')] : null;
-    $image = 'nika-calendar';
 } else if (in_array($request->status, ['attended', 'offered'], true) || ($request->trialtime && request::is_over($request))) {
     $title = get_string('visit_after', 'local_nika');
     $text = get_string('visit_after_text', 'local_nika');
@@ -95,7 +94,7 @@ if (!$request) {
 
 echo $OUTPUT->header();
 echo $OUTPUT->render_from_template('local_nika/visit', [
-    'image' => "$CFG->wwwroot/theme/nika/site/img/$image.webp",
+    'image' => $image,
     'title' => $title,
     'text' => $text,
     'buttonurl' => $button ? $button[0]->out(false) : '',

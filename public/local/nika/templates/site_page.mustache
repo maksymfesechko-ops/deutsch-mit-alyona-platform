@@ -11,9 +11,8 @@
 }}
 {{#blocks}}
 {{#ishead}}
-<section class="page-head{{#image}} has-image{{/image}}"><div class="wrap">
+<section class="page-head"><div class="wrap">
     <div>{{#status}}<p class="status">{{status}}</p>{{/status}}<h1>{{title}}</h1><p class="lead">{{text}}</p></div>
-    {{#image}}<img src="{{{base}}}/img/nika-{{image}}.webp" alt="">{{/image}}
 </div></section>
 {{/ishead}}
 {{#isoffer}}
@@ -62,7 +61,7 @@
 {{#isteacher}}
 <section class="band band-sand"><div class="wrap first">
     <div class="prose"><h1>{{title}}</h1><div class="prose" style="margin-top:1rem">{{{html}}}</div></div>
-    {{#teachers}}{{#brand}}<img class="teacher-nika" src="{{{base}}}/img/nika-board.webp" alt="">{{/brand}}{{^brand}}{{> local_nika/teachers }}{{/brand}}{{/teachers}}
+    {{#teachers}}{{^brand}}{{> local_nika/teachers }}{{/brand}}{{/teachers}}
 </div></section>
 {{/isteacher}}
 {{#isfaq}}

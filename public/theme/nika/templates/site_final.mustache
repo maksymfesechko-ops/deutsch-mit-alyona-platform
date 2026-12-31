@@ -6,4 +6,4 @@
     Example context (json):
     {"final": {"title": "Start with one lesson", "text": "Up to 30 minutes"}, "trialurl": "#", "cta": "Book", "diagnoseurl": "#", "diagnose": "Check your level"}
 }}
-<section class="final"><div class="wrap"><div><h2>{{final.title}}</h2><p>{{final.text}}</p></div><p class="actions">{{#diagnoseurl}}<a class="btn" href="{{{diagnoseurl}}}">{{diagnose}}</a>{{/diagnoseurl}}<a class="btn{{#diagnoseurl}} btn-line{{/diagnoseurl}}" href="{{{trialurl}}}">{{cta}}</a></p></div></section>
+<section class="final"><div class="wrap">{{#face}}<img class="face" src="{{{photo}}}" width="96" height="96" loading="lazy" alt="{{name}}">{{/face}}<div><h2>{{final.title}}</h2><p>{{final.text}}</p></div><p class="actions">{{#diagnoseurl}}<a class="btn" href="{{{diagnoseurl}}}">{{diagnose}}</a>{{/diagnoseurl}}<a class="btn{{#diagnoseurl}} btn-line{{/diagnoseurl}}" href="{{{trialurl}}}">{{cta}}</a></p></div></section>

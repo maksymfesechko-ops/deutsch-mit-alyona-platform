@@ -132,18 +132,22 @@ final class launch_test extends \advanced_testcase {
         $save = fn(array $public, array $change = [], string $consent = '', string $proof = '') => fn() => teacher::save(teacher::get(), $change + $texts, $public, $consent, $proof);
         $this->assertSame('', $this->refusal($save([])));
         $this->assertTrue(site::teachers()['brand']);
+        $this->assertNull(teacher::face());
         $this->assertSame('teacher_noname', $this->refusal($save(['about'])));
         $this->assertSame('teacher_noproof', $this->refusal($save(['name', 'qualification'])));
         $this->assertSame('teacher_noconsent', $this->refusal($save(['name', 'photo'], [], 'Letter of today')));
         $this->assertSame('teacher_languages', $this->refusal($save(['name'], ['name' => ['de' => 'Text']])));
         $this->assertSame('', $this->refusal($save(['name'])));
         $this->assertEquals([['name' => 'Text', 'about' => '', 'qualification' => '', 'photo' => '']], site::teachers()['people']);
+        $this->assertNull(teacher::face());
         $file = make_request_directory() . '/photo.png';
         imagepng(imagecreatetruecolor(1800, 1200), $file);
         teacher::set_photo($this->teacherid, $file);
         $this->assertSame(['image/webp', 900], [teacher::photo($this->teacherid)->get_mimetype(), teacher::photo($this->teacherid)->get_imageinfo()['width']]);
         $this->assertSame('', $this->refusal($save(['name', 'photo'], [], 'Letter of today')));
         $this->assertNotSame('', site::teachers()['people'][0]['photo']);
+        $this->assertSame('Text', teacher::face([teacher::get()->userid])['name']);
+        $this->assertNull(teacher::face([-1]));
         file_put_contents($file, 'no image');
         $this->assertSame('teacher_wrongphoto', $this->refusal(fn() => teacher::set_photo($this->teacherid, $file)));
     }

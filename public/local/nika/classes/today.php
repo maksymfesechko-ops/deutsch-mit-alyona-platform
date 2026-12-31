@@ -47,6 +47,7 @@ class today {
                 'name' => $next->number . '. ' . (material::lesson_names($courseid)[$next->number] ?? ''),
                 'who' => $teacher && $next->studentid ? (classroom::students($context)[$next->studentid] ?? '') : '',
             ] : null,
+            'face' => $teacher ? null : teacher::face(array_keys(get_users_by_capability($context, 'local/nika:teach', 'u.id'))),
             'classroomurl' => classroom::url($courseid, $next ? (int) $next->groupid : 0, $next ? (int) $next->studentid : 0)->out(false),
             'scheduleurl' => (new \core\url('/local/nika/schedule.php'))->out(false),
             'items' => $teacher ? self::teacher_items($courseid) : self::student_items($courseid, $context),

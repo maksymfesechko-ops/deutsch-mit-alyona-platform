@@ -7,7 +7,7 @@
     {"image": "#", "title": "Tuesday, 19:00", "text": "The room opens 30 minutes before.", "buttonurl": "#", "buttontext": "Enter", "form": false, "fields": []}
 }}
 <section class="band"><div class="wrap"><div class="form" style="margin-inline:auto">
-    <img src="{{{image}}}" alt="" style="height:8rem;width:auto">
+    {{#image}}<img src="{{{image}}}" alt="" style="height:8rem;width:auto">{{/image}}
     <div><h1>{{title}}</h1>{{#text}}<p class="lead">{{text}}</p>{{/text}}</div>
     {{#buttonurl}}<div><a class="btn" href="{{{buttonurl}}}">{{buttontext}}</a></div>{{/buttonurl}}
     {{#form}}
