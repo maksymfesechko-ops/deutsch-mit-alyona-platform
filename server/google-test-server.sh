@@ -99,6 +99,12 @@ update | quick)
     echo ГОТОВО
     ;;
 status)
+    # Снаружи: по одному соединению и десять сразу. Показывает, отказывает сервер или сеть этой машины.
+    site=https://$(address | tr . -).sslip.io/login/index.php
+    ask() { curl -4 -s -o /dev/null -m 15 -w '%{http_code} %{time_total}s %{errormsg}\n' "$site" || true; }
+    echo "по одному: $(ask) | $(ask) | $(ask)"
+    echo 'десять сразу:'
+    (for _ in {1..10}; do ask & done; wait) | sort | cut -d' ' -f1,3- | uniq -c
     on 'sudo bash -s' <<'SH'
 date; uptime; free -m | head -2; df -h / | tail -1
 systemctl is-active caddy postgresql livekit "$(systemctl list-units --plain --no-legend 'php*-fpm*' | cut -d' ' -f1)"
