@@ -5,6 +5,7 @@
 #   bash google-test-server.sh ПРОЕКТ install  поставить школу; папку content взять из ~/content.tar.xz, если она там есть
 #   bash google-test-server.sh ПРОЕКТ update   обновить школу, наполнить заново и проверить; идёт в фоне, итог в ~/update.log
 #   bash google-test-server.sh ПРОЕКТ quick    обновить и наполнить без долгих проверок, показать ход и ссылки для видео; удобно с телефона
+#   bash google-test-server.sh ПРОЕКТ lessons ХОЗЯИН/РЕПОЗИТОРИЙ [ВЕТКА]   взять уроки из закрытого репозитория для следующего update
 #   bash google-test-server.sh ПРОЕКТ status   работает ли школа и что было перед сбоем, ничего не меняет
 #   bash google-test-server.sh ПРОЕКТ links    две личные ссылки для проверки видео с телефона и компьютера
 #   bash google-test-server.sh ПРОЕКТ log      показать, как идёт установка
@@ -98,6 +99,23 @@ update | quick)
     fi
     echo ГОТОВО
     ;;
+lessons)
+    # Отдельный ключ только на чтение одного репозитория. Закрытая половина не покидает эту машину.
+    lock=$HOME/.ssh/lessons
+    mkdir -p -m 700 "$HOME/.ssh"
+    [ -f "$lock" ] || ssh-keygen -q -t ed25519 -N '' -C school-lessons -f "$lock"
+    folder=$(mktemp -d)
+    trap 'rm -rf "$folder"' EXIT
+    if ! GIT_SSH_COMMAND="ssh -i $lock -o IdentitiesOnly=yes -o StrictHostKeyChecking=accept-new" \
+        git clone -q --depth 1 ${4:+-b "$4"} "git@github.com:${3:?Укажите репозиторий с уроками}.git" "$folder/lessons"; then
+        echo 'Репозиторий не открылся. Добавьте в него этот ключ (Deploy key) только на чтение:'
+        cat "$lock.pub"
+        exit 1
+    fi
+    [ -f "$folder/lessons/content/school.json" ] || { echo 'В репозитории нет папки content с уроками.' >&2; exit 1; }
+    tar -cJf "$HOME/content.tar.xz" -C "$folder/lessons" content
+    echo "Уроки взяты, наборов: $(find "$folder/lessons/content" -maxdepth 1 -name 'start*' | wc -l). Дальше: update"
+    ;;
 status)
     # Снаружи: по одному соединению и десять сразу. Показывает, отказывает сервер или сеть этой машины.
     site=https://$(address | tr . -).sslip.io/login/index.php
@@ -128,5 +146,5 @@ delete)
     gc compute instances delete $name --zone=$zone --quiet
     gc compute firewall-rules delete $name --quiet
     ;;
-*) echo 'check, create, install, update, quick, links, status, log, run или delete' >&2; exit 1 ;;
+*) echo 'check, create, install, update, quick, links, lessons, status, log, run или delete' >&2; exit 1 ;;
 esac

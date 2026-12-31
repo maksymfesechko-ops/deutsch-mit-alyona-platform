@@ -1,6 +1,6 @@
 #!/bin/bash
 # Checks the test server of the school from outside, through the internet. For Google Cloud Shell, after google-test-server.sh install.
-#   bash remote.sh PROJECT [fresh|video|pair|relay|journey|load|machines|udp ...]
+#   bash remote.sh PROJECT [fresh|video|pair|relay|journey|load|machines|udp|connect ...]
 # fresh empties the test school and fills it again: after an update that changes the lessons or the products.
 # Fills the server with invented people first. The password stays in this process and on the server.
 set -euo pipefail
@@ -48,6 +48,9 @@ machines() {
     echo "server:" $(server bash -s <<< "$state")
     echo "here:" $(bash -c "$state")
 }
+# Whether the web server has been running all the time, and what its machine has refused or could not take in.
+door='systemctl show caddy -p ActiveEnterTimestamp -p NRestarts --value | xargs; nstat -asz TcpPassiveOpens TcpOutRsts TcpExtListenOverflows TcpExtListenDrops | tail -n +2'
+door() { echo "server:" $(server bash -s <<< "$door"); }
 for check in "${@:-video journey load}"; do
     for one in $check; do
         echo "== $one"
@@ -67,7 +70,8 @@ for check in "${@:-video journey load}"; do
             done
             ;;
         journey) node journey.js || true ;;
-        load) NIKA_USERS=schueler,test1,test2,test3 node load.js 40 || true ;;
+        load) door; NIKA_USERS=schueler,test1,test2,test3 node load.js 40 || true; door ;;
+        connect) door; python3 connect.py "$(cut -d/ -f3 <<< "$SITE")"; door ;;
         esac
     done
 done
