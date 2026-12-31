@@ -3,6 +3,8 @@
 #   bash google-test-server.sh ПРОЕКТ          показать квоты и образ, ничего не создавать
 #   bash google-test-server.sh ПРОЕКТ create   создать правило файрвола и машину
 #   bash google-test-server.sh ПРОЕКТ install  поставить школу; папку content взять из ~/content.tar.xz, если она там есть
+#   bash google-test-server.sh ПРОЕКТ update   обновить школу, наполнить заново и проверить; идёт в фоне, итог в ~/update.log
+#   bash google-test-server.sh ПРОЕКТ links    две личные ссылки для проверки видео с телефона и компьютера
 #   bash google-test-server.sh ПРОЕКТ log      показать, как идёт установка
 #   bash google-test-server.sh ПРОЕКТ run ...  выполнить команду на сервере от root
 #   bash google-test-server.sh ПРОЕКТ delete   удалить машину и правило
@@ -45,18 +47,37 @@ install)
     folder=$(mktemp -d)
     git -C "$here/.." archive HEAD | tar -xf - -C "$folder"
     [ ! -f "$HOME/content.tar.xz" ] || tar -xJf "$HOME/content.tar.xz" -C "$folder"
-    # Временное имя, которое ведёт на адрес машины. Своё имя: SITE=... перед командой.
-    cat > "$folder/server/school.conf" <<CONF
+    if [ -n "${MAIL_ADMIN:-}" ]; then
+        # Временное имя, которое ведёт на адрес машины. Своё имя: SITE=... перед командой.
+        cat > "$folder/server/school.conf" <<CONF
 SITE=${SITE:-${ip//./-}.sslip.io}
-ADMIN_EMAIL=${MAIL_ADMIN:?Укажите MAIL_ADMIN, MAIL_TEACHER и MAIL_OWNER}
-TEACHER_EMAIL=${MAIL_TEACHER:?}
+ADMIN_EMAIL=$MAIL_ADMIN
+TEACHER_EMAIL=${MAIL_TEACHER:?Укажите MAIL_ADMIN, MAIL_TEACHER и MAIL_OWNER}
 OWNER_EMAIL=${MAIL_OWNER:?}
 PREVIEW=yes
 CONF
+    else
+        # Обновление: настройки уже на сервере.
+        on 'sudo cat /root/school/server/school.conf' < /dev/null > "$folder/server/school.conf" ||
+            { echo 'Для первой установки укажите MAIL_ADMIN, MAIL_TEACHER и MAIL_OWNER' >&2; exit 1; }
+    fi
     tar -cJf - -C "$folder" . | on 'sudo rm -rf /root/school && sudo mkdir /root/school && sudo tar -xJf - -C /root/school'
     rm -rf "$folder"
-    on 'sudo systemd-run --unit=school-install --setenv=HOME=/root -p StandardOutput=file:/root/install.log \
+    on 'sudo systemd-run --collect '"${WAIT:-}"' --unit=school-install --setenv=HOME=/root -p StandardOutput=file:/root/install.log \
         -p StandardError=file:/root/install.log bash /root/school/server/install.sh'
+    ;;
+update)
+    if [ "${3:-}" != now ]; then
+        nohup bash "$0" "$project" update now > "$HOME/update.log" 2>&1 < /dev/null &
+        echo 'Обновляю. Как идёт: tail ~/update.log'
+        exit
+    fi
+    WAIT=--wait bash "$0" "$project" install
+    bash "$here/../tests/e2e/remote.sh" "$project" fresh journey load
+    echo 'ГОТОВО'
+    ;;
+links)
+    on 'cd /tmp && sudo -u www-data php /var/www/moodle/public/local/nika/cli/video_check.php' < /dev/null
     ;;
 log)
     on 'sudo tail -n 25 /root/install.log; systemctl show school-install -p ActiveState -p Result'

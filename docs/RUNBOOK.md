@@ -44,3 +44,5 @@ runuser -u www-data -- php /var/www/moodle/public/local/nika/cli/check.php
 ## Временный сервер для проверок
 
 `server/google-test-server.sh` в Google Cloud Shell: показывает квоты, создаёт машину на 4 ядра и 8 ГБ, удаляет её. Через 30 дней машина удаляется сама. На ней только выдуманные ученики.
+
+Обновление одной командой в Cloud Shell: `cd ~/dma && git pull && bash server/google-test-server.sh ПРОЕКТ update`. Оно идёт в фоне: копия, новая версия, очистка и новое наполнение тестовой школы, полный путь и нагрузка. Итог в `~/update.log`. После этого `links` вместо `update` печатает две личные ссылки для проверки видео.
