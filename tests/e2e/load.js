@@ -8,7 +8,21 @@ const secs = +process.argv[2] || 60,
     N = 10,
     pages = ['/my/courses.php', '/local/nika/schedule.php', '/local/nika/trainer.php', '/local/nika/progress.php', '/?redirect=0'];
 const ag = new (U.startsWith('https') ? https : http).Agent({keepAlive: true, rejectUnauthorized: false});
-const rq = (jar, m, p, b) =>
+let refused = 0;
+// A refused connection is counted and tried again after a second, so that one of them does not end the whole check.
+const rq = async (jar, m, p, b) => {
+    for (let left = 3; ; left--) {
+        try {
+            return await once(jar, m, p, b);
+        } catch (e) {
+            refused++;
+            if (refused < 4) console.log(e.code || e.message, new Date().toISOString());
+            if (!left) throw e;
+            await new Promise((ok) => setTimeout(ok, 1000));
+        }
+    }
+};
+const once = (jar, m, p, b) =>
     new Promise((ok, no) => {
         const t = process.hrtime.bigint(),
             u = new URL(p, U),
@@ -74,5 +88,5 @@ const rq = (jar, m, p, b) =>
     );
     all.sort((a, b) => a - b);
     const q = (x) => Math.round(all[Math.floor(all.length * x)]);
-    console.log({requests: all.length, failed: bad, p50: q(0.5), p95: q(0.95), p99: q(0.99), max: Math.round(all.at(-1))});
+    console.log({requests: all.length, failed: bad, refused, p50: q(0.5), p95: q(0.95), p99: q(0.99), max: Math.round(all.at(-1))});
 })();

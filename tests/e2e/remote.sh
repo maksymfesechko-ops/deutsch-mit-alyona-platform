@@ -1,6 +1,6 @@
 #!/bin/bash
 # Checks the test server of the school from outside, through the internet. For Google Cloud Shell, after google-test-server.sh install.
-#   bash remote.sh PROJECT [fresh|video|relay|journey|load|machines|udp ...]
+#   bash remote.sh PROJECT [fresh|video|pair|relay|journey|load|machines|udp ...]
 # fresh empties the test school and fills it again: after an update that changes the lessons or the products.
 # Fills the server with invented people first. The password stays in this process and on the server.
 set -euo pipefail
@@ -53,6 +53,8 @@ for check in "${@:-video journey load}"; do
         echo "== $one"
         case $one in
         video) machines; node video.js 60 || true; machines ;;
+        # One teacher and one student: as much as a small checking machine can show without stuttering itself.
+        pair) machines; NIKA_USERS=lehrer,schueler node video.js 40 || true; machines ;;
         machines) machines ;;
         relay) RELAY=yes node video.js 30 || true ;;
         udp)
