@@ -41,8 +41,13 @@ class service {
      * @return array empty when the content has none
      */
     public static function data(): array {
+        global $CFG;
         if (self::$data === null) {
             $file = course_pack::folder() . '/start_service.json';
+            if (!is_readable($file)) {
+                // Lessons from before the level check: the check of the sample course keeps the way to a request open.
+                $file = "$CFG->root/sample/start/start_service.json";
+            }
             self::$data = is_readable($file) ? json_decode(file_get_contents($file), true, 32, JSON_THROW_ON_ERROR) : [];
         }
         return self::$data;

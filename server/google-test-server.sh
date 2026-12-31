@@ -4,6 +4,7 @@
 #   bash google-test-server.sh ПРОЕКТ create   создать правило файрвола и машину
 #   bash google-test-server.sh ПРОЕКТ install  поставить школу; папку content взять из ~/content.tar.xz, если она там есть
 #   bash google-test-server.sh ПРОЕКТ update   обновить школу, наполнить заново и проверить; идёт в фоне, итог в ~/update.log
+#   bash google-test-server.sh ПРОЕКТ quick    обновить и наполнить без долгих проверок, показать ход и ссылки для видео; удобно с телефона
 #   bash google-test-server.sh ПРОЕКТ links    две личные ссылки для проверки видео с телефона и компьютера
 #   bash google-test-server.sh ПРОЕКТ log      показать, как идёт установка
 #   bash google-test-server.sh ПРОЕКТ run ...  выполнить команду на сервере от root
@@ -66,15 +67,35 @@ CONF
     on 'sudo systemd-run --collect '"${WAIT:-}"' --unit=school-install --setenv=HOME=/root -p StandardOutput=file:/root/install.log \
         -p StandardError=file:/root/install.log bash /root/school/server/install.sh'
     ;;
-update)
+update | quick)
+    log=$HOME/update.log
     if [ "${3:-}" != now ]; then
-        nohup bash "$0" "$project" update now > "$HOME/update.log" 2>&1 < /dev/null &
-        echo 'Обновляю. Как идёт: tail ~/update.log'
+        # В фоне, чтобы обрыв связи или закрытая страница не остановили обновление на середине.
+        nohup bash "$0" "$project" "$2" now > "$log" 2>&1 < /dev/null &
+        if [ "$2" = quick ]; then
+            echo 'Обновляю, это займёт несколько минут. Не закрывайте страницу.'
+            tail --pid=$! -n +1 -f "$log"
+        else
+            echo 'Обновляю. Как идёт: tail ~/update.log'
+        fi
         exit
     fi
+    broken() {
+        on 'sudo tail -n 8 /root/install.log' < /dev/null || true
+        echo 'НЕ ПОЛУЧИЛОСЬ. Пришлите снимок этого экрана.'
+    }
+    trap '[ $? = 0 ] || broken' EXIT
+    echo '1 из 3: копия и новая версия'
     WAIT=--wait bash "$0" "$project" install
-    bash "$here/../tests/e2e/remote.sh" "$project" fresh journey load
-    echo 'ГОТОВО'
+    echo '2 из 3: наполняю школу выдуманными учениками'
+    if [ "$2" = quick ]; then
+        CHECKS=no bash "$here/../tests/e2e/remote.sh" "$project" fresh
+        echo '3 из 3: ссылки для проверки видео, они действуют два дня'
+        bash "$0" "$project" links
+    else
+        bash "$here/../tests/e2e/remote.sh" "$project" fresh journey load
+    fi
+    echo ГОТОВО
     ;;
 links)
     on 'cd /tmp && sudo -u www-data php /var/www/moodle/public/local/nika/cli/video_check.php' < /dev/null
@@ -90,5 +111,5 @@ delete)
     gc compute instances delete $name --zone=$zone --quiet
     gc compute firewall-rules delete $name --quiet
     ;;
-*) echo 'check, create, install, log, run или delete' >&2; exit 1 ;;
+*) echo 'check, create, install, update, quick, links, log, run или delete' >&2; exit 1 ;;
 esac

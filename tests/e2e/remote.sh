@@ -32,6 +32,8 @@ MOODLE=/var/www/moodle NIKA_PASSWORD=$NIKA_PASSWORD runuser -u www-data -- php /
 rm /tmp/demo.php
 touch /root/.school-demo
 SH
+# Only fill the school, without the browser on this machine.
+[ "${CHECKS:-}" != no ] || exit 0
 
 if ! command -v google-chrome > /dev/null; then
     curl -fsSL -o /tmp/chrome.deb https://dl.google.com/linux/direct/google-chrome-stable_current_amd64.deb
