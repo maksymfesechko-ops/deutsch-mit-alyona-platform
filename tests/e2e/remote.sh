@@ -15,23 +15,11 @@ export SITE NIKA_PASSWORD
 
 if [ "${1:-}" = fresh ]; then
     shift
-    server bash -s <<SH
-cd /tmp
-cp /root/school/tests/e2e/reset.php /tmp/reset.php
-MOODLE=/var/www/moodle runuser -u www-data -- php /tmp/reset.php
-NIKA_PASSWORD=$NIKA_PASSWORD runuser -u www-data -- php /var/www/moodle/public/local/nika/cli/setup.php --demo | tail -3
-rm -f /tmp/reset.php /root/.school-demo
-SH
+    server bash /root/school/tests/e2e/fill.sh < /dev/null
     set -- "${@:-machines}"
 fi
 
-server bash -s <<SH
-[ ! -f /root/.school-demo ] || exit 0
-cp /root/school/tests/e2e/demo.php /tmp/demo.php
-MOODLE=/var/www/moodle NIKA_PASSWORD=$NIKA_PASSWORD runuser -u www-data -- php /tmp/demo.php
-rm /tmp/demo.php
-touch /root/.school-demo
-SH
+server bash -c "'[ -f /root/.school-demo ] || bash /root/school/tests/e2e/fill.sh'" < /dev/null
 # Only fill the school, without the browser on this machine.
 [ "${CHECKS:-}" != no ] || exit 0
 

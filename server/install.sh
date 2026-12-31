@@ -42,6 +42,8 @@ copy_plugins() {
     chown -R root:root "$CODE/public/theme/nika" "$CODE/public/local/nika" "$CODE/content" "$CODE/sample"
     chmod -R u=rwX,go=rX "$CODE/public/theme/nika" "$CODE/public/local/nika" "$CODE/content" "$CODE/sample"
     install -m 700 "$here/school-backup" "$here/school-restore" /usr/local/sbin/
+    # Есть только на сервере проверки, см. google-test-server.sh follow.
+    [ ! -f /usr/local/sbin/school-follow ] || install -m 700 "$here/school-follow" /usr/local/sbin/
 }
 
 if [ -f /root/.school-installed ]; then

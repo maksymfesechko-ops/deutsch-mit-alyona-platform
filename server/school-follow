@@ -1,0 +1,71 @@
+#!/bin/bash
+# Только для сервера проверки: сам берёт новый код и новые уроки из репозиториев и наполняет школу заново.
+# Запускает school-follow.timer. Настройки: /etc/school-follow.conf. Ход: /root/follow.log.
+# Код ставится, только когда его проверки на GitHub прошли. Неудачная версия второй раз не ставится.
+# Что стоит сейчас, видно снаружи: /school-version.txt. Паролей и имён там нет.
+set -euo pipefail
+umask 022
+. "${CONF:-/etc/school-follow.conf}"
+root=${ROOT:-/root}
+public=${PUBLIC:-/var/www/moodle/public}/school-version.txt
+key=$root/.ssh/lessons
+seen=$root/.school-follow
+grep -qx 'PREVIEW=yes' "$root/school/server/school.conf" || { echo 'Это не сервер для проверки.' >&2; exit 1; }
+exec 9> "$root/.school-follow.lock"
+flock -n 9 || exit 0
+
+tell() {
+    printf '%s\n' "$1" "code ${code:0:7}" "lessons ${lessons:0:7}" "packages ${packages:-0}" "time $(date -u +%FT%TZ)" \
+        "key $(cat "$key.pub")" > "$public.part"
+    mv "$public.part" "$public"
+}
+export GIT_TERMINAL_PROMPT=0
+export GIT_SSH_COMMAND="ssh -i $key -o IdentitiesOnly=yes -o BatchMode=yes -o StrictHostKeyChecking=accept-new"
+code=$(git ls-remote "$CODE_URL" "refs/heads/$CODE_BRANCH" | cut -f1)
+[ -n "$code" ] || exit 1
+if ! lessons=$(git ls-remote "$LESSONS_URL" "refs/heads/$LESSONS_BRANCH" 2> /dev/null | cut -f1) || [ -z "$lessons" ]; then
+    lessons=
+    tell 'waiting for the key'
+    exit 0
+fi
+[ "$(cat "$seen" 2> /dev/null)" != "$code $lessons" ] || exit 0
+
+checks=$(curl -fsS -m 30 "$CHECKS_URL/$code/check-runs?per_page=100" | python3 -c '
+import json, sys
+runs = [(r["status"], r["conclusion"]) for r in json.load(sys.stdin)["check_runs"]]
+if any(s == "completed" and c not in ("success", "skipped", "neutral") for s, c in runs): print("bad")
+elif any(c == "success" for s, c in runs) and all(s == "completed" for s, c in runs): print("good")
+else: print("wait")')
+[ "$checks" = good ] || { tell "waiting for the checks of the code: $checks"; exit 0; }
+
+exec > "$root/follow.log" 2>&1
+date
+echo "$code $lessons" > "$seen"
+folder=$(mktemp -d)
+broken() {
+    code=$?
+    rm -rf "$folder"
+    [ $code != 0 ] || return 0
+    code=$(cut -d' ' -f1 "$seen")
+    runuser -u www-data -- php "$(dirname "$public")/../admin/cli/maintenance.php" --disable || true
+    tell failed
+}
+trap broken EXIT
+tell updating
+git clone -q --depth 1 -b "$CODE_BRANCH" "$CODE_URL" "$folder/code"
+git clone -q --depth 1 -b "$LESSONS_BRANCH" "$LESSONS_URL" "$folder/lessons"
+[ "$(git -C "$folder/code" rev-parse HEAD) $(git -C "$folder/lessons" rev-parse HEAD)" = "$code $lessons" ] ||
+    { rm "$seen"; echo 'Версия сменилась во время загрузки, возьму её в следующий раз.'; tell waiting; trap - EXIT; rm -rf "$folder"; exit 0; }
+[ -f "$folder/lessons/content/school.json" ]
+packages=$(find "$folder/lessons/content" -maxdepth 1 -name 'start*' | wc -l)
+rm -rf "$folder/code/.git"
+cp -r "$folder/lessons/content" "$folder/code/content"
+cp "$root/school/server/school.conf" "$folder/code/server/school.conf"
+chmod 700 "$folder/code"
+rm -rf "$root/school.old"
+mv "$root/school" "$root/school.old"
+mv "$folder/code" "$root/school"
+bash "$root/school/server/install.sh"
+bash "$root/school/tests/e2e/fill.sh"
+tell ready
+date

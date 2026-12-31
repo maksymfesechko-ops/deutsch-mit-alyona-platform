@@ -5,7 +5,8 @@
 #   bash google-test-server.sh ПРОЕКТ install  поставить школу; папку content взять из ~/content.tar.xz, если она там есть
 #   bash google-test-server.sh ПРОЕКТ update   обновить школу, наполнить заново и проверить; идёт в фоне, итог в ~/update.log
 #   bash google-test-server.sh ПРОЕКТ quick    обновить и наполнить без долгих проверок, показать ход и ссылки для видео; удобно с телефона
-#   bash google-test-server.sh ПРОЕКТ lessons ХОЗЯИН/РЕПОЗИТОРИЙ [ВЕТКА]   взять уроки из закрытого репозитория для следующего update
+#   bash google-test-server.sh ПРОЕКТ follow [ХОЗЯИН/УРОКИ] [ВЕТКА]   один раз: дальше сервер сам берёт новый код и уроки
+#   В Cloud Shell проект можно не писать: bash server/google-test-server.sh follow
 #   bash google-test-server.sh ПРОЕКТ status   работает ли школа и что было перед сбоем, ничего не меняет
 #   bash google-test-server.sh ПРОЕКТ links    две личные ссылки для проверки видео с телефона и компьютера
 #   bash google-test-server.sh ПРОЕКТ log      показать, как идёт установка
@@ -15,6 +16,7 @@
 # Машина удаляется сама вместе с диском через 30 дней. Внешний адрес временный: он живёт, пока машина работает,
 # и отдельной платы после удаления не оставляет.
 set -euo pipefail
+[ "${1:-}" != follow ] || set -- "${DEVSHELL_PROJECT_ID:?Укажите проект Google Cloud}" "$@"
 project=${1:?Укажите проект Google Cloud}
 region=europe-west4
 zone=$region-a
@@ -99,22 +101,38 @@ update | quick)
     fi
     echo ГОТОВО
     ;;
-lessons)
-    # Отдельный ключ только на чтение одного репозитория. Закрытая половина не покидает эту машину.
-    lock=$HOME/.ssh/lessons
-    mkdir -p -m 700 "$HOME/.ssh"
-    [ -f "$lock" ] || ssh-keygen -q -t ed25519 -N '' -C school-lessons -f "$lock"
+follow)
+    # Ключ только на чтение уроков создаётся на сервере и его не покидает. Открытую половину добавить в репозиторий
+    # с уроками (Settings, Deploy keys) без права записи. Пока её там нет, сервер ждёт и пробует снова.
+    code=$(git -C "$here" remote get-url origin | sed -E 's#^(https://github.com/|git@github.com:)##; s#\.git$##')
+    lessons=${3:-${code%-platform}}
+    [ "$lessons" != "$code" ] || { echo 'Укажите репозиторий с уроками.' >&2; exit 1; }
     folder=$(mktemp -d)
     trap 'rm -rf "$folder"' EXIT
-    if ! GIT_SSH_COMMAND="ssh -i $lock -o IdentitiesOnly=yes -o StrictHostKeyChecking=accept-new" \
-        git clone -q --depth 1 ${4:+-b "$4"} "git@github.com:${3:?Укажите репозиторий с уроками}.git" "$folder/lessons"; then
-        echo 'Репозиторий не открылся. Добавьте в него этот ключ (Deploy key) только на чтение:'
-        cat "$lock.pub"
-        exit 1
-    fi
-    [ -f "$folder/lessons/content/school.json" ] || { echo 'В репозитории нет папки content с уроками.' >&2; exit 1; }
-    tar -cJf "$HOME/content.tar.xz" -C "$folder/lessons" content
-    echo "Уроки взяты, наборов: $(find "$folder/lessons/content" -maxdepth 1 -name 'start*' | wc -l). Дальше: update"
+    cp "$here/school-follow" "$here/school-follow.service" "$here/school-follow.timer" "$folder"
+    cat > "$folder/school-follow.conf" <<CONF
+CODE_URL=https://github.com/$code.git
+CODE_BRANCH=main
+CHECKS_URL=https://api.github.com/repos/$code/commits
+LESSONS_URL=git@github.com:$lessons.git
+LESSONS_BRANCH=${4:-feature/r1-site}
+CONF
+    tar -cf - -C "$folder" . | on 'sudo rm -rf /root/follow && sudo mkdir /root/follow && sudo tar -xf - --no-same-owner -C /root/follow'
+    on 'sudo bash -s' <<'SH'
+set -e
+cd /root/follow
+mkdir -p -m 700 /root/.ssh
+[ -f /root/.ssh/lessons ] || ssh-keygen -q -t ed25519 -N '' -C school-lessons -f /root/.ssh/lessons
+install -m 644 school-follow.conf /etc/school-follow.conf
+install -m 700 school-follow /usr/local/sbin/school-follow
+install -m 644 school-follow.service school-follow.timer /etc/systemd/system/
+rm -r /root/follow
+systemctl daemon-reload
+systemctl enable -q school-follow.timer
+systemctl restart school-follow.timer
+cat /root/.ssh/lessons.pub
+SH
+    echo 'ГОТОВО. Дальше сервер обновляется сам, состояние: /school-version.txt на его сайте.'
     ;;
 status)
     # Снаружи: по одному соединению и десять сразу. Показывает, отказывает сервер или сеть этой машины.
@@ -146,5 +164,5 @@ delete)
     gc compute instances delete $name --zone=$zone --quiet
     gc compute firewall-rules delete $name --quiet
     ;;
-*) echo 'check, create, install, update, quick, links, lessons, status, log, run или delete' >&2; exit 1 ;;
+*) echo 'check, create, install, update, quick, links, follow, status, log, run или delete' >&2; exit 1 ;;
 esac

@@ -1,0 +1,10 @@
+[Unit]
+Description=Test school: take the new version from the repositories
+After=network-online.target postgresql.service
+Wants=network-online.target
+
+[Service]
+Type=oneshot
+Environment=HOME=/root
+ExecStart=/bin/bash /usr/local/sbin/school-follow
+TimeoutStartSec=2h
