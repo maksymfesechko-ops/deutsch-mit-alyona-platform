@@ -435,8 +435,8 @@ const U = process.env.SITE || 'http://localhost:8080',
         assert.equal(await a.locator('.alert-danger').count(), 1);
         const p = await tab({width: 390, height: 780});
         await p.goto('/?lang=ru');
-        assert.equal(await p.locator('.teacher-photo').count(), 0);
-        assert.equal(await p.locator('.teacher-nika').count(), 1);
+        assert.equal(await p.locator('.teacher-photo, .portrait, .face').count(), 0);
+        assert.match(await p.innerText('h1'), /Алён/);
     });
     await step('29 продление после шести уроков', async () => {
         if (!process.env.MOODLE) return 'пропущено, нужен доступ к серверу';
