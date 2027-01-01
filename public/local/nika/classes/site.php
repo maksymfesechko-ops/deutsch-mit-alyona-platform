@@ -214,6 +214,8 @@ class site {
             'blocks' => array_map(self::block(...), self::texts($name)),
             'base' => "$CFG->wwwroot/theme/nika/site",
             'programurl' => self::url('program')->out(false),
+            'scene' => ['courses' => 'hero', 'program' => 'wohnung', 'method' => 'kaffee', 'prices' => 'bahn', 'faq' => 'brot'][$name] ?? null,
+            'film' => self::texts('home')['film'],
             'showfinal' => !$legal,
             ...self::call(),
         ];

@@ -471,3 +471,48 @@ body:not(.pagelayout-login):not(.pagelayout-embedded) { background: $warm; #page
 .navbar, .navbar .nav-link, .nika-tabs { font-family: $nk-font; }
 .nika-today .today-next strong { text-wrap: pretty; }
 @media (min-width: 992px) { .nika-today .today-items li a { grid-template-columns: minmax(0, 1fr); gap: .25rem; i { grid-row: auto; margin-bottom: .75rem; } } }
+
+// Login: the table on the left.
+body.pagelayout-login #page { background: $warm; .login-layout-left { background: $night url([[pix:theme|table]]) 66% 50% / cover no-repeat; } .login-layout-right, .login-container, #page-content { background: none; } }
+body.pagelayout-login #page h1, body.pagelayout-login #page h2 { font-size: #{"clamp(2rem, 1.3rem + 2vw, 3rem)"}; }
+body.pagelayout-login { .form-control { min-height: 3.25rem; } .btn-primary { min-height: 3.5rem; border-radius: 1.125rem; background: #ff8a1f; border: 0; color: $title; font-weight: 650; &:hover { background: #ffa047; color: $title; } } }
+.nika-login-panel { p { color: $milk; } .nika-wordmark { filter: none; } }
+
+// The other pages of the student area and of the teacher: white cards on warm paper.
+body:not(.pagelayout-login):not(.pagelayout-embedded) { #region-main, #page.drawers .main-inner { background: none !important; border: 0; box-shadow: none; } }
+#page h1 { font-size: #{"clamp(2.25rem, 1.5rem + 3vw, 3.75rem)"}; line-height: 1; margin-bottom: 1.25rem; }
+#page h2 { font-size: #{"clamp(1.5rem, 1.3rem + .9vw, 2rem)"}; line-height: 1.12; }
+.btn-primary { background: $nk-navy; border-color: $nk-navy; } .btn-primary, .btn-secondary, .btn-outline-secondary { border-radius: 1rem; min-height: 3rem; padding-inline: 1.25rem; } .btn-secondary, .btn-outline-secondary { border-color: transparent; background: $nk-sky; }
+.form-control, .form-select { border-radius: .875rem; }
+.nk-part { background: #fff; border: 0; border-radius: 1.75rem; padding: #{"clamp(1.375rem, 1rem + 1.4vw, 2.25rem)"}; margin: 0 0 1rem; } .nk-part .nk-box { background: $warm; } .nk-box { border-radius: 1.5rem; padding: 1.25rem 1.5rem; } .nk-todo { background: #ffe9cf; }
+#region-main form.nk-form, .nk-figures + .nk-form { max-width: 46rem; }
+.nk-figures { gap: 1rem; grid-template-columns: repeat(auto-fit, minmax(min(100%, 9.5rem), 1fr)); > div { background: #fff; border-radius: 1.5rem; padding: 1.25rem; } dd { font: 800 2.25rem/1.05 $big; letter-spacing: -.04em; small { font: 400 .9375rem/1.3 $nk-font; letter-spacing: 0; } } }
+.nk-part .nk-figures > div { background: $warm; }
+.nk-rows li:first-child, .nk-mistake:first-of-type { border-top: 0; }
+.nk-tabs a { border-radius: 1rem; background: #fff; font-weight: 550; } .nk-advice { background: #ffe9cf; border-radius: 1.5rem; padding: 1rem 1.5rem; }
+#region-main .nk-scroll, #region-main > [role="main"] > .nk-table { background: #fff; border-radius: 1.75rem; padding: 1rem 1.5rem; }
+.nk-steps > li, .nk-directions li { border: 0; background: #fff; border-radius: 1.5rem; margin-bottom: .75rem; } .nk-directions li { padding: 1rem 1.25rem; } .nk-steps > li { padding: 1.25rem 1.25rem 1.25rem 4.25rem; &::before { left: 1.125rem; } }
+.nika-requests article { border: 0; background: #fff; border-radius: 1.75rem; padding: 1.5rem; margin-bottom: 1rem; }
+.nika-schedule { li { border: 0; background: #fff; border-radius: 1.5rem; padding: 1.25rem 1.5rem; margin-bottom: .75rem; } li:first-child { background: $night; color: $milk; .when strong { color: $glow; } .btn { background: #ff8a1f; color: $title; } a:not(.btn), .btn-link, summary { color: $milk; } .btn-link { background: none; } } .when strong { font: 800 2.25rem/1 $big; letter-spacing: -.04em; margin-bottom: .25rem; } .add { background: #fff; border-radius: 1.75rem; } }
+
+// The course and its lessons.
+.course-content {
+    .course-section { border: 0 !important; background: #fff; border-radius: 1.75rem; margin-bottom: .75rem; overflow: hidden; .course-section-header { border: 0 !important; background: none !important; padding-block: .5rem; } .sectionname, .sectionname a { font-size: 1.375rem; color: $title; } .content, .section-item { border: 0 !important; } }
+    .activity-item { border: 0 !important; background: $warm !important; border-radius: 1.25rem !important; padding: 1rem 1.125rem !important; margin-bottom: .625rem; &:hover { background: #ffe9cf !important; } .activityname a, .aalink { color: $title; font-weight: 600; font-size: 1.0625rem; } .activityiconcontainer { background: #fff; border-radius: 1rem; width: 3rem; height: 3rem; img, .icon { filter: none; } } }
+    .activity-item:has(.dma-task) { background: none !important; padding: 0 !important; } .dma-task { background: $night; color: $milk; border-radius: 1.5rem; margin: 0 0 .625rem; padding: 1.375rem 1.5rem; h3, h4 { color: $glow !important; } }
+}
+.path-course-section .course-section, .path-course .single-section .course-section { background: none; } .path-course-section .activity-item { background: #fff !important; }
+.courseindex { .courseindex-item { border-radius: .75rem; } }
+
+// Tests and homework.
+.path-mod-quiz { .que { display: block; background: #fff; border-radius: 1.75rem; padding: 1.5rem; margin-bottom: 1rem; .info { float: none; width: auto; background: none; border: 0; padding: 0; margin: 0 0 .5rem; display: flex; gap: .25rem 1rem; align-items: baseline; flex-wrap: wrap; } .content { margin: 0; } .formulation { background: none; border: 0; color: $nk-ink; padding: 0; font-size: 1.125rem; } .outcome { border-radius: 1.25rem; } .answer > div { padding: .25rem 0; } } }
+.path-mod-quiz, .path-mod-assign { .quizattemptsummary, .generaltable { background: #fff; border-radius: 1.5rem; overflow: hidden; } }
+.path-mod-assign { .submissionstatustable, #intro { background: #fff; border-radius: 1.75rem; padding: 1.5rem; } .generaltable { padding: 0; } }
+.message-app.main { border: 0; border-radius: 1.75rem; overflow: hidden; background: #fff; }
+
+// The trainer: words are learnt on the same table.
+.nika-trainer { max-width: 44rem; .tr-nika { width: 6rem; } .tr-stage { background: $night; color: $milk; border-radius: 2rem; padding: 2.25rem 1.25rem; } .tr-prompt { font: 800 2.25rem/1.05 $big; letter-spacing: -.04em; color: $milk; } .tr-word { border: 0; border-radius: 1.25rem; color: $title; } .tr-actions .tr-btn { border: 0; border-radius: 1.125rem; min-height: 3.5rem; } .tr-btn.solid { background: #ff8a1f; color: $title; &:hover { background: #ffa047; } } }
+
+// The classroom.
+.nika-class { background: $warm; &[data-state="room"] { background: $night; > header { background: $night; h1, p { color: $milk; } img { background: $milk; border-radius: .875rem; padding: .35rem .6rem; } } } .cl-tile, .cl-bar button { background: #2a2950; } .cl-bar button:hover { background: #3a3968; } .cl-bar [aria-pressed="true"] { background: $milk; } .cl-bar [data-action="leave"] { background: $nk-red; } h1, h2, h3 { font-family: $big; font-weight: 800; letter-spacing: -.03em; color: $title; } .cl-initial { font-family: $big; font-weight: 800; } }
+.cl-lobby h2 { font-size: #{"clamp(2rem, 1.4rem + 2vw, 3rem)"}; line-height: 1.02; } .cl-preview { border-radius: 2rem; background: $night; .cl-table { width: 100%; height: 100%; object-fit: cover; object-position: 50% 78%; } } .cl-lobby select { border-radius: 1rem; }

@@ -143,7 +143,7 @@ return [
     'about' => [
         ['type' => 'teacher', 'title' => '{teacher}, teacher', 'html' => '<p>Alyona gives every lesson at the school: demo lessons, the group and homework feedback. She also reviews each lesson before it goes into the course.</p><p>She explains in Russian and makes sure that you do most of the talking.</p>'],
         ['type' => 'ideas', 'tone' => 'mist', 'title' => 'How we work', 'items' => [['Honest about your level', 'After the demo lesson you know what already works and whether the group fits.'], ['A small group', 'Up to four people, so everyone has time to speak.'], ['No big promises', 'We do not guarantee an exam or a level. We show what you have learned to do.'], ['Your data is protected', 'We do not record lessons, and video runs through the school’s own server.']]],
-        ['type' => 'text', 'title' => 'A school from Hamburg', 'html' => '<p>Deutsch mit Alyona was founded by {teacher} and {cofounder}. Alyona is responsible for teaching, Maksym for the platform and organisation.</p><p>Between lessons, Nika the squirrel gives hints in the student area.</p>'],
+        ['type' => 'text', 'title' => 'Who is behind it', 'html' => '<p>Deutsch mit Alyona was founded by {teacher} and {cofounder}. Alyona is responsible for teaching, Maksym for the platform and organisation.</p><p>Between lessons, Nika the squirrel gives hints in the student area.</p>'],
     ],
     'saturday' => [
         ['type' => 'head', 'title' => 'Meetings in Hamburg', 'text' => 'An idea for later: speaking German in a café, at one table with Alyona. Dates and terms are not set yet.'],

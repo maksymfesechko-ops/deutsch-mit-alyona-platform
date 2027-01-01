@@ -75,3 +75,18 @@ body:has(.film) .head.is-moved, body:has(.film) .head:has([open]) { background: 
 @media (min-width: 60rem) { .route:not(.route-long) li { border-top-width: .5rem; } }
 .film h1 + .lead { margin-top: 2.25rem; } 
 @media (max-width: 47.99rem) { .film h1 + .lead { margin-top: 1.375rem; } .shot-hero picture::after { content: ""; position: absolute; inset: 0; background: linear-gradient(rgba(14, 13, 34, .9) 15rem, transparent 25rem); } }
+
+/* Inner pages */
+.page-head h1 { font-size: clamp(2.5rem, 1.4rem + 4.4vw, 5.5rem); line-height: .96; } .page-head .wrap > div { max-width: 46rem; }
+.has-scene { position: relative; isolation: isolate; overflow: hidden; display: grid; align-items: end; min-height: clamp(26rem, 62svh, 38rem); background: var(--night); color: var(--milk); }
+.has-scene > img { position: absolute; inset: 0; z-index: -2; width: 100%; height: 100%; object-fit: cover; object-position: 70% 50%; }
+.has-scene::after { content: ""; position: absolute; inset: 0; z-index: -1; background: linear-gradient(90deg, rgba(14, 13, 34, .92), rgba(14, 13, 34, .66) 42%, transparent 75%); }
+.has-scene h1 { color: var(--milk); } .has-scene .lead { color: #e9dfd3; } .has-scene .status { color: var(--glow); }
+@media (max-width: 47.99rem) { .has-scene { min-height: 32rem; } .has-scene > img { height: 62%; } .has-scene::after { background: linear-gradient(transparent 12%, var(--night) 60%); } }
+.her h1.sign { font-size: clamp(4.5rem, 12vw, 11rem); }
+.ideas > div, .two > div:has(.marks) { background: #fff; border-radius: 1.75rem; padding: clamp(1.375rem, 2.5vw, 2.25rem); } .ideas { gap: 1.25rem; } .two { gap: 1.25rem; } .ideas h3, .two h3 { font-size: 1.375rem; }
+.classes summary { padding-block: 1.25rem; } .classes h3 { font-size: 1.375rem; } .classes summary::before { font: 800 1.5rem/1.2 var(--big); } .classes details > div { padding-bottom: 1.5rem; }
+.route-long li { grid-template-columns: minmax(6.5rem, max-content) minmax(0, 1fr); } .route-long p { grid-column: 2; }
+.question, .note { border-radius: 1.5rem; } .question { border: 0; padding: 1.5rem 1.75rem; } .field input, .field select, .field textarea { border-radius: 1rem; min-height: 3.5rem; }
+.her-scene { width: 100%; aspect-ratio: 1; object-fit: cover; object-position: 78% 50%; border-radius: 2rem; } .her .wrap:has(.people, .teacher-photo, .her-photo) > .her-scene { display: none; }
+@media (max-width: 59.99rem) { .her-scene { aspect-ratio: 4 / 3; } }

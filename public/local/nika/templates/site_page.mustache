@@ -11,7 +11,7 @@
 }}
 {{#blocks}}
 {{#ishead}}
-<section class="page-head"><div class="wrap">
+<section class="page-head{{#scene}} has-scene{{/scene}}">{{#scene}}<img src="{{{base}}}/scene/{{scene}}.webp" alt="">{{/scene}}<div class="wrap">
     <div>{{#status}}<p class="status">{{status}}</p>{{/status}}<h1>{{title}}</h1><p class="lead">{{text}}</p></div>
 </div></section>
 {{/ishead}}
@@ -35,7 +35,7 @@
 {{#isroute}}
 <section class="band{{#tone}} band-{{tone}}{{/tone}}" id="route"><div class="wrap ask">
     <div><h2>{{title}}</h2><p class="lead">{{text}}</p></div>
-    <ol class="route route-long" style="margin-top:0">{{#items}}<li class="n-{{nut}}{{#now}} is-now{{/now}}">{{> theme_nika/nut }}<b>{{name}}</b><span>{{status}}</span><p>{{text}}</p></li>{{/items}}</ol>
+    <ol class="route route-long" style="margin-top:0">{{#items}}<li class="n-{{nut}}{{#now}} is-now{{/now}}"><b>{{name}}</b><span>{{status}}</span><p>{{text}}</p></li>{{/items}}</ol>
 </div></section>
 {{/isroute}}
 {{#iswalk}}
@@ -59,9 +59,10 @@
 <section class="band{{#tone}} band-{{tone}}{{/tone}}"><div class="wrap lesson"><h2>{{title}}</h2><div class="prose">{{{html}}}</div></div></section>
 {{/istext}}
 {{#isteacher}}
-<section class="band band-sand"><div class="wrap first">
-    <div class="prose"><h1>{{title}}</h1><div class="prose" style="margin-top:1rem">{{{html}}}</div></div>
+<section class="band her"><div class="wrap first">
+    <div class="prose"><p class="her-who">{{film.who}}</p><h1 class="sign">{{film.sign}}</h1><div class="prose" style="margin-top:1rem">{{{html}}}</div></div>
     {{#teachers}}{{^brand}}{{> local_nika/teachers }}{{/brand}}{{/teachers}}
+    <img class="her-scene" src="{{{base}}}/scene/hero.webp" alt="">
 </div></section>
 {{/isteacher}}
 {{#isfaq}}

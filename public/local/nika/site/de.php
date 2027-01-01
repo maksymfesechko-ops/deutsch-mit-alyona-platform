@@ -143,7 +143,7 @@ return [
     'about' => [
         ['type' => 'teacher', 'title' => '{teacher}, Lehrerin', 'html' => '<p>Alyona gibt den gesamten Unterricht der Schule: Probestunden, Gruppe und Besprechung der Hausaufgaben. Sie prüft auch jede Stunde, bevor sie in den Kurs kommt.</p><p>Sie erklärt auf Russisch und achtet darauf, dass vor allem Sie sprechen.</p>'],
         ['type' => 'ideas', 'tone' => 'mist', 'title' => 'So arbeiten wir', 'items' => [['Ehrlich über das Niveau', 'Nach der Probestunde wissen Sie, was schon klappt und ob die Gruppe passt.'], ['Kleine Gruppe', 'Höchstens vier Personen. Alle haben genug Zeit zum Sprechen.'], ['Keine großen Versprechen', 'Wir garantieren weder Prüfung noch Niveau. Wir zeigen, was Sie gelernt haben.'], ['Ihre Daten sind geschützt', 'Wir zeichnen nichts auf, das Video läuft über den eigenen Server der Schule.']]],
-        ['type' => 'text', 'title' => 'Eine Schule aus Hamburg', 'html' => '<p>Deutsch mit Alyona wurde von {teacher} und {cofounder} gegründet. Alyona verantwortet den Unterricht, Maksym Plattform und Organisation.</p><p>Zwischen den Terminen gibt das Eichhörnchen Nika im Lernbereich Tipps.</p>'],
+        ['type' => 'text', 'title' => 'Wer dahinter steht', 'html' => '<p>Deutsch mit Alyona wurde von {teacher} und {cofounder} gegründet. Alyona verantwortet den Unterricht, Maksym Plattform und Organisation.</p><p>Zwischen den Terminen gibt das Eichhörnchen Nika im Lernbereich Tipps.</p>'],
     ],
     'saturday' => [
         ['type' => 'head', 'title' => 'Treffen in Hamburg', 'text' => 'Eine Idee für später: gemeinsam mit Alyona im Café Deutsch sprechen. Termine und Bedingungen stehen noch nicht fest.'],
