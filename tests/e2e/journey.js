@@ -66,8 +66,11 @@ const U = process.env.SITE || 'http://localhost:8080',
         await g.goto('/local/nika/diagnose.php');
         for (const q of await g.locator('.question').all()) await q.locator('input').nth(0).check();
         await g.click('.form button');
+        // A page arrives in parts: without waiting for all of it, main is there but still empty.
+        await g.waitForURL(/result=1/);
         const score = (await g.innerText('main')).match(/\d+ \/ 20/)[0];
         await g.locator('main a.btn[href*="trial.php"]').click();
+        await g.waitForURL(/trial\.php/);
         assert((await g.innerText('main')).includes(score));
         await g.selectOption('[name=source]', 'friend');
         await g.fill('[name=name]', name);
@@ -133,6 +136,7 @@ const U = process.env.SITE || 'http://localhost:8080',
         await g.fill('[name=email]', mail);
         await g.fill('[name=password]', 'kurz');
         await g.click('form button');
+        await g.waitForLoadState();
         assert.match(await g.innerText('main'), /10/);
         await g.fill('[name=password]', 'langes-passwort-1');
         await g.click('form button');
@@ -526,6 +530,7 @@ const U = process.env.SITE || 'http://localhost:8080',
         await g.goto('/local/nika/training.php?topic=artikel&lang=ru');
         for (const q of await g.locator('.nk-quiz fieldset').all()) await q.locator('input').first().check();
         await g.click('.nk-quiz button');
+        await g.waitForLoadState();
         assert.match(await g.innerText('.nk-lead[role=status]'), /Правильно: \d из 6/);
         assert.equal(await g.locator('.nk-mistake').count(), 6);
     });
