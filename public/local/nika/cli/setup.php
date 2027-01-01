@@ -142,7 +142,8 @@ foreach (['managerequests', 'manageschool', 'managemoney'] as $capability) {
 if ($owner = $users['maksym'] ?? $users['leitung'] ?? 0) {
     role_assign($ownerid, $owner, context_system::instance()->id);
 }
-local_nika\teacher::create($users[$teacher]);
+$teacherid = local_nika\teacher::create($users[$teacher]);
+local_nika\teacher::load(local_nika\teacher::get($teacherid), dirname($options['content']));
 if ($options['demo']) {
     // Test accounts. Nobody approves lessons here, the preview shows them with a note.
     role_assign($roles['manager'], $users['verwaltung'], context_system::instance()->id);

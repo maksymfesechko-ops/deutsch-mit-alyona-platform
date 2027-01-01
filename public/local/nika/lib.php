@@ -28,11 +28,12 @@
 function local_nika_pluginfile($course, $cm, $context, $filearea, $args, $forcedownload, array $options = []) {
     global $DB;
     $id = (int) array_shift($args);
-    if ($context->contextlevel != CONTEXT_SYSTEM || $filearea !== 'teacher' || !$DB->record_exists('local_nika_teacher', ['id' => $id])) {
+    if ($context->contextlevel != CONTEXT_SYSTEM || !in_array($filearea, ['teacher', 'teacherplace'], true) || !$DB->record_exists('local_nika_teacher', ['id' => $id])) {
         return false;
     }
     $teacher = local_nika\teacher::get($id);
-    $photo = local_nika\teacher::photo($id);
+    $photo = $filearea === 'teacher' ? local_nika\teacher::photo($id)
+        : (get_file_storage()->get_file($context->id, 'local_nika', $filearea, $id, '/', end($args)) ?: null);
     $public = in_array('photo', $teacher->data['public'] ?? []);
     if (!$photo || $photo->get_filename() !== end($args) || !$public && !(isloggedin() && local_nika\teacher::may_edit($teacher))) {
         return false;

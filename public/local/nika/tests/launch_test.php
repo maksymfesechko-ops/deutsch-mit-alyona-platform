@@ -133,6 +133,21 @@ final class launch_test extends \advanced_testcase {
         $this->assertSame('', $this->refusal($save([])));
         $this->assertTrue(site::teachers()['brand']);
         $this->assertNull(teacher::face());
+        // The name and the photo may come with the lessons. Without the note about the consent nothing is shown.
+        $folder = make_request_directory();
+        $this->assertFalse(teacher::load(teacher::get(), $folder));
+        imagejpeg(imagecreatetruecolor(40, 40), "$folder/teacher.jpg");
+        $about = ['name' => array_fill_keys(array_keys(teacher::LANGUAGES), 'Anna'), 'consent' => ''];
+        file_put_contents("$folder/teacher.json", json_encode($about));
+        $this->assertSame('teacher_noconsent', $this->refusal(fn() => teacher::load(teacher::get(), $folder)));
+        $this->assertNull(teacher::face());
+        file_put_contents("$folder/teacher.json", json_encode(['consent' => 'By letter'] + $about));
+        imagejpeg(imagecreatetruecolor(40, 40), "$folder/teacher-city.jpg");
+        $this->assertTrue(teacher::load(teacher::get(), $folder));
+        $this->assertSame('Anna', teacher::face()['name']);
+        $this->assertSame(['city'], array_keys(teacher::face()['places']));
+        $this->assertSame('', $this->refusal($save([])));
+        get_file_storage()->delete_area_files(\context_system::instance()->id, 'local_nika', 'teacher');
         $this->assertSame('teacher_noname', $this->refusal($save(['about'])));
         $this->assertSame('teacher_noproof', $this->refusal($save(['name', 'qualification'])));
         $this->assertSame('teacher_noconsent', $this->refusal($save(['name', 'photo'], [], 'Letter of today')));
