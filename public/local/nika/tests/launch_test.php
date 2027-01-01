@@ -142,8 +142,10 @@ final class launch_test extends \advanced_testcase {
         $this->assertSame('teacher_noconsent', $this->refusal(fn() => teacher::load(teacher::get(), $folder)));
         $this->assertNull(teacher::face());
         file_put_contents("$folder/teacher.json", json_encode(['consent' => 'By letter'] + $about));
+        imagejpeg(imagecreatetruecolor(40, 40), "$folder/teacher-city.jpg");
         $this->assertTrue(teacher::load(teacher::get(), $folder));
         $this->assertSame('Anna', teacher::face()['name']);
+        $this->assertSame(['city'], array_keys(teacher::face()['places']));
         $this->assertSame('', $this->refusal($save([])));
         get_file_storage()->delete_area_files(\context_system::instance()->id, 'local_nika', 'teacher');
         $this->assertSame('teacher_noname', $this->refusal($save(['about'])));

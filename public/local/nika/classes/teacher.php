@@ -138,6 +138,11 @@ class teacher {
         }
         $about = json_decode(file_get_contents("$folder/teacher.json"), true, 8, JSON_THROW_ON_ERROR);
         self::set_photo($teacher->id, "$folder/teacher.jpg");
+        foreach (self::PLACES as $place) {
+            if (is_readable("$folder/teacher-$place.jpg")) {
+                self::set_photo($teacher->id, "$folder/teacher-$place.jpg", $place);
+            }
+        }
         self::save($teacher, ['name' => $about['name']], ['name', 'photo'], $about['consent'], '');
         return true;
     }
@@ -198,13 +203,38 @@ class teacher {
         return reset($files) ?: null;
     }
 
+    /** @var string[] More photos of the first teacher, by their place on the website. They follow the same consent. */
+    public const PLACES = ['lesson', 'city', 'water', 'trial'];
+
+    /**
+     * Addresses of the other photos.
+     *
+     * @param int $id
+     * @return string[] by place
+     */
+    public static function places(int $id): array {
+        $urls = [];
+        foreach (get_file_storage()->get_area_files(\context_system::instance()->id, 'local_nika', 'teacherplace', $id, 'filename', false) as $file) {
+            $urls[explode('-', $file->get_filename())[0]] = \core\url::make_pluginfile_url(
+                $file->get_contextid(),
+                'local_nika',
+                'teacherplace',
+                $id,
+                '/',
+                $file->get_filename(),
+            )->out(false);
+        }
+        return $urls;
+    }
+
     /**
      * Keep a new photo. Its size is reduced, and data about place and camera is lost by that.
      *
      * @param int $id
      * @param string $path uploaded file
+     * @param string $place one of PLACES, empty for the main photo
      */
-    public static function set_photo(int $id, string $path): void {
+    public static function set_photo(int $id, string $path, string $place = ''): void {
         $image = filesize($path) <= 20 * 1024 * 1024 ? @imagecreatefromstring(file_get_contents($path)) : false;
         if (!$image) {
             throw new moodle_exception('teacher_wrongphoto', 'local_nika');
@@ -216,10 +246,15 @@ class teacher {
         $content = ob_get_clean();
         $storage = get_file_storage();
         $context = \context_system::instance()->id;
-        $storage->delete_area_files($context, 'local_nika', 'teacher', $id);
+        $area = $place === '' ? 'teacher' : 'teacherplace';
+        foreach ($storage->get_area_files($context, 'local_nika', $area, $id, 'id', false) as $file) {
+            if ($place === '' || str_starts_with($file->get_filename(), "$place-")) {
+                $file->delete();
+            }
+        }
         $storage->create_file_from_string([
-            'contextid' => $context, 'component' => 'local_nika', 'filearea' => 'teacher', 'itemid' => $id,
-            'filepath' => '/', 'filename' => time() . '.webp',
+            'contextid' => $context, 'component' => 'local_nika', 'filearea' => $area, 'itemid' => $id,
+            'filepath' => '/', 'filename' => ($place === '' ? '' : "$place-") . time() . '.webp',
         ], $content);
     }
 
@@ -276,7 +311,7 @@ class teacher {
             $public = $teacher->data['public'] ?? [];
             $photo = !array_diff(['name', 'photo'], $public) ? self::photo_url($teacher->id) : '';
             if ($photo && (!$userids || in_array($teacher->userid, $userids))) {
-                return ['name' => $teacher->data['name'][self::language()], 'photo' => $photo];
+                return ['name' => $teacher->data['name'][self::language()], 'photo' => $photo, 'places' => self::places($teacher->id)];
             }
         }
         return null;

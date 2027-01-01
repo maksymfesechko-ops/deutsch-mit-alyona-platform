@@ -77,3 +77,14 @@ a:hover, .more:hover { color: var(--nk-navy); }
 [dir="rtl"] body, [dir="rtl"] body * { letter-spacing: 0 !important; }
 [dir="rtl"] h1, [dir="rtl"] h2, [dir="rtl"] h3 { line-height: 1.35; }
 [dir="rtl"] [lang="de"], [dir="rtl"] [lang="en"] { direction: ltr; unicode-bidi: isolate; text-align: right; }
+
+/* More photographs of the teacher: they stand only where there is a file for the place. */
+.her-photo { display: block; width: 100%; height: auto; aspect-ratio: 1; object-fit: cover; }
+.her-row .wrap { display: grid; gap: 1rem; padding-bottom: clamp(2.5rem, 6vw, 5rem); } .her-row img { display: block; width: 100%; height: auto; aspect-ratio: 1; object-fit: cover; }
+.contact > .her-photo { order: -1; }
+.board { background: #ececeb; } .board .wrap { display: grid; align-items: end; gap: 1rem clamp(2rem, 6vw, 6rem); padding-block: 0; } .board img { display: block; width: min(100%, 26rem); height: auto; margin-inline: auto; mix-blend-mode: multiply; }
+.board ul { list-style: none; margin: 0; padding: clamp(2rem, 5vw, 4rem) 0; display: grid; gap: 1.1rem; align-self: center; } .board li { display: grid; } .board b { font-size: clamp(1.25rem, 1rem + 1.2vw, 1.875rem); font-weight: 600; } .board span { color: var(--nk-muted); }
+@media (min-width: 40rem) { .her-row .wrap { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+@media (min-width: 60rem) { .her .wrap:has(.her-photo) > .her-photo { grid-row: span 2; } .contact:has(.her-photo) { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); } .contact > .her-photo { order: 0; grid-column: 2; grid-row: 1 / span 2; } .contact > dl { grid-column: 1; } .board .wrap { grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); } }
+.page-head:has(+ .board) .page-photo { display: none; }
+.first-screen .wrap:has(.real) { align-items: center; } .first-screen .real { width: auto; max-width: 100%; height: clamp(24rem, 62vh, 40rem); aspect-ratio: 556 / 880; object-fit: cover; object-position: 50% 15%; margin-inline: auto; }

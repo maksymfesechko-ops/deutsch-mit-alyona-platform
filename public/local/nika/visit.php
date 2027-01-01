@@ -60,7 +60,7 @@ if ($form && $_SERVER['REQUEST_METHOD'] === 'POST') {
 
 $text = '';
 $button = null;
-$image = local_nika\teacher::face()['photo'] ?? '';
+$image = local_nika\teacher::face()['places']['trial'] ?? local_nika\teacher::face()['photo'] ?? '';
 if (!$request) {
     $title = get_string('visit_invalid', 'local_nika');
     $text = get_string('visit_invalid_text', 'local_nika');

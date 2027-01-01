@@ -235,6 +235,7 @@ class site {
             'programurl' => self::url('program')->out(false),
             'scene' => ['courses' => 'freundinnen', 'program' => 'u3', 'method' => 'heft', 'prices' => 'alster', 'faq' => 'tee'][$name] ?? null,
             'film' => self::texts('home')['film'],
+            'phrases' => self::named(self::texts('home')['film']['stops'], ['id', 'name', 'german', 'text']),
             'speaks' => self::texts('home')['teacher']['speaks'],
             'more' => self::texts('home')['teacher']['more'],
             'showfinal' => !$legal,
