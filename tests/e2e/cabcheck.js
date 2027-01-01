@@ -16,6 +16,7 @@ const R = {
         '/my/courses.php',
         L + 'schedule.php',
         L + 'trainer.php',
+        L + 'pronunciation.php',
         L + 'progress.php',
         L + 'cards.php',
         L + 'classroom.php',

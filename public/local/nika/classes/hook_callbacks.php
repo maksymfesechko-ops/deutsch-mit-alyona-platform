@@ -49,6 +49,7 @@ class hook_callbacks {
      * @param \core\hook\navigation\primary_extend $hook
      */
     public static function extend_primary_navigation(\core\hook\navigation\primary_extend $hook): void {
+        global $USER;
         if (!isloggedin() || isguestuser()) {
             return;
         }
@@ -65,6 +66,7 @@ class hook_callbacks {
             'classroom' => (bool) $courseid,
             'schedule' => (bool) $courseid,
             'trainer' => $courseid && !$teacher,
+            'pronunciation' => $courseid && pronunciation::is_open((int) $USER->id),
             'progress' => $courseid && !$teacher,
             'students' => $teacher,
             'materials' => $teacher,

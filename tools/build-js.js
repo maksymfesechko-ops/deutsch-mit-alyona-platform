@@ -20,7 +20,7 @@ const build = async(name) => {
 };
 
 (async() => {
-    for (const name of ['trainer', 'classroom', 'economy', 'sound']) {
+    for (const name of ['trainer', 'classroom', 'economy', 'sound', 'pronunciation']) {
         await build(name);
     }
 })();

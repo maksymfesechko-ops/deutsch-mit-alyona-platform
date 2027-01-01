@@ -45,9 +45,11 @@ return [
 <p>Wenn Sie uns über WhatsApp oder E-Mail schreiben, verarbeiten auch diese Anbieter Ihre Daten. <mark>[Anbieter, Rechtsgrundlage und Drittlandübermittlung ergänzen]</mark>.</p>
 <h2>7. Videounterricht</h2>
 <p>Der Live-Unterricht läuft über unseren eigenen Videoserver (Software LiveKit). Dabei werden Vorname, IP-Adresse, Bild, Ton und Chatnachrichten übertragen, um die Stunde durchzuführen (Art. 6 Abs. 1 lit. b DSGVO). Die Stunden werden nicht aufgezeichnet, der Chat wird nicht gespeichert. Serverstandort: <mark>[ergänzen]</mark>.</p>
-<h2>8. Ihre Rechte</h2>
+<h2>8. Lautes Lesen</h2>
+<p>Wenn Sie im Kursbereich einen Satz laut lesen und aufnehmen, prüft ein Programm auf unserem eigenen Server die Aussprache (Art. 6 Abs. 1 lit. b DSGVO, <mark>[Rechtsgrundlage bestätigen]</mark>). Aufnahme und Ergebnis werden nicht gespeichert und nicht an Dritte weitergegeben. Die Nutzung ist freiwillig.</p>
+<h2>9. Ihre Rechte</h2>
 <p>Sie haben das Recht auf Auskunft, Berichtigung, Löschung, Einschränkung der Verarbeitung, Datenübertragbarkeit und Widerspruch (Art. 15 bis 21 DSGVO). Eine Einwilligung können Sie jederzeit widerrufen. Sie können sich außerdem bei einer Aufsichtsbehörde beschweren, zum Beispiel beim Hamburgischen Beauftragten für Datenschutz und Informationsfreiheit.</p>
-<h2>9. Stand</h2>
+<h2>10. Stand</h2>
 <p><mark>[Datum der Freigabe]</mark></p>'],
     ],
 ];

@@ -1,0 +1,29 @@
+[Unit]
+Description=Pronunciation check of the school
+After=network.target
+
+[Service]
+DynamicUser=true
+ExecStart=/opt/school-pronunciation/venv/bin/python -I -W ignore /opt/school-pronunciation/serve.py
+Environment=MODEL=/opt/school-pronunciation/model PORT=8095 THREADS=2 HF_HUB_OFFLINE=1 MALLOC_ARENA_MAX=2
+Restart=always
+RestartSec=10
+# A live lesson and the website go first.
+CPUWeight=30
+MemoryMax=2G
+OOMScoreAdjust=500
+# Only this server, nothing goes out.
+IPAddressDeny=any
+IPAddressAllow=localhost
+NoNewPrivileges=true
+ProtectSystem=strict
+ProtectHome=true
+PrivateTmp=true
+PrivateDevices=true
+ProtectKernelTunables=true
+ProtectControlGroups=true
+RestrictAddressFamilies=AF_INET AF_UNIX
+CapabilityBoundingSet=
+
+[Install]
+WantedBy=multi-user.target

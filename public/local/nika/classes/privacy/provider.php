@@ -81,6 +81,7 @@ class provider implements
             'userid' => 'privacy:userid',
             'firstname' => 'privacy:name',
         ], 'privacy:livekit');
+        $collection->add_external_location_link('pronunciation', ['voice' => 'privacy:voice'], 'privacy:pronunciation');
         return $collection;
     }
 

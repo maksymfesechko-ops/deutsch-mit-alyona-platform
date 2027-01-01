@@ -21,6 +21,15 @@ fail() { echo "Ошибка: $*" >&2; exit 1; }
 here=$(cd "$(dirname "$0")" && pwd)
 cd /
 moodle() { runuser -u www-data -- php "$CODE/$@"; }
+# Проверка произношения не обязательна: без неё школа работает, только страницы «Чтение вслух» нет.
+pronunciation() {
+    say "Проверка произношения"
+    if bash "$here/pronunciation/install.sh"; then
+        moodle admin/cli/cfg.php --component=local_nika --name=pronunciationurl --set=http://127.0.0.1:8095
+    else
+        echo "Проверка произношения не поставлена, школа работает без неё. Повторить: bash $here/pronunciation/install.sh" >&2
+    fi
+}
 
 [ "$(id -u)" = 0 ] || fail "запустите от root."
 . /etc/os-release
@@ -72,6 +81,7 @@ if [ -f /root/.school-installed ]; then
     systemctl reload php*-fpm
     moodle admin/cli/maintenance.php --disable
     install_languagetool
+    pronunciation
     exit
 fi
 
@@ -217,4 +227,5 @@ $logins
 подключить приложение с кодами (2FAS, Google Authenticator): дальше без кода войти нельзя.
 TXT
 touch /root/.school-installed
+pronunciation
 say "Готово. Адрес и пароли: cat $ACCESS"
