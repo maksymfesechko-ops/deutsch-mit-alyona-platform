@@ -95,11 +95,11 @@ function theme_nika_site_context(): array {
         'accounturl' => (new core\url($loggedin ? '/my/courses.php' : '/login/index.php'))->out(false),
         'account' => $ui[$loggedin ? 'cabinet' : 'login'],
         'menu' => $links($site::MENU),
-        'more' => $links(['contacts']),
-        'learn' => $links(array_diff($site::MENU, ['faq'])),
+        'more' => $links($site::SUPPORT),
+        'learn' => $links($site::MENU),
         'support' => $links($site::SUPPORT),
         'legal' => $links($site::LEGAL),
-        'pageurl' => array_combine($site::MENU, array_map(fn($page) => $site::url($page)->out(false), $site::MENU)),
+        'pageurl' => array_combine($pages = [...$site::MENU, ...$site::SUPPORT], array_map(fn($page) => $site::url($page)->out(false), $pages)),
         ...require("$CFG->dirroot/local/nika/site/facts.php"),
     ];
 }

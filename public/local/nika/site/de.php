@@ -31,7 +31,7 @@ return [
         'start_pending' => 'Geben wir nach dem internen Test bekannt', 'price_pending' => 'Geben wir zusammen mit dem Termin bekannt', 'schedule_pending' => 'Zweimal pro Woche, die Tage stehen noch nicht fest',
         'trial_pending' => 'Die Bedingungen der Probestunde geben wir zum Anmeldestart bekannt.', 'trial_approved' => 'Einstufungstest und Probestunde sind kostenlos. Die Probestunde dauert 30 Minuten, in einer Gruppe mit höchstens vier Personen.',
     ],
-    'menu' => ['courses' => 'Kurs START', 'program' => 'Programm', 'method' => 'So lernen wir', 'about' => 'Über Alona', 'prices' => 'Preis', 'faq' => 'Fragen', 'contacts' => 'Kontakt', 'saturday' => 'Treffen', 'trial' => 'Probestunde', 'diagnose' => 'Niveau testen'],
+    'menu' => ['goals' => 'Ihr Ziel', 'courses' => 'Kurs START', 'program' => 'Programm', 'method' => 'So lernen wir', 'about' => 'Über Alona', 'prices' => 'Preis', 'faq' => 'Fragen', 'contacts' => 'Kontakt', 'saturday' => 'Treffen', 'trial' => 'Probestunde', 'diagnose' => 'Niveau testen'],
     'offer' => [
         'title' => 'Kurs START', 'text' => 'Für Erwachsene, die schon Deutsch gelernt haben, aber im Gespräch ins Stocken geraten.',
         'facts' => [['Unterricht', '8 Termine zu je 60 Minuten'], ['Gruppe', 'Bis zu 4 Personen'], ['Ort', 'Online, direkt im Browser'], ['Wann', '{schedule}'], ['Erklärungen', 'Auf Russisch, gesprochen wird Deutsch'], ['Beginn', '{start}'], ['Preis', '{price}']],
@@ -86,7 +86,7 @@ return [
         'title' => 'Deutsch mit Alyona für Leben und Arbeit in Deutschland', 'description' => 'Live-Unterricht online mit Alona in einer Gruppe bis zu vier Personen: 8 Termine zu je 60 Minuten.',
         'hero' => ['title' => 'Deutsch mit Alyona für Leben und Arbeit in Deutschland', 'text' => '{teacher} unterrichtet Sie live in einer kleinen Gruppe. Mit ihr üben Sie Situationen, die Ihnen jeden Tag begegnen.',
             'proof' => ['8 Termine', 'bis zu 4 Personen', 'online'], 'link' => 'So läuft eine Stunde'],
-        'film' => ['sign' => '{teacher}', 'first' => 'Deutsch', 'name' => 'mit Alyona', 'text' => 'Kaffee, Wohnung, Zug, Arbeit: Darüber sprechen Sie bald selbst auf Deutsch. {teacher} unterrichtet live, mit höchstens vier Personen pro Gruppe.', 'listen' => 'Antippen und anhören', 'voice' => 'Computerstimme. Im Unterricht spricht Alona selbst.', 'who' => 'Ihre Lehrerin', 'stops' => [
+        'film' => ['sign' => '{teacher}', 'first' => 'Deutsch', 'name' => 'mit Alyona', 'text' => 'Alona Krokhmal unterrichtet selbst, live und online, in Gruppen mit höchstens vier Personen. Sie sprechen in jeder Stunde: beim Bäcker, beim Arzt, am Bahnhof, mit den Nachbarn.', 'listen' => 'Antippen und anhören', 'voice' => 'Computerstimme. Im Unterricht spricht Alona selbst.', 'who' => 'Ihre Lehrerin', 'stops' => [
             ['kaffee', 'Im Café', 'Einen Kaffee und ein Stück Kuchen, bitte.', 'So bestellen Sie.'],
             ['wohnung', 'Auf Wohnungssuche', 'Ist die Wohnung noch frei?', 'So fragen Sie am Telefon.'],
             ['bahn', 'Am Bahnhof', 'Von welchem Gleis fährt der Zug?', 'So fragen Sie nach dem Weg.'],
@@ -107,7 +107,7 @@ return [
                 [['Das macht 90 Cent. Schönen Tag noch!', '']],
             ]],
         'teacher' => ['title' => 'Alona unterrichtet Sie', 'role' => 'Deutschlehrerin', 'trytitle' => 'Probieren Sie, wie wir im Unterricht sprechen', 'trytext' => 'Ein kurzes Gespräch aus der Stunde „Einkaufen“. Im Live-Unterricht sprechen Sie es laut, und Alona hilft bei der Aussprache.', 'alt' => '{teacher}, Deutschlehrerin', 'link' => 'Mehr über Alona',
-            'text' => '{teacher} gibt Probestunden und Unterricht selbst, antwortet auf Hausaufgaben und entscheidet, was die Gruppe als Nächstes braucht.', 'more' => 'Fehler bespricht sie in Ruhe: Erst bringen Sie Ihren Gedanken zu Ende, dann verbessern Sie ihn gemeinsam.'],
+            'text' => '{teacher} gibt Probestunden und Unterricht selbst, antwortet auf Hausaufgaben und entscheidet, was die Gruppe als Nächstes braucht.', 'more' => 'Fehler bespricht sie in Ruhe: Erst bringen Sie Ihren Gedanken zu Ende, dann verbessern Sie ihn gemeinsam.', 'speaks' => 'Der Unterricht läuft auf Deutsch. Wenn etwas erklärt werden muss, wechselt Alona ins Russische oder Englische. Ukrainisch versteht sie.'],
         'say' => ['title' => 'Was Sie danach selbst sagen', 'text' => 'Jede Stunde endet mit einem Gespräch, das Sie noch in derselben Woche brauchen können.', 'link' => 'Alle acht Termine', 'items' => [
             ['Einen Termin absprechen', 'Passt Ihnen Dienstag um halb zehn?', ''],
             ['Einkaufen und bestellen', 'Ich hätte gern zwei Brötchen und einen Kaffee.', ''],
@@ -121,6 +121,20 @@ return [
         'lesson' => ['title' => 'So läuft eine Stunde', 'text' => '60 Minuten und fünf Schritte, hier am Thema „Einkaufen“.', 'link' => 'Mehr zur Methode'],
         'route' => ['title' => 'Wohin es gehen kann', 'text' => 'Anmelden können Sie sich zunächst nur für START. Die übrigen Stufen folgen, sobald Alona den Unterricht geprüft hat.', 'link' => 'Programm nach Stufen'],
         'faq' => ['title' => 'Häufige Fragen', 'link' => 'Alle Fragen', 'pick' => [[0, 0], [0, 1], [0, 2], [2, 2], [2, 0]]],
+    ],
+    'goals' => [
+        ['type' => 'head', 'title' => 'Wofür brauchen Sie Deutsch?', 'text' => 'Wählen Sie Ihr Ziel. Wir zeigen Ihnen, womit Sie anfangen. Erklärt wird auf Russisch, gesprochen wird Deutsch.'],
+        ['type' => 'goals', 'text' => 'Wählen Sie Ihr Ziel. Wir zeigen Ihnen, womit Sie anfangen.', 'labels' => ['Für wen', 'Das lernen Sie', 'Inhalt', 'Niveau', 'Wichtig'], 'first' => 'Erster Kurs der Schule', 'soon' => 'In Vorbereitung', 'check' => 'Niveau testen', 'topics' => 'Themen ansehen', 'link' => 'Alle Ziele im Detail',
+            // Code, name, promise, for whom, what is learnt, what is inside, level, note. A goal can be moved or taken out here.
+            'items' => [
+                ['talk', 'Ins Sprechen kommen', 'Sie haben Deutsch gelernt, aber im Gespräch fehlen die Worte.', 'Sie kennen die Grundlagen, können sich vorstellen und verstehen einfache Fragen.', 'Sich kennenlernen, einen Termin ausmachen, einkaufen, bestellen, nach dem Weg fragen.', 'Kurs START: 8 Termine zu je 60 Minuten, bis zu 4 Personen.', 'Schwaches A1', ''],
+                ['work', 'Arbeit', 'Arbeit finden und dort ohne Scheu sprechen.', 'Sie suchen Arbeit in Deutschland oder arbeiten schon und möchten die Kollegen verstehen.', 'Stellenanzeigen lesen, Lebenslauf und Bewerbung schreiben, im Vorstellungsgespräch antworten, eine Schicht übergeben, den Vertrag verstehen.', '38 Termine rund um die Arbeit auf verschiedenen Niveaus.', 'A1 bis B2', ''],
+                ['exam', 'Prüfung B1', 'Sich auf die Prüfung vorbereiten und wissen, was kommt.', 'Sie brauchen B1 für die Einbürgerung, den Daueraufenthalt oder eine Ausbildung, oder Sie möchten die Prüfung wiederholen.', 'Aufgaben verstehen, mit Notizen lesen und hören, in 30 Minuten einen Brief schreiben, im mündlichen Teil zu zweit planen.', '10 Termine, darunter eine vollständige Probeprüfung.', 'Sie sprechen schon ungefähr auf B1', 'Die Prüfung legen Sie in einem Prüfungszentrum ab, nicht bei uns. Wir versprechen kein Bestehen. Welches Zertifikat Sie brauchen, sagt Ihnen Ihre Behörde.'],
+                ['life', 'Wohnung, Arzt, Ämter', 'Die eigenen Angelegenheiten selbst regeln, ohne Dolmetscher.', 'Sie leben in Deutschland und möchten nicht mehr andere bitten, anzurufen oder einen Brief zu lesen.', 'Eine Wohnung mieten, einen Arzttermin machen, telefonieren, einen Brief vom Amt verstehen und beantworten.', '77 Termine zu Wohnen, Gesundheit, Telefonaten und Papieren.', 'A1 bis B1', 'Wir unterrichten Sprache und geben keine rechtlichen oder medizinischen Ratschläge.'],
+                ['school', 'Kind in der Schule', 'Die Schule verstehen und mit Lehrkräften sprechen.', 'Ihr Kind geht in die Kita oder in die Schule.', 'Briefe der Schule lesen, an Lehrkräfte schreiben, im Elterngespräch und am Elternabend sprechen.', '9 Termine für Eltern.', 'A2', ''],
+                ['study', 'Ausbildung und Abschluss', 'Einen Beruf lernen oder im eigenen weiterarbeiten.', 'Sie denken an eine Ausbildung, ein Studium oder die Anerkennung Ihres Abschlusses.', 'Einen Kurs auswählen, Anfrage und Motivationsschreiben verfassen, in der Beratung sprechen, eine Präsentation halten.', '21 Termine zu Lernen und Beruf.', 'B1 und B2', 'Den Abschluss erkennt die zuständige Stelle an, wir helfen bei der Sprache.'],
+                ['career', 'Karriere', 'Besprechungen, Verhandlungen und ein Team auf Deutsch führen.', 'Sie arbeiten schon auf Deutsch und möchten sicherer sprechen.', 'Verhandeln, über ein Projekt berichten, Feedback geben, Geschäftsbriefe schreiben.', '63 Termine zu Verhandlungen, Projekten, Führung und Korrespondenz.', 'B2 und C1', ''],
+            ]],
     ],
     'courses' => [
         ['type' => 'head', 'status' => true, 'title' => 'Kurs START: praktisches Deutsch', 'text' => 'Acht Live-Termine für Erwachsene mit schwachem A1. Wir frischen die Grundlagen auf und wenden sie sofort im Gespräch an.'],
@@ -157,7 +171,7 @@ return [
     'faq' => [['type' => 'head', 'title' => 'Fragen und Antworten', 'text' => 'Ihre Frage fehlt? Schreiben Sie uns.'], ['type' => 'faq']],
     'contacts' => [['type' => 'contacts', 'title' => 'Schreiben Sie uns', 'text' => 'Erzählen Sie kurz, wie gut Sie Deutsch sprechen und wo Sie es am meisten brauchen. Alona antwortet.', 'items' => [['WhatsApp', '{phone}', '{phonelink}'], ['E-Mail', '{email}', 'mailto:{email}'], ['Ort', 'Hamburg, Unterricht online', '']]]],
     'trial' => ['title' => 'Probestunde', 'text' => '30 Minuten in einer Gruppe mit höchstens vier Personen: Sie probieren Unterricht und Videoraum aus. Erzählen Sie kurz von sich, dann schlagen wir einen Termin vor.', 'text_closed' => 'Dies ist ein Test der Anmeldung. Bitte geben Sie erfundene Namen und Kontaktdaten an, echte Anfragen nehmen wir noch nicht an.',
-        'name' => 'Wie dürfen wir Sie ansprechen?', 'contact' => 'Telefon, WhatsApp oder E-Mail', 'contact_hint' => 'Wir melden uns dort, wo es Ihnen passt.', 'level' => 'Ihr Deutsch heute', 'goal' => 'Wofür brauchen Sie Deutsch?', 'goal_hint' => 'Freiwillig. Zum Beispiel: Arbeit, Arzt, Schule des Kindes.',
+        'name' => 'Wie dürfen wir Sie ansprechen?', 'contact' => 'Telefon, WhatsApp oder E-Mail', 'contact_hint' => 'Wir melden uns dort, wo es Ihnen passt.', 'level' => 'Ihr Deutsch heute', 'goal' => 'Wofür brauchen Sie Deutsch?', 'goal_hint' => 'Freiwillig. Hilft uns, passende Stunden zu finden.',
         'levels' => ['zero' => 'Ich fange bei null an', 'a1' => 'Grundkenntnisse, Sprechen fällt schwer', 'a2' => 'Im Alltag komme ich zurecht', 'unsure' => 'Weiß ich nicht'],
         'submit' => 'Anfrage senden', 'submit_closed' => 'Testanfrage senden', 'privacy' => 'Wir nutzen die Angaben nur, um Ihnen zu antworten. Mehr dazu:', 'choose' => 'Bitte wählen',
         'error' => 'Bitte prüfen Sie die markierten Felder.', 'error_name' => 'Schreiben Sie, wie wir Sie ansprechen dürfen.', 'error_contact' => 'Geben Sie Telefon oder E-Mail an, damit wir antworten können.', 'error_level' => 'Wählen Sie eine Antwort. „Weiß ich nicht“ ist auch in Ordnung.',

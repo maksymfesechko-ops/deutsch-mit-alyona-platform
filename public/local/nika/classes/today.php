@@ -42,6 +42,7 @@ class today {
         $next = $lessons ? reset($lessons) : null;
         return [
             'hello' => get_string('today_hello', 'local_nika', $USER->firstname),
+            'photo' => photo::of($next ? material::lesson_names($courseid)[$next->number] ?? '' : '', $next->number ?? 0),
             'next' => $next ? [
                 'when' => schedule::when((int) $next->timestart),
                 'name' => $next->number . '. ' . (material::lesson_names($courseid)[$next->number] ?? ''),

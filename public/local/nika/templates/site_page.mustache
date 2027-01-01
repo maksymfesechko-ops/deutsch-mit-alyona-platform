@@ -11,8 +11,9 @@
 }}
 {{#blocks}}
 {{#ishead}}
-<section class="page-head{{#scene}} has-scene{{/scene}}">{{#scene}}<img src="{{{base}}}/scene/{{scene}}.webp" alt="">{{/scene}}<div class="wrap">
+<section class="page-head"><div class="wrap">
     <div>{{#status}}<p class="status">{{status}}</p>{{/status}}<h1>{{title}}</h1><p class="lead">{{text}}</p></div>
+    {{#scene}}<img class="page-photo" src="{{{base}}}/photo/{{scene}}.webp" alt="">{{/scene}}
 </div></section>
 {{/ishead}}
 {{#isoffer}}
@@ -32,6 +33,16 @@
     <div class="classes" style="margin-top:0">{{#items}}<details><summary><h3>{{name}}</h3><span>{{text}}</span></summary><div><p class="de" lang="de">{{german}}</p>{{#translation}}<p>{{translation}}</p>{{/translation}}</div></details>{{/items}}</div>
 </div></section>
 {{/islessons}}
+{{#isgoals}}
+<section class="band"><div class="wrap goals">
+    {{#items}}<article id="{{id}}">
+        <img src="{{{base}}}/photo/{{photo}}-s.webp" loading="lazy" alt="">
+        <div><p class="status">{{status}}</p><h2>{{name}}</h2><p class="lead">{{promise}}</p>
+            <dl>{{#rows}}<div><dt>{{label}}</dt><dd>{{text}}</dd></div>{{/rows}}</dl>
+            {{#now}}<a class="btn" href="{{{buttonurl}}}">{{button}}</a>{{/now}}{{^now}}<a class="more" href="{{{buttonurl}}}">{{button}}</a>{{/now}}</div>
+    </article>{{/items}}
+</div></section>
+{{/isgoals}}
 {{#isroute}}
 <section class="band{{#tone}} band-{{tone}}{{/tone}}" id="route"><div class="wrap ask">
     <div><h2>{{title}}</h2><p class="lead">{{text}}</p></div>
@@ -59,10 +70,10 @@
 <section class="band{{#tone}} band-{{tone}}{{/tone}}"><div class="wrap lesson"><h2>{{title}}</h2><div class="prose">{{{html}}}</div></div></section>
 {{/istext}}
 {{#isteacher}}
-<section class="band her"><div class="wrap first">
-    <div class="prose"><p class="her-who">{{film.who}}</p><h1 class="sign">{{film.sign}}</h1><div class="prose" style="margin-top:1rem">{{{html}}}</div></div>
+<section class="band"><div class="wrap about">
+    <div class="prose"><h1>{{film.sign}}</h1>{{{html}}}<p>{{speaks}}</p></div>
     {{#teachers}}{{^brand}}{{> local_nika/teachers }}{{/brand}}{{/teachers}}
-    <img class="her-scene" src="{{{base}}}/scene/hero.webp" alt="">
+    <img class="city" src="{{{base}}}/photo/kanal.webp" alt="">
 </div></section>
 {{/isteacher}}
 {{#isfaq}}

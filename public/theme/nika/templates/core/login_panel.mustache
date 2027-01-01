@@ -7,7 +7,8 @@
     {}
 }}
 <div class="nika-login-panel">
-    <a href="{{{config.wwwroot}}}/?redirect=0"><img class="nika-wordmark" src="{{{config.wwwroot}}}/theme/nika/site/img/brand-light.svg" width="854" height="136" alt="Deutsch mit Alyona"></a>
+    <a href="{{{config.wwwroot}}}/?redirect=0"><img class="nika-wordmark" src="{{{config.wwwroot}}}/theme/nika/site/img/brand.svg" width="854" height="136" alt="Deutsch mit Alyona"></a>
     <p>{{#str}} login_text, theme_nika {{/str}}</p>
     {{#output.teacher_face}}<img class="face" src="{{{photo}}}" width="752" height="800" alt="{{name}}">{{/output.teacher_face}}
+    {{^output.teacher_face}}<img class="city" src="{{{config.wwwroot}}}/theme/nika/site/photo/u3.webp" alt="">{{/output.teacher_face}}
 </div>

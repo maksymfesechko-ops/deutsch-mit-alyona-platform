@@ -7,41 +7,45 @@
     {"hero": {"title": "German for life"}, "say": {"items": []}, "tour": {"tabs": []}, "lesson": {"steps": []}, "route": {"items": []}, "faq": {"items": []} }
 }}
 <div class="home">
-<div class="film">
-<section class="shot-hero"><picture><source media="(max-width: 47.99rem)" srcset="{{{base}}}/scene/heroM.webp"><img src="{{{base}}}/scene/hero.webp" width="2400" height="1350" fetchpriority="high" alt=""></picture>
-    <div class="wrap"><div>
+<section class="first-screen"><div class="wrap">
+    <div>
         <h1>{{film.first}} <span>{{film.name}}</span></h1>
         <p class="lead">{{film.text}}</p>
         <div class="act"><a class="btn" href="{{{trialurl}}}">{{cta}}</a><a class="more" href="#lesson">{{hero.link}}</a></div>
         <p class="act-note">{{ctanote}}</p>
-    </div></div>
-</section>
-{{#film.stops}}<section class="stop stop-{{id}}"><picture><source media="(max-width: 47.99rem)" srcset="{{{base}}}/scene/{{id}}M.webp"><img src="{{{base}}}/scene/{{id}}.webp" width="1920" height="1080" loading="lazy" alt=""></picture>
-    <div class="wrap"><div>
-        <h2>{{name}}</h2>
-        <p class="phrase" lang="de">{{german}}</p><p class="lead">{{text}}</p>
-        <button type="button" class="play" data-play="{{{base}}}/sound/{{id}}.mp3"><i></i>{{film.listen}}</button>
-        <p class="act-note">{{film.voice}}</p>
-    </div></div>
-</section>{{/film.stops}}
-<section class="stop stop-brot"><picture><source media="(max-width: 47.99rem)" srcset="{{{base}}}/scene/brotM.webp"><img src="{{{base}}}/scene/brot.webp" width="1920" height="1080" loading="lazy" alt=""></picture>
-    <div class="wrap">{{> theme_nika/talk }}</div>
-</section>
-</div>
+    </div>
+    {{#face}}<img class="photo" src="{{{photo}}}" width="752" height="800" fetchpriority="high" alt="{{teacher.alt}}">{{/face}}
+    {{^face}}<img class="photo city" src="{{{base}}}/photo/u3.webp" srcset="{{{base}}}/photo/u3-s.webp 800w, {{{base}}}/photo/u3.webp 1800w" sizes="(max-width: 60rem) 100vw, 50vw" fetchpriority="high" alt="">{{/face}}
+</div></section>
+
+<section class="band"><div class="wrap">
+    <h2>{{say.title}}</h2>
+    <div class="moments">{{#film.stops}}<figure><img src="{{{base}}}/photo/{{photo}}.webp" srcset="{{{base}}}/photo/{{photo}}-s.webp 800w, {{{base}}}/photo/{{photo}}.webp 1500w" sizes="(max-width: 48rem) 100vw, 40vw" loading="lazy" alt="{{name}}">
+        <figcaption><button type="button" class="play" data-play="{{{base}}}/sound/{{id}}.mp3" aria-label="{{film.listen}}: {{german}}"></button><b lang="de">{{german}}</b><span>{{text}}</span></figcaption></figure>{{/film.stops}}</div>
+    <p class="act-note">{{film.voice}}</p>
+</div></section>
+
+{{#goals}}<section class="band" id="goals"><div class="wrap ask">
+    <div><h2>{{title}}</h2><p class="lead">{{text}}</p><a class="more" href="{{{goalsurl}}}">{{link}}</a></div>
+    <ul class="goal-list">{{#items}}<li><a href="{{{goalsurl}}}#{{id}}"><b>{{name}}</b><span>{{promise}}</span><small>{{status}}</small></a></li>{{/items}}</ul>
+</div></section>{{/goals}}
+
+<section class="band"><div class="wrap shop">
+    <img src="{{{base}}}/photo/baeckerei.webp" loading="lazy" alt="">
+    {{> theme_nika/talk }}
+</div></section>
 
 <section class="band her" id="start"><div class="wrap">
-    {{#face}}<img class="her-photo" src="{{{photo}}}" width="752" height="800" loading="lazy" alt="{{teacher.alt}}">{{/face}}
     <div class="her-text">
-        <p class="her-who">{{film.who}}</p>
-        <h2 class="sign">{{film.sign}}</h2>
-        <p class="her-big">{{teacher.text}}</p><p>{{teacher.more}}</p>
+        <h2>{{teacher.title}}</h2>
+        <p>{{teacher.text}}</p><p>{{teacher.more}}</p><p>{{teacher.speaks}}</p>
         {{#teachers.one}}{{#qualification}}<p><strong>{{qualification}}</strong></p>{{/qualification}}{{#about}}<p>{{about}}</p>{{/about}}{{/teachers.one}}
         <a class="more" href="{{{pageurl.about}}}">{{teacher.link}}</a>
     </div>
     {{#offer}}{{> local_nika/offer }}{{/offer}}
 </div></section>
 
-<section class="band{{^face}} band-mist{{/face}}" id="platform"><div class="wrap">
+<section class="band" id="platform"><div class="wrap">
     <h2>{{tour.title}}</h2><p class="lead wide">{{tour.text}}</p>
     <div class="tour" data-tabs>
         <div class="tour-tabs" role="tablist" aria-label="{{tour.title}}">
@@ -62,12 +66,12 @@
     </div>
 </div></section>
 
-<section class="band{{#face}} band-mist{{/face}}" id="lesson"><div class="wrap lesson">
+<section class="band" id="lesson"><div class="wrap lesson">
     <div><h2>{{lesson.title}}</h2><p class="lead">{{lesson.text}}</p><a class="more" href="{{{pageurl.method}}}">{{lesson.link}}</a></div>
     <ol class="steps">{{#lesson.steps}}<li><h3>{{name}}</h3><p>{{text}}</p>{{#german}}<p class="says" lang="de">{{german}}</p>{{/german}}</li>{{/lesson.steps}}</ol>
 </div></section>
 
-<section class="band{{^face}} band-mist{{/face}}"><div class="wrap">
+<section class="band"><div class="wrap">
     <h2>{{route.title}}</h2><p class="lead">{{route.text}}</p>
     <ol class="route">{{#route.items}}<li class="n-{{nut}}{{#now}} is-now{{/now}}"><b>{{name}}</b><span>{{status}}</span></li>{{/route.items}}</ol>
     <a class="more" href="{{{pageurl.program}}}#route">{{route.link}}</a>

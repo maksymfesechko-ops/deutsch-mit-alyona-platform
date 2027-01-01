@@ -5,7 +5,7 @@
 
     Example context (json):
     {
-        "hello": "Hello, Oksana!", "classroomurl": "#", "scheduleurl": "#",
+        "hello": "Hello, Oksana!", "photo": "tee", "classroomurl": "#", "scheduleurl": "#",
         "next": {"when": "Tuesday, 9 February 2027, 19:00", "name": "1. Introductions", "who": ""},
         "items": [{"key": "continue", "label": "Continue", "text": "Lesson 1: phrases", "url": "#"}]
     }
@@ -13,15 +13,14 @@
 <div class="nika-today">
     <h1>{{hello}}</h1>
     {{^owner}}<section class="today-next">
-        <img class="today-table" src="{{{config.wwwroot}}}/theme/nika/site/scene/hero.webp" alt="">
-        {{#next}}
-        <p>{{#str}} classroom_next, local_nika {{/str}}<strong>{{when}}</strong><span>{{name}}{{#who}}, {{who}}{{/who}}</span>{{#face}}<span class="today-with"><img src="{{{photo}}}" width="56" height="56" alt="">{{#str}} today_with, local_nika, {{name}} {{/str}}</span>{{/face}}</p>
-        <a class="btn btn-cta" href="{{{classroomurl}}}">{{#str}} today_enter, local_nika {{/str}}</a>
-        {{/next}}
-        {{^next}}
-        <p>{{#str}} schedule_empty, local_nika {{/str}}</p>
-        <a class="btn btn-secondary" href="{{{scheduleurl}}}">{{#str}} schedule, local_nika {{/str}}</a>
-        {{/next}}
+        <img class="today-photo" src="{{{config.wwwroot}}}/theme/nika/site/photo/{{photo}}.webp" alt="">
+        <div>{{#next}}
+            <p>{{#str}} classroom_next, local_nika {{/str}}<strong>{{when}}</strong><span>{{name}}{{#who}}, {{who}}{{/who}}</span>{{#face}}<span class="today-with"><img src="{{{photo}}}" width="52" height="52" alt="">{{#str}} today_with, local_nika, {{name}} {{/str}}</span>{{/face}}</p>
+            <a class="btn btn-cta" href="{{{classroomurl}}}">{{#str}} today_enter, local_nika {{/str}}</a>
+        {{/next}}{{^next}}
+            <p>{{#str}} schedule_empty, local_nika {{/str}}</p>
+            <a class="btn btn-secondary" href="{{{scheduleurl}}}">{{#str}} schedule, local_nika {{/str}}</a>
+        {{/next}}</div>
     </section>{{/owner}}
     <ul class="today-items">{{#items}}<li class="is-{{key}}"><a href="{{{url}}}"><i aria-hidden="true"></i><b>{{label}}</b><span>{{text}}</span></a></li>{{/items}}</ul>
 </div>

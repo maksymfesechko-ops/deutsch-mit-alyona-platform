@@ -31,7 +31,7 @@ return [
         'start_pending' => 'To be announced after private testing', 'price_pending' => 'To be announced with the date', 'schedule_pending' => 'Twice a week, days to be confirmed',
         'trial_pending' => 'We will announce the demo lesson terms when booking opens.', 'trial_approved' => 'The level check and the demo lesson are free. The lesson takes 30 minutes, in a group of up to four people.',
     ],
-    'menu' => ['courses' => 'START course', 'program' => 'Programme', 'method' => 'How we learn', 'about' => 'About Alona', 'prices' => 'Price', 'faq' => 'Questions', 'contacts' => 'Contact', 'saturday' => 'Meetings', 'trial' => 'Demo lesson', 'diagnose' => 'Check your level'],
+    'menu' => ['goals' => 'Your goal', 'courses' => 'START course', 'program' => 'Programme', 'method' => 'How we learn', 'about' => 'About Alona', 'prices' => 'Price', 'faq' => 'Questions', 'contacts' => 'Contact', 'saturday' => 'Meetings', 'trial' => 'Demo lesson', 'diagnose' => 'Check your level'],
     'offer' => [
         'title' => 'START course', 'text' => 'For adults who have studied German before but get lost in conversation.',
         'facts' => [['Lessons', '8 lessons of 60 minutes'], ['Group', 'Up to 4 people'], ['Where', 'Online, in your browser'], ['When', '{schedule}'], ['Explanations', 'In Russian, we speak German'], ['Start', '{start}'], ['Price', '{price}']],
@@ -86,7 +86,7 @@ return [
         'title' => 'German with Alyona for life and work in Germany', 'description' => 'Live online lessons with Alona in a group of up to four: 8 lessons of 60 minutes.',
         'hero' => ['title' => 'German with Alyona for life and work in Germany', 'text' => '{teacher} teaches you live in a small group. With her you practise the situations you meet every day.',
             'proof' => ['8 lessons', 'up to 4 people', 'online'], 'link' => 'How a lesson works'],
-        'film' => ['sign' => '{teacher}', 'first' => 'German', 'name' => 'with Alyona', 'text' => 'Coffee, a flat, a train, a job: you will talk about all of it in German yourself. {teacher} teaches live, in groups of up to four people.', 'listen' => 'Tap to listen', 'voice' => 'Computer voice. In lessons Alona speaks herself.', 'who' => 'Your teacher', 'stops' => [
+        'film' => ['sign' => '{teacher}', 'first' => 'German', 'name' => 'with Alyona', 'text' => 'Alona Krokhmal teaches every lesson herself, live and online, in groups of up to four. You speak in each lesson: at the bakery, at the doctor’s, at the station, with your neighbours.', 'listen' => 'Tap to listen', 'voice' => 'Computer voice. In lessons Alona speaks herself.', 'who' => 'Your teacher', 'stops' => [
             ['kaffee', 'In a café', 'Einen Kaffee und ein Stück Kuchen, bitte.', 'A coffee and a piece of cake, please.'],
             ['wohnung', 'Looking for a flat', 'Ist die Wohnung noch frei?', 'Is the flat still available?'],
             ['bahn', 'At the station', 'Von welchem Gleis fährt der Zug?', 'Which platform does the train leave from?'],
@@ -107,7 +107,7 @@ return [
                 [['Das macht 90 Cent. Schönen Tag noch!', 'That is 90 cents. Have a nice day!']],
             ]],
         'teacher' => ['title' => 'Alona teaches every lesson', 'role' => 'German teacher', 'trytitle' => 'Try how we talk in a lesson', 'trytext' => 'A short conversation from the lesson “Shopping”. In the live lesson you say it out loud, and Alona helps with pronunciation.', 'alt' => '{teacher}, German teacher', 'link' => 'More about Alona',
-            'text' => '{teacher} gives the demo lessons and classes herself, answers homework and decides what the group needs next.', 'more' => 'She handles mistakes calmly: first you finish your thought, then you improve it together.'],
+            'text' => '{teacher} gives the demo lessons and classes herself, answers homework and decides what the group needs next.', 'more' => 'She handles mistakes calmly: first you finish your thought, then you improve it together.', 'speaks' => 'Lessons are in German. When something needs explaining, Alona switches to Russian or English. She understands Ukrainian.'],
         'say' => ['title' => 'What you will say on your own', 'text' => 'Every lesson ends with a conversation you can use the same week.', 'link' => 'All eight lessons', 'items' => [
             ['Arrange a time', 'Passt Ihnen Dienstag um halb zehn?', 'Does Tuesday at half past nine suit you?'],
             ['Buy and order', 'Ich hätte gern zwei Brötchen und einen Kaffee.', 'I would like two bread rolls and a coffee.'],
@@ -121,6 +121,20 @@ return [
         'lesson' => ['title' => 'How a lesson works', 'text' => '60 minutes and five steps, shown here with the topic “Shopping”.', 'link' => 'More about the method'],
         'route' => ['title' => 'Where you can go from here', 'text' => 'At first you will only be able to book START. The other stages follow once Alona has reviewed the lessons.', 'link' => 'Programme by stage'],
         'faq' => ['title' => 'Common questions', 'link' => 'All questions', 'pick' => [[0, 0], [0, 1], [0, 2], [2, 2], [2, 0]]],
+    ],
+    'goals' => [
+        ['type' => 'head', 'title' => 'What do you need German for?', 'text' => 'Choose your goal. We will show you where to start. Explanations are in Russian, in class we speak German.'],
+        ['type' => 'goals', 'text' => 'Choose your goal. We will show you where to start.', 'labels' => ['Who it is for', 'What you learn', 'What is inside', 'Level', 'Please note'], 'first' => 'The school’s first course', 'soon' => 'In preparation', 'check' => 'Check your level', 'topics' => 'See the topics', 'link' => 'All goals in detail',
+            // Code, name, promise, for whom, what is learnt, what is inside, level, note. A goal can be moved or taken out here.
+            'items' => [
+                ['talk', 'Start speaking', 'You have studied German but get lost in conversation.', 'You know the basics, can introduce yourself and understand simple questions.', 'Meet people, agree on a time, buy what you need, order, ask the way.', 'The START course: 8 lessons of 60 minutes, up to 4 people.', 'Early A1', ''],
+                ['work', 'Work', 'Find a job and speak with ease there.', 'You are looking for work in Germany, or already have a job and want to understand your colleagues.', 'Read job ads, write a CV and an application, answer in an interview, hand over a shift, make sense of a contract.', '38 lessons about work at different levels.', 'A1 to B2', ''],
+                ['exam', 'B1 exam', 'Prepare for the exam and know what to expect.', 'You need B1 for citizenship, permanent residence or training, or you want to retake the exam.', 'Understand the tasks, read and listen with notes, write a letter in 30 minutes, plan together in the speaking part.', '10 lessons, including one full practice exam.', 'You already speak at about B1', 'You take the exam at an exam centre, not with us. We do not promise a pass. Ask your authority which certificate you need.'],
+                ['life', 'Home, doctor, offices', 'Handle your own affairs without an interpreter.', 'You live in Germany and are tired of asking others to call or read a letter for you.', 'Rent a flat, make a doctor’s appointment, phone, understand a letter from an office and reply.', '77 lessons on housing, health, phone calls and paperwork.', 'A1 to B1', 'We teach the language and give no legal or medical advice.'],
+                ['school', 'Child at school', 'Understand the school and talk to the teacher.', 'Your child goes to kindergarten or school.', 'Read letters from school, write to a teacher, speak at a meeting and at a parents’ evening.', '9 lessons for parents.', 'A2', ''],
+                ['study', 'Training and diplomas', 'Learn a profession or carry on with your own.', 'You are thinking about an Ausbildung, a degree or having your diploma recognised.', 'Choose a course, write an enquiry and a motivation letter, speak at an advice session, give a presentation.', '21 lessons about study and profession.', 'B1 and B2', 'The authority recognises the diploma, we help with the language.'],
+                ['career', 'Career', 'Lead meetings, negotiations and a team in German.', 'You already work in German and want to speak with more confidence.', 'Negotiate, report on a project, give feedback, write business letters.', '63 lessons on negotiations, projects, leadership and letters.', 'B2 and C1', ''],
+            ]],
     ],
     'courses' => [
         ['type' => 'head', 'status' => true, 'title' => 'START course: practical German', 'text' => 'Eight live lessons for adults with a weak A1. We rebuild the basics and use them in conversation straight away.'],
@@ -157,7 +171,7 @@ return [
     'faq' => [['type' => 'head', 'title' => 'Questions and answers', 'text' => 'Yours is missing? Write to us.'], ['type' => 'faq']],
     'contacts' => [['type' => 'contacts', 'title' => 'Write to us', 'text' => 'Tell us briefly what your level is and where you need German most. Alona answers.', 'items' => [['WhatsApp', '{phone}', '{phonelink}'], ['Email', '{email}', 'mailto:{email}'], ['Where we are', 'Hamburg, lessons online', '']]]],
     'trial' => ['title' => 'Demo lesson', 'text' => '30 minutes in a group of up to four people: you try the lesson and the video classroom. Tell us a little about yourself and we will suggest a time.', 'text_closed' => 'This is a test of the booking form. Please enter a made-up name and contact: we are not taking real requests yet.',
-        'name' => 'What should we call you?', 'contact' => 'Phone, WhatsApp or email', 'contact_hint' => 'We will write wherever suits you.', 'level' => 'Your German now', 'goal' => 'Where do you need German?', 'goal_hint' => 'Optional. For example: work, doctor, your child’s school.',
+        'name' => 'What should we call you?', 'contact' => 'Phone, WhatsApp or email', 'contact_hint' => 'We will write wherever suits you.', 'level' => 'Your German now', 'goal' => 'What do you need German for?', 'goal_hint' => 'Optional. It helps us find the right lessons.',
         'levels' => ['zero' => 'Starting from zero', 'a1' => 'I know the basics but struggle to speak', 'a2' => 'I manage everyday topics', 'unsure' => 'I do not know'],
         'submit' => 'Send request', 'submit_closed' => 'Send test request', 'privacy' => 'We use this only to answer your request. More:', 'choose' => 'Choose',
         'error' => 'Please check the marked fields.', 'error_name' => 'Tell us what to call you.', 'error_contact' => 'Give a phone number or email so that we can answer.', 'error_level' => 'Choose an answer. “I do not know” is fine too.',

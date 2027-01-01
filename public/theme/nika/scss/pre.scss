@@ -10,11 +10,11 @@ $input-border-color: $nk-field;
 $card-border-color: $nk-line;
 $text-muted: $nk-muted;
 $font-family-sans-serif: $nk-font;
-$headings-font-weight: 650;
-$headings-color: $nk-navy;
-$border-radius: .625rem;
-$border-radius-sm: .5rem;
-$border-radius-lg: .875rem;
+$headings-font-weight: 600;
+$headings-color: $nk-ink;
+$border-radius: .25rem;
+$border-radius-sm: .25rem;
+$border-radius-lg: .25rem;
 
 // In rem, so that the column grows with the text on big monitors.
 $course-content-maxwidth: 52rem;

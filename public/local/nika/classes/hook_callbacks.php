@@ -44,6 +44,22 @@ class hook_callbacks {
     }
 
     /**
+     * The photograph above the situation of a lesson, chosen by the theme.
+     *
+     * @param \core\hook\output\before_standard_head_html_generation $hook
+     */
+    public static function add_photo(\core\hook\output\before_standard_head_html_generation $hook): void {
+        global $PAGE;
+        if ($PAGE->pagetype !== 'mod-page-view' || !$PAGE->cm) {
+            return;
+        }
+        $section = $PAGE->cm->get_section_info();
+        $name = photo::of((string) $section->name, (int) $section->sectionnum);
+        $hook->add_html('<style>:root { --lesson-photo-box: block; --lesson-photo: url("' . photo::url($name) . '"); }'
+            . ' @media (max-width: 600px) { :root { --lesson-photo: url("' . photo::url($name, true) . '"); } }</style>');
+    }
+
+    /**
      * Add the pages of the school to the main menu, for each role only its own.
      *
      * @param \core\hook\navigation\primary_extend $hook

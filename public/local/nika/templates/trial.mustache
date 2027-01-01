@@ -30,7 +30,7 @@
             <select id="f-level" name="level" required{{#errors.level}} aria-invalid="true" aria-describedby="e-level"{{/errors.level}}><option value="">{{texts.choose}}</option>{{#levels}}<option value="{{key}}"{{#selected}} selected{{/selected}}>{{name}}</option>{{/levels}}</select>
             {{#errors.level}}<p class="bad" id="e-level">{{errors.level}}</p>{{/errors.level}}</div>
         <div class="field"><label for="f-goal">{{texts.goal}}</label>
-            <textarea id="f-goal" name="goal" rows="3" maxlength="1000" aria-describedby="h-goal">{{values.goal}}</textarea><small id="h-goal">{{texts.goal_hint}}</small></div>
+            <select id="f-goal" name="goal" aria-describedby="h-goal"><option value="">{{texts.choose}}</option>{{#goals}}<option{{#selected}} selected{{/selected}}>{{name}}</option>{{/goals}}</select><small id="h-goal">{{texts.goal_hint}}</small></div>
         <div class="field"><label for="f-source">{{#str}} source_ask, local_nika {{/str}}</label>
             <select id="f-source" name="source"><option value="">{{#str}} source_none, local_nika {{/str}}</option>{{#sources}}<option value="{{key}}"{{#selected}} selected{{/selected}}>{{name}}</option>{{/sources}}</select></div>
         <div class="trap" aria-hidden="true"><label>Website <input name="website" tabindex="-1" autocomplete="off"></label></div>
