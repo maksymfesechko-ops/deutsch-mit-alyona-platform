@@ -164,7 +164,7 @@ class cards {
         }
         $own = implode('', array_map(
             fn($lang) => "<span lang=\"$lang\" class=\"multilang\">" . get_string_manager()->get_string('progress_was', 'local_nika', null, $lang) . '</span>',
-            array_keys(site::languages()),
+            array_keys(site::LANGUAGES),
         ));
         return "<p>$own: " . self::html($qa, $question, $question->answers[$chosen]) . "</p><p>$why</p>";
     }
