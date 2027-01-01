@@ -225,5 +225,17 @@ function xmldb_local_nika_upgrade($oldversion) {
         upgrade_plugin_savepoint(true, 2027010230, 'local', 'nika');
     }
 
+    if ($oldversion < 2027010240) {
+        foreach (['local_nika_request', 'local_nika_demo'] as $name) {
+            $table = new xmldb_table($name);
+            $field = new xmldb_field('test', XMLDB_TYPE_INTEGER, '1', null, XMLDB_NOTNULL, null, 0);
+            if (!$dbman->field_exists($table, $field)) {
+                $dbman->add_field($table, $field);
+                $DB->set_field($name, 'test', (int) \local_nika\ledger::is_test());
+            }
+        }
+        upgrade_plugin_savepoint(true, 2027010240, 'local', 'nika');
+    }
+
     return true;
 }

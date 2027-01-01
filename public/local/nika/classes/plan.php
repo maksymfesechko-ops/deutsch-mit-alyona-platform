@@ -47,8 +47,8 @@ class plan {
             [$test],
         );
         $adminrate = $params['admin_by_teacher'] ? $params['rate'] : $params['admin_rate'];
-        $demos = $DB->count_records('local_nika_demo', ['status' => 'held']);
-        $requests = $DB->count_records('local_nika_request');
+        $demos = $DB->count_records('local_nika_demo', ['status' => 'held', 'test' => $test]);
+        $requests = $DB->count_records('local_nika_request', ['test' => $test]);
         $acquisition = self::spent('acquisition') + (int) round(100 * (
             $demos * $params['demo_min'] / 60 * $params['rate'] + $requests * $params['lead_min'] / 60 * $adminrate
         ));
@@ -96,7 +96,7 @@ class plan {
             [$test],
         );
         $has = fn(string $type) => "EXISTS (SELECT 1 FROM {local_nika_entry} e WHERE e.orderid = o.id AND e.type = '$type')";
-        $requests = fn(string $where) => $DB->count_records_select('local_nika_request', $where);
+        $requests = fn(string $where) => $DB->count_records_select('local_nika_request', "test = ? AND $where", [$test]);
         $steps = [
             'contact' => $requests('1 = 1'),
             'diagnostic' => $requests('score >= 0'),

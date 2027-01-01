@@ -540,6 +540,42 @@ const U = process.env.SITE || 'http://localhost:8080',
         assert(!m.url().endsWith('order=' + id));
         assert.match(await m.innerText('.nk-lead'), /0 из 8/);
     });
+    await step('29а следующий модуль: оплата, расписание, урок ученика, доход', async () => {
+        if (!process.env.MOODLE) return 'пропущено, нужен доступ к серверу';
+        const next = m.url();
+        await m.locator('summary', {hasText: 'Записать оплату'}).click();
+        await m.fill('details[open] [name=amount]', '139');
+        await m.fill('details[open] [name=reference]', 'N' + stamp);
+        await m.click('details[open] button');
+        await ok(m);
+        // The teacher is led to the new group.
+        await a.goto('/my/courses.php');
+        await a.locator('li', {hasText: 'Назначить уроки группе'}).filter({hasText: 'START 2'}).locator('a').click();
+        await a.selectOption('[name=who]', {label: 'START 2 (START 1)'});
+        const day = new Date(Date.now() + 40 * 864e5).toISOString().slice(0, 10);
+        await a.fill('#add [name=start]', day + 'T12:00');
+        await a.check('#add [name=force]');
+        await a.click('#add button');
+        await ok(a);
+        const id = require('child_process').execFileSync('php', [__dirname + '/nextlesson.php']).toString().match(/LESSON=(\d+)/)[1];
+        const s = await tab({width: 390, height: 844});
+        await login(s, 'schueler');
+        await s.goto('/my/courses.php');
+        await s.locator('.today-next a').click();
+        await s.waitForSelector('[data-action=join]');
+        assert.match(await s.innerText('body'), /START 2/);
+        await s.close();
+        await a.goto('/local/nika/students.php');
+        await a.locator('.nk-tabs a', {hasText: 'START 2'}).click();
+        await a.locator('.nk-todo a').first().click();
+        assert(a.url().includes('id=' + id));
+        await a.locator('.dk-person', {hasText: 'Оксана'}).locator('select').selectOption('present');
+        await a.click('.nk-form button[type=submit]');
+        await ok(a);
+        await m.goto(next);
+        assert.match(await m.innerText('.nk-lead'), /1 из 8/);
+        assert.match(await m.innerText('.nk-figures'), /17,38.€/);
+    });
     await step('30 администратор: заявки и уроки видны, утвердить нельзя', async () => {
         const v = await tab({width: 1366, height: 768});
         await login(v, 'verwaltung');

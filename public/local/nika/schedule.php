@@ -82,6 +82,7 @@ $monday = strtotime('monday 12:00');
 echo $OUTPUT->header();
 echo $OUTPUT->render_from_template('local_nika/schedule', [
     'teacher' => $teacher,
+    'courses' => $teacher ? local_nika\output_page::courses(new core\url('/local/nika/schedule.php'), 'id', (int) $course->id) : [],
     'action' => $PAGE->url->out(false),
     'sesskey' => sesskey(),
     'upcoming' => array_values(array_map(fn($lesson) => [

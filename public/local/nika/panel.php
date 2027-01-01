@@ -36,7 +36,7 @@ $groups = cohort::all($courseid);
 $seats = array_sum(array_column($groups, 'seats'));
 $taken = array_sum(array_column($groups, 'taken'));
 $sources = [];
-foreach ($DB->get_records_sql_menu("SELECT source, COUNT(*) FROM {local_nika_request} GROUP BY source ORDER BY COUNT(*) DESC") as $source => $count) {
+foreach ($DB->get_records_sql_menu("SELECT source, COUNT(*) FROM {local_nika_request} WHERE test = ? GROUP BY source ORDER BY COUNT(*) DESC", [(int) ledger::is_test()]) as $source => $count) {
     $sources[get_string($source === '' ? 'control_nodata' : "source_$source", 'local_nika')] = (int) $count;
 }
 $bars = fn(array $counts) => array_map(fn($name, $count) => [

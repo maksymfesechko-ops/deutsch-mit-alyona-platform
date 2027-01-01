@@ -23,7 +23,9 @@ class orders {
     /**
      * Take a seat, or a place on the waiting list when the group is full.
      *
-     * @param int $groupid
+     * A renewal leads into the next module: the order belongs to the group there, and the student joins the course.
+     *
+     * @param int $groupid for a renewal the group of the package that ends
      * @param array $person userid or requestid
      * @param array $terms optional discount in cents, discountreason, previousid
      * @return stdClass the order
@@ -57,8 +59,18 @@ class orders {
             }
         } else if ($DB->record_exists_select('local_nika_order', "previousid = ? AND status <> 'cancelled'", [$renews])) {
             throw new moodle_exception('order_renewed', 'local_nika');
-        } else if (!admission::allows((int) $DB->get_field('groups', 'courseid', ['id' => $groupid]), (int) ($person['userid'] ?? 0))) {
-            throw new moodle_exception('order_noadmission', 'local_nika');
+        } else {
+            $previous = self::get($renews);
+            if ($previous->groupid != $groupid || !$previous->userid || $previous->userid != ($person['userid'] ?? 0)) {
+                throw new \coding_exception('The renewal belongs to somebody else');
+            }
+            $courseid = (int) $DB->get_field('groups', 'courseid', ['id' => $groupid], MUST_EXIST);
+            if (!admission::allows($courseid, (int) $previous->userid)) {
+                throw new moodle_exception('order_noadmission', 'local_nika');
+            }
+            $nextid = course_pack::next($courseid) ?: throw new moodle_exception('order_nonext', 'local_nika');
+            $groupid = cohort::following($cohort, $nextid);
+            $cohort = self::lock($groupid);
         }
         $order = (object) ($where + [
             'number' => 'tmp' . random_string(12),
@@ -68,8 +80,7 @@ class orders {
             'amount' => $price - $discount,
             'discount' => $discount,
             'discountreason' => $terms['discountreason'] ?? '',
-            // A student who renews keeps the seat they already have.
-            'status' => $renews || self::taken($groupid) < $cohort->seats ? 'accepted' : 'waiting',
+            'status' => self::taken($groupid) < $cohort->seats ? 'accepted' : 'waiting',
             'test' => (int) ledger::is_test(),
             'timecreated' => time(),
             'timemodified' => time(),
@@ -80,6 +91,7 @@ class orders {
         audit::log('order', $order->id, '', $order->status);
         if ($order->status === 'accepted') {
             self::book_order($order);
+            self::join($order);
         }
         $transaction->allow_commit();
         return self::get($order->id);
@@ -247,6 +259,7 @@ class orders {
             audit::log('order', $order->id, (string) $keep, (string) ($keep - $lessons), $reason);
             if ($lessons === $open) {
                 self::set_status($order, 'cancelled', $reason);
+                self::leave($order);
             }
             return $value - $unpaid;
         });
@@ -285,7 +298,8 @@ class orders {
     }
 
     /**
-     * Whether a student may come to the next lesson. The rule applies only after the owners have switched it on.
+     * Whether a student may come to the next lesson. Who has no lessons left in the package stays out.
+     * That the lessons are paid is asked only after the owners have switched this rule on.
      *
      * @param int $userid
      * @param int $groupid
@@ -293,10 +307,12 @@ class orders {
      */
     public static function may_attend(int $userid, int $groupid): bool {
         global $DB;
+        $orders = $DB->get_records('local_nika_order', ['userid' => $userid, 'groupid' => $groupid]);
+        $open = array_filter($orders, fn($order) => $order->status === 'accepted');
         if (!get_config('local_nika', 'requirepayment')) {
-            return true;
+            return $open || !$orders;
         }
-        $orders = $DB->get_records('local_nika_order', ['userid' => $userid, 'groupid' => $groupid, 'status' => 'accepted']);
+        $orders = $open;
         foreach ($orders as $order) {
             $given = count(self::given($order));
             $balance = ledger::balances($order->id, (bool) $order->test);
@@ -388,6 +404,7 @@ class orders {
         }
         self::set_status($order, 'accepted');
         self::book_order($order);
+        self::join($order);
         // The invitation starts to count now.
         $DB->set_field('local_nika_request', 'timeinvited', time(), ['id' => $order->requestid]);
         $transaction->allow_commit();
@@ -425,6 +442,41 @@ class orders {
     private static function rounds(stdClass $order, int $lessonid): int {
         global $DB;
         return $DB->count_records('local_nika_entry', ['orderid' => $order->id, 'type' => 'lesson', 'lessonid' => $lessonid]);
+    }
+
+    /**
+     * Put the student into the course and the group of an order. Somebody without a login joins when they make one.
+     *
+     * @param stdClass $order
+     */
+    private static function join(stdClass $order): void {
+        global $CFG, $DB;
+        if (empty($order->userid)) {
+            return;
+        }
+        require_once("$CFG->dirroot/group/lib.php");
+        $courseid = (int) $DB->get_field('groups', 'courseid', ['id' => $order->groupid], MUST_EXIST);
+        if (!is_enrolled(\context_course::instance($courseid), $order->userid, '', true)) {
+            $instance = $DB->get_record('enrol', ['courseid' => $courseid, 'enrol' => 'manual'], '*', MUST_EXIST);
+            $role = $DB->get_field('role', 'id', ['shortname' => 'student'], MUST_EXIST);
+            enrol_get_plugin('manual')->enrol_user($instance, $order->userid, $role, 0, 0, ENROL_USER_ACTIVE);
+        }
+        groups_add_member($order->groupid, $order->userid);
+    }
+
+    /**
+     * Take the person out of the group when nothing keeps them there. The course stays open, with the results of the person.
+     *
+     * @param stdClass $order
+     */
+    private static function leave(stdClass $order): void {
+        global $CFG, $DB;
+        $select = "userid = ? AND groupid = ? AND status IN ('accepted', 'finished')";
+        if (empty($order->userid) || $DB->record_exists_select('local_nika_order', $select, [$order->userid, $order->groupid])) {
+            return;
+        }
+        require_once("$CFG->dirroot/group/lib.php");
+        groups_remove_member($order->groupid, $order->userid);
     }
 
     /**

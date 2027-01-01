@@ -45,6 +45,32 @@ class output_page {
     }
 
     /**
+     * Links to the same page for the other courses of a teacher: those with groups, and the ones that follow them.
+     *
+     * @param \core\url $page
+     * @param string $field name of the parameter with the course
+     * @param int $courseid the course that is shown
+     * @return array[] empty when there is only one
+     */
+    public static function courses(\core\url $page, string $field, int $courseid): array {
+        global $DB;
+        $courses = classroom::teaching();
+        foreach ([...array_keys($courses), $courseid] as $id) {
+            foreach ([$id, course_pack::next($id)] as $one) {
+                if ($one && !isset($courses[$one]) && has_capability('local/nika:teach', \context_course::instance($one))) {
+                    $courses[$one] = $DB->get_field('course', 'shortname', ['id' => $one]);
+                }
+            }
+        }
+        ksort($courses);
+        return count($courses) < 2 ? [] : array_map(fn($id, $name) => [
+            'name' => format_string($name),
+            'url' => (new \core\url($page, [$field => $id]))->out(false),
+            'current' => $id === $courseid,
+        ], array_keys($courses), $courses);
+    }
+
+    /**
      * Do what a form asks for and go back. A refusal is shown as a message, nothing has been changed then.
      *
      * @param callable $action

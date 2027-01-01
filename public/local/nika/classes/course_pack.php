@@ -45,6 +45,21 @@ class course_pack {
     }
 
     /**
+     * The course that follows: START 2 after START, START 3 after START 2.
+     *
+     * @param int $courseid
+     * @return int 0 when nothing follows
+     */
+    public static function next(int $courseid): int {
+        global $DB;
+        $name = (string) $DB->get_field('course', 'shortname', ['id' => $courseid]);
+        if (!preg_match('/^' . self::COURSE . '(?: (\d+))?$/', $name, $match)) {
+            return 0;
+        }
+        return (int) $DB->get_field('course', 'id', ['shortname' => self::COURSE . ' ' . ((int) ($match[1] ?? 1) + 1)]);
+    }
+
+    /**
      * Where the lessons are: the real ones when they are installed, otherwise the sample from the open repository.
      *
      * @return string

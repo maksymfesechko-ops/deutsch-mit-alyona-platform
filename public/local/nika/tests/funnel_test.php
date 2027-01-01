@@ -97,6 +97,7 @@ final class funnel_test extends \advanced_testcase {
         $this->assertFalse(offer::is_approved(), 'A new price waits for a new confirmation');
         $this->assertEquals(135, economy::params()['price_new']);
         $this->assertEquals(12900, orders::get($order->id)->amount, 'An order keeps its price');
+        $this->getDataGenerator()->create_course(['shortname' => course_pack::COURSE . ' 2']);
         admission::decide((int) $this->course->id, (int) $student->id, 'yes', '');
         $this->assertEquals(13900, orders::place($this->groupid, ['userid' => $student->id], ['previousid' => $order->id])->amount);
         $this->assertSame('product_wrong', $this->refusal(fn() => product::save(product::START, ['price' => -1])));
@@ -151,6 +152,65 @@ final class funnel_test extends \advanced_testcase {
         $expected = (int) round(100 * ($params['demo_min'] / 60 * $params['rate'] + 5 * $params['lead_min'] / 60 * $params['admin_rate']));
         $this->assertSame($expected, plan::facts()['acquisition']);
         $this->assertNull(plan::facts()['cac']);
+    }
+
+    /**
+     * Who does not come after all gives back the seat in the demonstration and in the group.
+     */
+    public function test_refusal_frees_seats(): void {
+        global $DB;
+        [$first, $second, $third] = $this->requests(3);
+        $again = fn($person) => $DB->get_record('local_nika_request', ['id' => $person->id]);
+        $id = demo::add(time() + DAYSECS, 1, true);
+        request::update($first, 'new', $id);
+        request::update($again($first), 'declined', $id);
+        request::update($second, 'new', $id);
+        $this->assertSame('scheduled', $again($second)->status);
+
+        request::update($third, 'student', 0, $this->groupid);
+        $order = request::order($again($third));
+        $this->assertSame(1, orders::taken($this->groupid));
+        request::update($again($third), 'declined', 0);
+        $this->assertSame('cancelled', orders::get($order->id)->status);
+        $this->assertSame(0, orders::taken($this->groupid));
+
+        // Where money has come in, a person decides first.
+        request::update($again($third), 'student', 0, $this->groupid);
+        orders::pay(request::order($again($third)), 1000, 'REF-1');
+        $this->assertSame('request_hasorder', $this->refusal(fn() => request::update($again($third), 'declined', 0)));
+        $this->assertSame('student', $again($third)->status);
+    }
+
+    /**
+     * Saving a request once more renews a link that has run out, and old requests go in the end.
+     */
+    public function test_old_requests(): void {
+        global $DB;
+        [$student, $attended, $new] = $this->requests(3);
+        $again = fn($person) => $DB->get_record('local_nika_request', ['id' => $person->id]);
+        request::update($student, 'student', 0, $this->groupid);
+        $DB->set_field('local_nika_request', 'timeinvited', time() - 20 * DAYSECS, ['id' => $student->id]);
+        $this->assertFalse(request::is_invited($again($student)));
+        request::update($again($student), 'student', 0);
+        $this->assertTrue(request::is_invited($again($student)));
+
+        set_config('keepdays', 100, 'local_nika');
+        $DB->set_field('local_nika_request', 'timemodified', time() - 101 * DAYSECS);
+        $DB->set_field('local_nika_request', 'status', 'attended', ['id' => $attended->id]);
+        request::delete_old();
+        $this->assertEquals([$new->id], $DB->get_fieldset('local_nika_request', 'id'));
+    }
+
+    /**
+     * People from the trial run do not count in the figures of the open school.
+     */
+    public function test_trial_people_stay_apart(): void {
+        global $DB;
+        $this->requests(2);
+        $this->assertSame(2, array_values(plan::funnel())[0]);
+        $DB->set_field('local_nika_request', 'test', (int) !ledger::is_test());
+        $this->assertSame(0, array_values(plan::funnel())[0]);
+        $this->assertSame(0, plan::facts()['acquisition']);
     }
 
     public function test_answers_in_four_languages(): void {

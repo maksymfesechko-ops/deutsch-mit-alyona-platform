@@ -152,23 +152,48 @@ class classroom {
     }
 
     /**
-     * Course of the current user: the first one of a teacher, the latest one of a student who has gone on.
-     * An administrator takes part in no course and sees the first one of the school.
+     * Course of the current user: where their next live lesson is. Without one it is the first course of a teacher and the latest
+     * one of a student. An administrator takes part in no course and sees the first one of the school.
      *
      * @return int 0 for none
      */
     public static function my_course(): int {
-        global $DB;
+        global $DB, $USER;
         $courseids = array_keys(enrol_get_my_courses());
         sort($courseids);
         $courseid = (int) reset($courseids);
-        if (count($courseids) > 1 && !has_capability('local/nika:teach', \context_course::instance($courseid))) {
-            $courseid = (int) end($courseids);
+        if (count($courseids) > 1) {
+            $teacher = has_capability('local/nika:teach', \context_course::instance($courseid));
+            [$in, $params] = $DB->get_in_or_equal($courseids, SQL_PARAMS_NAMED);
+            $mine = '(l.studentid = :userid OR EXISTS (SELECT 1 FROM {groups_members} m WHERE m.groupid = l.groupid AND m.userid = :memberid))';
+            $next = $DB->get_records_sql(
+                "SELECT l.id, l.courseid FROM {local_nika_lesson} l WHERE l.courseid $in AND l.status = 'planned' AND l.timestart > :time"
+                    . ($teacher ? '' : " AND $mine") . ' ORDER BY l.timestart, l.id',
+                $params + ['time' => time() - schedule::RUNNING] + ($teacher ? [] : ['userid' => $USER->id, 'memberid' => $USER->id]),
+                0,
+                1,
+            );
+            $courseid = (int) ($next ? reset($next)->courseid : ($teacher ? $courseid : end($courseids)));
         }
         if (!$courseid && ($school = (int) $DB->get_field('course', 'id', ['shortname' => course_pack::COURSE]))) {
             $courseid = has_capability('local/nika:teach', \context_course::instance($school)) ? $school : 0;
         }
         return $courseid;
+    }
+
+    /**
+     * Courses with groups in which the current user teaches, and the first course of the school.
+     *
+     * @return string[] short names by course id
+     */
+    public static function teaching(): array {
+        global $DB;
+        $courses = $DB->get_records_sql_menu(
+            'SELECT c.id, c.shortname FROM {course} c
+              WHERE c.shortname = ? OR EXISTS (SELECT 1 FROM {groups} g JOIN {local_nika_cohort} k ON k.groupid = g.id WHERE g.courseid = c.id) ORDER BY c.id',
+            [course_pack::COURSE],
+        );
+        return array_filter($courses, fn($id) => has_capability('local/nika:teach', \context_course::instance($id)), ARRAY_FILTER_USE_KEY);
     }
 
     /**

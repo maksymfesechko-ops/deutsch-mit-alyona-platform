@@ -53,7 +53,7 @@ foreach (cohort::all($courseid) as $group) {
         }
         $rows[] = [
             'name' => $name,
-            'url' => (new core\url('/local/nika/progress.php', ['user' => $id]))->out(false),
+            'url' => (new core\url('/local/nika/progress.php', ['user' => $id, 'course' => $courseid]))->out(false),
             'attendance' => "$figures->present / $figures->lessons",
             'steps' => $figures->steps ? round($figures->stepsdone / $figures->steps * 100) . ' %' : '',
             'homework' => $figures->homework,
@@ -71,6 +71,7 @@ foreach (cohort::all($courseid) as $group) {
 }
 
 output_page::show('students', [
+    'courses' => output_page::courses(new core\url('/local/nika/students.php'), 'course', $courseid),
     'groups' => $groups,
     'torecord' => array_values(array_map(fn($lesson) => [
         'name' => output_page::time($lesson->timestart) . ". $lesson->number. " . ($names[$lesson->number] ?? ''),
