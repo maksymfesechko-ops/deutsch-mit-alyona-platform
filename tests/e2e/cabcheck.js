@@ -17,6 +17,7 @@ const R = {
         L + 'schedule.php',
         L + 'trainer.php',
         L + 'progress.php',
+        L + 'cards.php',
         L + 'classroom.php',
         L + 'training.php?topic=artikel',
         L + 'diagnose.php',
