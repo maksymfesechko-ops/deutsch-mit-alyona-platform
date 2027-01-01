@@ -206,6 +206,40 @@ const U = process.env.SITE || 'http://localhost:8080',
         assert(!/<|multilang/.test(t));
         return n + ' ошибок';
     });
+    await step('12а ошибка становится карточкой, её можно повторить и сообщить о ней', async () => {
+        // On a server cron runs every minute. Without one, the tasks are started here.
+        if (process.env.MOODLE) require('child_process').execFileSync('php', [process.env.MOODLE + '/admin/cli/adhoc_task.php', '--execute']);
+        const link = g.locator('.nika-today a[href*="cards.php"]');
+        for (let i = 0; i < 20; i++) {
+            await g.goto('/my/courses.php');
+            if (await link.count()) break;
+            await g.waitForTimeout(6000);
+        }
+        await link.click();
+        const face = g.locator('.nk-cards [data-region=front]');
+        await g.waitForSelector('.nk-cards [data-action=flip]:visible');
+        const front = await face.innerText();
+        assert(!/[іїєґ]/i.test(front), 'два языка на карточке: ' + front);
+        const left = async () => +(await g.innerText('.nk-cards [data-region=progress]')).match(/\d+/)[0];
+        const n = await left();
+        await g.click('.nk-cards [data-action=flag]');
+        await g.selectOption('.nk-cards [name=reason]', 'wrong');
+        await g.click('.nk-cards [data-region=flag-form] [type=submit]');
+        await g.waitForSelector('.nk-cards [data-region=flag-form]', {state: 'hidden'});
+        for (let i = 0; i < n; i++) {
+            await g.click('.nk-cards [data-action=flip]');
+            await g.click(`.nk-cards [data-rating="${i ? 3 : 1}"]`);
+            await g.waitForSelector('.nk-cards [data-action=flip]:visible, .nk-cards [data-region=done]:visible');
+        }
+        await g.waitForSelector('.nk-cards [data-region=done]:visible');
+        // Somebody else does not see them, the teacher sees the report.
+        await x.goto('/local/nika/cards.php');
+        assert.equal(await x.locator('.nk-cards').count(), 0);
+        await a.goto('/my/courses.php');
+        await a.locator('.nika-today a[href*="manage_deck.php"]').click();
+        await a.waitForSelector('text=Ответ неверный');
+        return n + ' карточек';
+    });
     await step('13 домашнее задание', async () => {
         await g.goto(hw, {waitUntil: 'networkidle'});
         await g.locator('button:has-text("Добавить ответ")').first().click();

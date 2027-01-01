@@ -28,7 +28,7 @@ moodle() { runuser -u www-data -- php "$CODE/$@"; }
 [ -d "$here/../public/local/nika" ] || fail "рядом нет папки public. Распакуйте архив целиком."
 
 copy_plugins() {
-    for plugin in theme/nika local/nika mod/assign/feedback/nika; do
+    for plugin in theme/nika local/nika mod/assign/feedback/nika blocks/spacedeck; do
         rm -rf "${CODE:?}/public/$plugin"
         cp -r "$here/../public/$plugin" "$CODE/public/$plugin"
     done
@@ -39,7 +39,7 @@ copy_plugins() {
         mkdir "$CODE/$folder"
         [ ! -d "$here/../$folder" ] || cp -r "$here/../$folder/." "$CODE/$folder"
     done
-    local ours=("$CODE/public/theme/nika" "$CODE/public/local/nika" "$CODE/public/mod/assign/feedback/nika" "$CODE/content" "$CODE/sample" "$CODE/audio")
+    local ours=("$CODE/public/theme/nika" "$CODE/public/local/nika" "$CODE/public/mod/assign/feedback/nika" "$CODE/public/blocks/spacedeck" "$CODE/content" "$CODE/sample" "$CODE/audio")
     chown -R root:root "${ours[@]}"
     chmod -R u=rwX,go=rX "${ours[@]}"
     install -m 700 "$here/school-backup" "$here/school-restore" /usr/local/sbin/

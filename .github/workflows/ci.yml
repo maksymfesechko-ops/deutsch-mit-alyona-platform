@@ -93,7 +93,7 @@ jobs:
           php public/admin/tool/phpunit/cli/util.php --buildconfig
           vendor/bin/phpunit --testsuite local_nika_testsuite
           vendor/bin/phpunit --testsuite assignfeedback_nika_testsuite
-          vendor/bin/phpunit --filter nika public/privacy/tests/privacy/provider_test.php
+          vendor/bin/phpunit --filter 'nika|spacedeck' public/privacy/tests/privacy/provider_test.php
       - uses: actions/cache@v4
         with:
           path: /tmp/school-languagetool
