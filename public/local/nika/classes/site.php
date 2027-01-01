@@ -177,6 +177,7 @@ class site {
         $questions = self::texts('faqs');
         return [
             'hero' => $home['hero'],
+            'film' => ['stops' => self::named($home['film']['stops'], ['id', 'name', 'german', 'text'])] + $home['film'],
             'talk' => [
                 ...$home['talk'],
                 'first' => [['german' => $turns[0]['says'][0], 'text' => $turns[0]['says'][1]]],

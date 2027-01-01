@@ -7,21 +7,21 @@
     {
         "hello": "Hello, Oksana!", "classroomurl": "#", "scheduleurl": "#",
         "next": {"when": "Tuesday, 9 February 2027, 19:00", "name": "1. Introductions", "who": ""},
-        "items": [{"label": "Continue", "text": "Lesson 1: phrases", "url": "#"}]
+        "items": [{"key": "continue", "label": "Continue", "text": "Lesson 1: phrases", "url": "#"}]
     }
 }}
 <div class="nika-today">
     <h1>{{hello}}</h1>
-    {{^owner}}<div class="today-next">
+    {{^owner}}<section class="today-next">
+        <img class="today-table" src="{{{config.wwwroot}}}/theme/nika/site/scene/hero.webp" alt="">
         {{#next}}
-        {{#face}}<img src="{{{photo}}}" width="96" height="96" alt="{{name}}">{{/face}}
-        <p>{{#str}} classroom_next, local_nika {{/str}}<strong>{{when}}</strong><span>{{name}}{{#who}}, {{who}}{{/who}}</span>{{#face}}<span class="today-with">{{#str}} today_with, local_nika, {{name}} {{/str}}</span>{{/face}}</p>
+        <p>{{#str}} classroom_next, local_nika {{/str}}<strong>{{when}}</strong><span>{{name}}{{#who}}, {{who}}{{/who}}</span>{{#face}}<span class="today-with"><img src="{{{photo}}}" width="56" height="56" alt="">{{#str}} today_with, local_nika, {{name}} {{/str}}</span>{{/face}}</p>
         <a class="btn btn-cta" href="{{{classroomurl}}}">{{#str}} today_enter, local_nika {{/str}}</a>
         {{/next}}
         {{^next}}
         <p>{{#str}} schedule_empty, local_nika {{/str}}</p>
         <a class="btn btn-secondary" href="{{{scheduleurl}}}">{{#str}} schedule, local_nika {{/str}}</a>
         {{/next}}
-    </div>{{/owner}}
-    <ul>{{#items}}<li><a href="{{{url}}}"><b>{{label}}</b><span>{{text}}</span></a></li>{{/items}}</ul>
+    </section>{{/owner}}
+    <ul class="today-items">{{#items}}<li class="is-{{key}}"><a href="{{{url}}}"><i aria-hidden="true"></i><b>{{label}}</b><span>{{text}}</span></a></li>{{/items}}</ul>
 </div>

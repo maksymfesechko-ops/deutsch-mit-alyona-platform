@@ -239,7 +239,8 @@ class today {
      * @return array
      */
     private static function item(string $kind, string $text, \core\url $url): array {
-        return ['label' => get_string("today_$kind", 'local_nika'), 'text' => $text, 'url' => $url->out(false)];
+        return ['key' => $kind,
+            'label' => get_string("today_$kind", 'local_nika'), 'text' => $text, 'url' => $url->out(false)];
     }
 
     /**
