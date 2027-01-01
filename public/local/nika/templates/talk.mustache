@@ -1,43 +1,63 @@
 {{!
     @template local_nika/talk
 
-    Speaking with the artificial partner: consent first, then the choice of a situation and the talk itself.
+    Speaking with the artificial partner: a dialogue of a lesson in two roles, or a free conversation, which needs a consent first.
 
     Example context (json):
     {
-        "consent": true, "ready": true, "left": "20 minutes left this week", "length": "One talk takes up to 10 minutes.", "config": "{}",
+        "hasdialogues": true, "dialogues": [{"id": 1, "name": "In the stairwell", "roles": "[\"Frau Weber\", \"Oksana\"]"}], "nothing": false,
+        "free": true, "consent": true, "ready": true, "left": "20 minutes left this week", "length": "One talk takes up to 10 minutes.", "config": "{}",
         "topics": [{"key": "cafe", "name": "In a café", "checked": true}], "action": "#", "sesskey": "x"
     }
 }}
 <div class="nika-talk" data-region="nika-talk" data-config="{{config}}" data-state="lobby">
     <p class="nk-lead">{{#str}} talk_intro, local_nika {{/str}}</p>
-    {{^consent}}
-    <form method="post" action="{{{action}}}" class="nk-box"><input type="hidden" name="sesskey" value="{{sesskey}}">
-        <h2>{{#str}} talk_consent, local_nika {{/str}}</h2>
-        <ul><li>{{#str}} talk_consent_google, local_nika {{/str}}</li><li>{{#str}} talk_consent_school, local_nika {{/str}}</li><li>{{#str}} talk_consent_free, local_nika {{/str}}</li></ul>
-        <label><input type="checkbox" name="adult" value="1" required> {{#str}} talk_adult, local_nika {{/str}}</label>
-        <label><input type="checkbox" name="agree" value="1" required> {{#str}} talk_agree, local_nika {{/str}}</label>
-        <button class="btn btn-primary">{{#str}} talk_continue, local_nika {{/str}}</button>
-    </form>
-    {{/consent}}
-    {{#consent}}
     <div data-region="lobby">
-        <p role="status" data-region="result" hidden></p>
-        {{#ready}}
-        <fieldset class="nk-box"><legend>{{#str}} talk_topic, local_nika {{/str}}</legend>
-            {{#topics}}<label><input type="radio" name="topic" value="{{key}}"{{#checked}} checked{{/checked}}> {{name}}</label>{{/topics}}
-        </fieldset>
-        <button type="button" class="btn btn-cta" data-action="start" disabled>{{#str}} talk_start, local_nika {{/str}}</button>
-        <p>{{length}} {{left}}</p>
-        {{/ready}}
-        {{^ready}}<p class="nk-box">{{#str}} talk_nominutes, local_nika {{/str}}</p>{{/ready}}
-        <form method="post" action="{{{action}}}"><input type="hidden" name="sesskey" value="{{sesskey}}"><input type="hidden" name="withdraw" value="1">
-            <button class="btn btn-link">{{#str}} talk_withdraw, local_nika {{/str}}</button></form>
+        <p role="status" data-region="result" tabindex="-1" hidden></p>
+        {{#nothing}}<p class="nk-box">{{#str}} talk_nothing, local_nika {{/str}}</p>{{/nothing}}
+        {{#hasdialogues}}
+        <section class="nk-box" data-region="dialogue">
+            <h2>{{#str}} talk_dialogue, local_nika {{/str}}</h2>
+            <p>{{#str}} talk_dialogue_info, local_nika {{/str}}</p>
+            <label>{{#str}} talk_lesson, local_nika {{/str}}
+                <select name="lesson" class="form-select">{{#dialogues}}<option value="{{id}}" data-roles="{{roles}}">{{{name}}}</option>{{/dialogues}}</select></label>
+            <fieldset><legend>{{#str}} talk_role, local_nika {{/str}}</legend>
+                <label><input type="radio" name="role" value="0"> <span lang="de"></span></label>
+                <label><input type="radio" name="role" value="1" checked> <span lang="de"></span></label>
+            </fieldset>
+            <button type="button" class="btn btn-cta" data-action="dialogue" disabled>{{#str}} talk_start, local_nika {{/str}}</button>
+        </section>
+        {{/hasdialogues}}
+        {{#free}}
+        <section class="nk-box" data-region="free">
+            <h2>{{#str}} talk_free, local_nika {{/str}}</h2>
+            {{^consent}}
+            <form method="post" action="{{{action}}}"><input type="hidden" name="sesskey" value="{{sesskey}}">
+                <ul><li>{{#str}} talk_consent_claude, local_nika {{/str}}</li><li>{{#str}} talk_consent_school, local_nika {{/str}}</li><li>{{#str}} talk_consent_free, local_nika {{/str}}</li></ul>
+                <label><input type="checkbox" name="adult" value="1" required> {{#str}} talk_adult, local_nika {{/str}}</label>
+                <label><input type="checkbox" name="agree" value="1" required> {{#str}} talk_agree, local_nika {{/str}}</label>
+                <button class="btn btn-primary">{{#str}} talk_continue, local_nika {{/str}}</button>
+            </form>
+            {{/consent}}
+            {{#consent}}
+            {{#ready}}
+            <fieldset><legend>{{#str}} talk_topic, local_nika {{/str}}</legend>
+                {{#topics}}<label><input type="radio" name="topic" value="{{key}}"{{#checked}} checked{{/checked}}> {{name}}</label>{{/topics}}
+            </fieldset>
+            <button type="button" class="btn btn-cta" data-action="free" disabled>{{#str}} talk_start, local_nika {{/str}}</button>
+            <p>{{length}} {{left}}</p>
+            {{/ready}}
+            {{^ready}}<p>{{#str}} talk_nominutes, local_nika {{/str}}</p>{{/ready}}
+            <form method="post" action="{{{action}}}"><input type="hidden" name="sesskey" value="{{sesskey}}"><input type="hidden" name="withdraw" value="1">
+                <button class="btn btn-link">{{#str}} talk_withdraw, local_nika {{/str}}</button></form>
+            {{/consent}}
+        </section>
+        {{/free}}
     </div>
     <section class="tk-room" data-region="room" hidden>
         <p class="tk-state"><b role="status" data-region="state"></b> <span data-region="clock" role="timer"></span></p>
+        <div class="tk-line" data-region="line" aria-live="polite" hidden><b>{{#str}} talk_yourline, local_nika {{/str}}</b><p lang="de"></p></div>
         <ul data-region="lines"></ul>
         <button type="button" class="btn btn-primary" data-action="stop">{{#str}} talk_stop, local_nika {{/str}}</button>
     </section>
-    {{/consent}}
 </div>

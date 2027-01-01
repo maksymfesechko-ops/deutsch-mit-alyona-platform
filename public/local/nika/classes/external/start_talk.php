@@ -27,7 +27,7 @@ class start_talk extends external_api {
      * @return external_function_parameters
      */
     public static function execute_parameters(): external_function_parameters {
-        return new external_function_parameters(['topic' => new external_value(PARAM_ALPHA, 'Situation')]);
+        return new external_function_parameters(['topic' => new external_value(PARAM_ALPHANUMEXT, 'Situation, or lesson and role')]);
     }
 
     /**

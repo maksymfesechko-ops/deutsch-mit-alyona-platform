@@ -1,2 +1,4 @@
 livekit-agents==1.9.8
-livekit-plugins-google==1.9.8
+sherpa-onnx==2.0.4
+piper-tts==1.9.3
+anthropic==2.25.0

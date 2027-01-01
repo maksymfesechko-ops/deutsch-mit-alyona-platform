@@ -16,8 +16,9 @@ use Firebase\JWT\Key;
  * Speaking practice with an artificial partner.
  *
  * Every talk has a room of its own on the school's video server: one student and the program server/talk/agent.py. It never enters
- * a lesson. The voice goes to Google, so nobody starts without having agreed. Minutes and money are counted here, and the program
- * asks here before it connects to the paid service.
+ * a live lesson. In a dialogue of a lesson the partner plays the other role. That happens on the school's own server and costs nothing.
+ * In a free conversation Claude answers: the words go to Anthropic, so nobody starts without having agreed. Minutes and money of
+ * these are counted here, and the program asks here before it connects to the paid service.
  *
  * @package    local_nika
  * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
@@ -39,7 +40,10 @@ class talk {
     private const SHORTEST = MINSECS;
 
     /** @var int The most one minute may cost, in millionths of a dollar. The program ends a talk that gets more expensive. */
-    private const MINUTE_LIMIT = 100000;
+    private const MINUTE_LIMIT = 10000;
+
+    /** @var string What the topic of a dialogue begins with. The id of the lesson and the role of the student follow. */
+    private const LESSON = 'lesson-';
 
     /** @var string[] Situations of the programme A1 to A2, as the partner is told. */
     public const TOPICS = [
@@ -63,23 +67,31 @@ class talk {
     }
 
     /**
-     * Whether a person belongs to those who may practise: a teacher, or a student whose next lesson is in order.
+     * Whether the school also offers free conversations, which cost money.
      *
-     * @param int $userid
      * @return bool
      */
-    public static function may_use(int $userid): bool {
+    public static function is_free_open(): bool {
+        return self::is_open() && get_config('local_nika', 'talkfree');
+    }
+
+    /**
+     * Courses in which a person may practise: as a teacher, or as a student whose next lesson is in order.
+     *
+     * @param int $userid
+     * @return bool[] by id of the course, true for a teacher
+     */
+    public static function courses(int $userid): array {
+        $courses = [];
         foreach (array_keys(enrol_get_users_courses($userid, true)) as $courseid) {
             $context = \context_course::instance($courseid);
-            if (has_capability('local/nika:teach', $context, $userid)) {
-                return true;
-            }
-            $groups = array_keys(cohort::of($context, $userid));
-            if (!$groups || array_filter($groups, fn($groupid) => orders::may_attend($userid, $groupid))) {
-                return true;
+            $teacher = has_capability('local/nika:teach', $context, $userid);
+            $groups = $teacher ? [] : array_keys(cohort::of($context, $userid));
+            if ($teacher || !$groups || array_filter($groups, fn($groupid) => orders::may_attend($userid, $groupid))) {
+                $courses[$courseid] = $teacher;
             }
         }
-        return false;
+        return $courses;
     }
 
     /**
@@ -122,13 +134,13 @@ class talk {
     public static function withdraw(int $userid): void {
         global $DB;
         $DB->set_field('local_nika_consent', 'timewithdrawn', time(), ['userid' => $userid, 'item' => self::CONSENT, 'timewithdrawn' => 0]);
-        foreach ($DB->get_fieldset_select('local_nika_talk', 'id', "userid = ? AND status <> 'ended' AND timecreated > ?", [$userid, time() - HOURSECS]) as $id) {
+        foreach ($DB->get_fieldset_select('local_nika_talk', 'id', "userid = ? AND status <> 'ended' AND topic NOT LIKE 'lesson-%' AND timecreated > ?", [$userid, time() - HOURSECS]) as $id) {
             classroom::remove(self::room((int) $id), "user-$userid");
         }
     }
 
     /**
-     * Seconds a person may still talk, counted over the last seven days.
+     * Seconds a person may still talk freely, counted over the last seven days.
      *
      * @param int $userid
      * @return int
@@ -136,14 +148,14 @@ class talk {
     public static function left(int $userid): int {
         global $DB;
         $used = $DB->get_field_sql(
-            "SELECT COALESCE(SUM(seconds), 0) FROM {local_nika_talk} WHERE userid = ? AND timecreated > ? AND (status <> 'new' OR timecreated > ?)",
+            "SELECT COALESCE(SUM(seconds), 0) FROM {local_nika_talk} WHERE userid = ? AND topic NOT LIKE 'lesson-%' AND timecreated > ? AND (status <> 'new' OR timecreated > ?)",
             [$userid, time() - WEEKSECS, time() - self::START_WAIT],
         );
         return max(0, (int) get_config('local_nika', 'talkweekly') * MINSECS - (int) $used);
     }
 
     /**
-     * Length of the next talk of a person in seconds, 0 when nothing is left.
+     * Length of the next free conversation of a person in seconds, 0 when nothing is left.
      *
      * @param int $userid
      * @return int
@@ -176,13 +188,14 @@ class talk {
     public static function start(string $topic): array {
         global $DB, $USER;
         $userid = (int) $USER->id;
-        if (!self::is_open() || !self::may_use($userid)) {
+        $lesson = self::lesson($topic);
+        if (!($lesson ? self::is_open() : self::is_free_open()) || !self::courses($userid)) {
             throw new moodle_exception('talk_closed', 'local_nika');
         }
-        if (!self::has_consent($userid)) {
+        if (!$lesson && !self::has_consent($userid)) {
             throw new moodle_exception('talk_needconsent', 'local_nika');
         }
-        if (!isset(self::TOPICS[$topic])) {
+        if ($lesson ? !dialogue::all($userid, $lesson[0]) : !isset(self::TOPICS[$topic])) {
             throw new moodle_exception('invalidrecord', 'error');
         }
         $transaction = $DB->start_delegated_transaction();
@@ -206,6 +219,16 @@ class talk {
     }
 
     /**
+     * Lesson and role in the topic of a dialogue.
+     *
+     * @param string $topic
+     * @return int[] empty for a free conversation
+     */
+    private static function lesson(string $topic): array {
+        return preg_match('~^' . self::LESSON . '([1-9]\d{0,9})-([01])$~', $topic, $match) ? [(int) $match[1], (int) $match[2]] : [];
+    }
+
+    /**
      * Count the minutes and the highest price of a talk before it begins.
      *
      * @param int $userid
@@ -220,12 +243,13 @@ class talk {
         if ($DB->record_exists_select('local_nika_talk', $busy, [$userid, time() - 20, time()])) {
             throw new moodle_exception('talk_running', 'local_nika');
         }
-        $seconds = self::length($userid);
+        $lesson = self::lesson($topic);
+        $seconds = $lesson ? (int) get_config('local_nika', 'talkminutes') * MINSECS : self::length($userid);
         if (!$seconds) {
             throw new moodle_exception('talk_nominutes', 'local_nika');
         }
-        $cost = intdiv($seconds * self::MINUTE_LIMIT, MINSECS);
-        if (self::spent() + $cost > (int) get_config('local_nika', 'talkbudget') * 1000000) {
+        $cost = $lesson ? 0 : intdiv($seconds * self::MINUTE_LIMIT, MINSECS);
+        if (!$lesson && self::spent() + $cost > (int) get_config('local_nika', 'talkbudget') * 1000000) {
             throw new moodle_exception('talk_nobudget', 'local_nika');
         }
         return $DB->insert_record('local_nika_talk', (object) [
@@ -280,16 +304,22 @@ class talk {
     private static function begin(int $id): ?array {
         global $DB;
         $talk = $DB->get_record('local_nika_talk', ['id' => $id]);
-        if (!$talk || $talk->status !== 'new' || $talk->timecreated < time() - self::START_WAIT || !self::is_open() || !self::has_consent((int) $talk->userid)) {
+        if (!$talk || $talk->status !== 'new' || $talk->timecreated < time() - self::START_WAIT) {
+            return null;
+        }
+        $userid = (int) $talk->userid;
+        $lesson = self::lesson($talk->topic);
+        $dialogue = $lesson && self::is_open() ? dialogue::all($userid, $lesson[0])[$lesson[0]] ?? null : null;
+        if ($lesson ? !$dialogue : !self::is_free_open() || !self::has_consent($userid)) {
             return null;
         }
         $DB->update_record('local_nika_talk', (object) ['id' => $id, 'status' => 'running', 'timestart' => time()]);
-        return [
-            'seconds' => (int) $talk->seconds,
-            'maxcost' => (int) $talk->cost,
-            'task' => self::TOPICS[$talk->topic],
-            'lang' => $talk->lang,
-        ];
+        $order = ['seconds' => (int) $talk->seconds];
+        if ($dialogue) {
+            $own = $dialogue->roles[$lesson[1]];
+            return $order + ['lines' => array_map(fn($line) => ['own' => $line[0] === $own, 'text' => $line[1]], $dialogue->lines)];
+        }
+        return $order + ['maxcost' => (int) $talk->cost, 'task' => self::TOPICS[$talk->topic], 'lang' => $talk->lang];
     }
 
     /**

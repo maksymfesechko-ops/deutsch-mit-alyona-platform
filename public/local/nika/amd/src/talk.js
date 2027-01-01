@@ -25,7 +25,12 @@ export const init = async() => {
     const config = JSON.parse(root.dataset.config);
     const strings = config.strings;
     const region = name => root.querySelector(`[data-region="${name}"]`);
-    const startButton = root.querySelector('[data-action="start"]');
+    const buttons = root.querySelectorAll('[data-action="dialogue"], [data-action="free"]');
+    const lesson = root.querySelector('[name="lesson"]');
+    const roles = root.querySelectorAll('[name="role"]');
+    const lock = locked => buttons.forEach(button => {
+        button.disabled = locked;
+    });
     const LiveKit = await loadLibrary(config.library).catch(Notification.exception);
     if (!LiveKit) {
         return;
@@ -44,7 +49,8 @@ export const init = async() => {
         region('result').textContent = text;
         region('result').hidden = false;
         root.dataset.state = 'lobby';
-        startButton.disabled = false;
+        region('result').focus();
+        lock(false);
     };
 
     const showClock = seconds => {
@@ -85,8 +91,8 @@ export const init = async() => {
         }
     };
 
-    const start = async() => {
-        startButton.disabled = true;
+    const start = async topic => {
+        lock(true);
         region('result').hidden = true;
         let microphone = null;
         try {
@@ -97,7 +103,6 @@ export const init = async() => {
         }
         let talk = null;
         try {
-            const topic = root.querySelector('[name="topic"]:checked').value;
             talk = await fetchMany([{methodname: 'local_nika_start_talk', args: {topic}}])[0];
         } catch (error) {
             microphone.stop();
@@ -106,9 +111,11 @@ export const init = async() => {
         }
         let reason = '';
         let met = false;
+        let score = '';
         room = new Room();
         region('lines').replaceChildren();
         region('clock').textContent = '';
+        region('line').hidden = true;
         region('state').textContent = strings.connecting;
         region('lobby').hidden = true;
         region('room').hidden = false;
@@ -124,6 +131,11 @@ export const init = async() => {
                 if (changed['nika.end']) {
                     reason = changed['nika.end'];
                 }
+                if ('nika.line' in changed) {
+                    region('line').hidden = !changed['nika.line'];
+                    region('line').lastChild.textContent = changed['nika.line'];
+                }
+                score = changed['nika.score'] ?? score;
                 const state = changed['lk.agent.state'];
                 if (!strings[state]) {
                     return;
@@ -138,7 +150,12 @@ export const init = async() => {
             })
             .on(RoomEvent.Disconnected, () => {
                 microphone.stop();
-                finish(met ? strings[`end_${reason}`] ?? strings.end_left : reason ? strings.end_error : strings.nobody);
+                if (reason === 'done') {
+                    // The same dialogue again, now the other way round.
+                    [...roles].find(role => !role.checked).checked = true;
+                }
+                const end = met ? strings[`end_${reason}`] ?? strings.end_left : reason ? strings.end_error : strings.nobody;
+                finish(met && score ? `${end} ${strings.score.replace('{$a}', score)}` : end);
             });
         try {
             await room.connect(config.server, talk.pass);
@@ -159,7 +176,19 @@ export const init = async() => {
         }
     };
 
-    startButton.addEventListener('click', start);
+    const showRoles = () => {
+        const names = JSON.parse(lesson.selectedOptions[0].dataset.roles);
+        roles.forEach((role, i) => {
+            role.nextElementSibling.textContent = names[i];
+        });
+    };
+    if (lesson) {
+        lesson.addEventListener('change', showRoles);
+        showRoles();
+    }
+    buttons.forEach(button => button.addEventListener('click', () => start(button.dataset.action === 'free' ?
+        root.querySelector('[name="topic"]:checked').value :
+        `lesson-${lesson.value}-${root.querySelector('[name="role"]:checked').value}`)));
     root.querySelector('[data-action="stop"]').addEventListener('click', () => room?.disconnect());
-    startButton.disabled = false;
+    lock(false);
 };

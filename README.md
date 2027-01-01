@@ -72,7 +72,12 @@
 
 ## ИИ-собеседник
 
-Ученик говорит вслух по-немецки с программой на странице «Собеседник»: [LiveKit Agents](https://github.com/livekit/agents) (Apache 2.0) и Gemini Live. Сразу после установки школы он выключен и в меню не виден. Включается на сервере: `bash server/talk.sh`, нужен платный ключ Gemini API. Как следить за расходом и выключить: [docs/RUNBOOK.md](docs/RUNBOOK.md).
+Страница «Собеседник», два вида разговора:
+
+- **Диалог из урока.** Программа играет одного героя, ученик вслух читает другого. Всё работает на сервере школы и ничего не стоит, голос никуда не уходит. Ставится вместе со школой.
+- **Свободный разговор.** Ученик говорит на выбранную тему, отвечает Claude Haiku 5.5. В Anthropic уходит только текст, голос остаётся на сервере. Выключен, пока на сервере нет ключа Claude API: `bash server/talk.sh claude`.
+
+Из чего собрано: [LiveKit Agents](https://github.com/livekit/agents) (Apache 2.0); речь распознаёт модель NVIDIA [stt_de_fastconformer_hybrid_large_pc](https://huggingface.co/nvidia/stt_de_fastconformer_hybrid_large_pc) (CC-BY-4.0, сжатая версия из [sherpa-onnx](https://github.com/k2-fsa/sherpa-onnx), Apache 2.0); говорит [Piper](https://github.com/OHF-Voice/piper1-gpl) (GPL-3.0) голосом Thorsten (CC0). Как следить за расходом и выключить: [docs/RUNBOOK.md](docs/RUNBOOK.md).
 
 ## Запуск на своём компьютере
 

@@ -57,7 +57,7 @@ if ($checker !== '') {
 }
 if (local_nika\talk::is_open()) {
     $curl = new curl(['ignoresecurity' => true, 'proxy' => false]);
-    $curl->get('http://127.0.0.1:8081/', [], ['CURLOPT_TIMEOUT' => 5]);
+    $curl->get('http://127.0.0.1:8083/', [], ['CURLOPT_TIMEOUT' => 5]);
     if (($curl->get_info()['http_code'] ?? 0) !== 200) {
         $problems[] = 'the speaking partner does not answer';
     }
