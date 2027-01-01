@@ -24,7 +24,7 @@ use core\exception\moodle_exception;
  */
 class schedule {
     /** @var int A lesson stays on the list this long after its start, in seconds. */
-    private const RUNNING = 2 * HOURSECS;
+    public const RUNNING = 2 * HOURSECS;
 
     /**
      * Lessons that are running or still to come.

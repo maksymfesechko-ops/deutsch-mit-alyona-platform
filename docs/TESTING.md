@@ -2,7 +2,7 @@
 
 | Что | Команда | Последний результат, 27.12.2026 |
 |---|---|---|
-| Правила школы (PHPUnit) | `vendor/bin/phpunit --testsuite local_nika_testsuite` | 74 теста, 452 проверки, всё сошлось (01.01.2027) |
+| Правила школы (PHPUnit) | `vendor/bin/phpunit --testsuite local_nika_testsuite` | 76 тестов, 474 проверки, всё сошлось (01.01.2027) |
 | Подсказки об ошибках (PHPUnit), 01.01.2027 | `vendor/bin/phpunit --testsuite assignfeedback_nika_testsuite` | 6 тестов, 39 проверок |
 | Правила немецкого, 01.01.2027 | `tests/languagetool/check.py http://127.0.0.1:8081` | 43 из 43 предложений. На 2080 фразах из уроков школы свои правила сработали ложно один раз, на обрывке «bevor ich abfahre → …» |
 | Личные данные: описание, выгрузка, удаление | `vendor/bin/phpunit --filter 'nika\|spacedeck' public/privacy/tests/privacy/provider_test.php` | 14 тестов (01.01.2027) |

@@ -7,6 +7,6 @@
     {"counts": [{"name": "Draft", "count": 2}], "materials": [{"name": "1. Introductions", "state": "draft", "status": "Draft", "shown": false, "url": "#"}]}
 }}
 <p class="nk-lead">{{#str}} material_intro, local_nika {{/str}}</p>
-{{#courses.0}}<nav class="nk-tabs" aria-label="{{#str}} courses, core {{/str}}">{{#courses}}<a href="{{{url}}}"{{#current}} aria-current="page"{{/current}}>{{name}}</a>{{/courses}}</nav>{{/courses.0}}
+{{> local_nika/courses }}
 <ol class="nk-way">{{#counts}}<li>{{name}} <b>{{count}}</b></li>{{/counts}}</ol>
 <ul class="nk-rows">{{#materials}}<li><span><a href="{{{url}}}">{{name}}</a>{{#reserve}} ({{#str}} material_reserve, local_nika {{/str}}){{/reserve}}</span><span>{{#shown}}<span class="nk-state">{{shown}}</span> {{/shown}}<span class="nk-state is-m-{{state}}">{{status}}</span></span></li>{{/materials}}</ul>

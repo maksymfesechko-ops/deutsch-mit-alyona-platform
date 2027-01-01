@@ -33,14 +33,13 @@ class renewal {
     /**
      * Whether the next package can be offered: the teacher has approved its lessons, or the school is being tested.
      *
+     * @param int $groupid group of the package that ends
      * @return bool
      */
-    public static function next_ready(): bool {
+    public static function next_ready(int $groupid): bool {
         global $DB;
-        $materials = $DB->get_records_sql(
-            "SELECT m.* FROM {local_nika_material} m JOIN {course} c ON c.id = m.courseid WHERE c.shortname = ? AND m.kind = 'lesson'",
-            [course_pack::COURSE . ' 2'],
-        );
+        $next = course_pack::next((int) $DB->get_field('groups', 'courseid', ['id' => $groupid]));
+        $materials = $next ? $DB->get_records('local_nika_material', ['courseid' => $next, 'kind' => 'lesson']) : [];
         return $materials && !array_filter($materials, fn($material) => !material::is_shown($material));
     }
 
@@ -52,7 +51,7 @@ class renewal {
      */
     public static function is_asked(stdClass $order): bool {
         return in_array($order->status, ['accepted', 'finished'], true) && count(orders::given($order)) >= self::AFTER
-            && self::next_ready() && !self::is_renewed($order);
+            && self::next_ready((int) $order->groupid) && !self::is_renewed($order);
     }
 
     /**
@@ -113,6 +112,34 @@ class renewal {
         if ($send) {
             audit::log('order', $order->id, '', 'report');
         }
+    }
+
+    /**
+     * Packages that end soon or have ended, without a next order, where somebody has to do something.
+     *
+     * @return array[] decide: the teacher has not decided yet; order: the student said yes and may go on. Orders with courseid
+     */
+    public static function waiting(): array {
+        global $DB;
+        $orders = $DB->get_records_sql(
+            "SELECT o.*, g.courseid FROM {local_nika_order} o JOIN {groups} g ON g.id = o.groupid
+              WHERE o.userid > 0 AND o.status IN ('accepted', 'finished') AND o.answer <> 'no' AND o.test = ?
+                    AND NOT EXISTS (SELECT 1 FROM {local_nika_order} n WHERE n.previousid = o.id AND n.status <> 'cancelled')
+           ORDER BY o.id",
+            [(int) ledger::is_test()],
+        );
+        $found = ['decide' => [], 'order' => []];
+        foreach ($orders as $order) {
+            if (count(orders::given($order)) < self::AFTER || !course_pack::next((int) $order->courseid)) {
+                continue;
+            }
+            if (!admission::latest((int) $order->courseid, (int) $order->userid)) {
+                $found['decide'][] = $order;
+            } else if ($order->answer === 'yes' && admission::allows((int) $order->courseid, (int) $order->userid)) {
+                $found['order'][] = $order;
+            }
+        }
+        return $found;
     }
 
     /**

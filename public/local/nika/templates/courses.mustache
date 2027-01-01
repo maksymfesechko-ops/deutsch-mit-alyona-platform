@@ -1,0 +1,9 @@
+{{!
+    @template local_nika/courses
+
+    The same page for another course of the teacher.
+
+    Example context (json):
+    {"courses": [{"name": "START", "url": "#", "current": true}, {"name": "START 2", "url": "#", "current": false}]}
+}}
+{{#courses.0}}<nav class="nk-tabs" aria-label="{{#str}} courses, core {{/str}}">{{#courses}}<a href="{{{url}}}"{{#current}} aria-current="page"{{/current}}>{{name}}</a>{{/courses}}</nav>{{/courses.0}}

@@ -48,5 +48,5 @@ output_page::show('report', service::report(service::figures($order)) + [
     'number' => $order->number,
     'senttime' => output_page::time((int) $order->report),
     'word' => (string) $order->teacherword,
-    'progressurl' => (new core\url('/local/nika/progress.php', $teacher ? ['user' => $order->userid] : null))->out(false),
+    'progressurl' => (new core\url('/local/nika/progress.php', $teacher ? ['user' => $order->userid, 'course' => $DB->get_field('groups', 'courseid', ['id' => $order->groupid])] : null))->out(false),
 ]);
