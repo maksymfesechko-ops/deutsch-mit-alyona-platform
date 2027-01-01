@@ -168,6 +168,26 @@ const U = process.env.SITE || 'http://localhost:8080',
         assert.match(t, /Живой урок с/);
         assert(!/План урока/.test(t));
     });
+    await step('10а преподаватель ведёт урок по плану, ученик этого не видит', async () => {
+        if (!process.env.MOODLE) return 'пропущено, нужен доступ к серверу';
+        const id = require('child_process').execFileSync('php', [__dirname + '/desk.php']).toString().match(/LESSON=(\d+)/)[1];
+        await a.goto('/local/nika/lesson.php?id=' + id);
+        await a.click('a[href*="lesson="]');
+        await a.click('[data-action=join]');
+        await a.waitForSelector('.dk-person.is-here');
+        await a.click('[data-action=start]');
+        await a.waitForSelector('.dk-steps .is-current');
+        await a.click('[data-action=next]');
+        await a.locator('.dk-person.is-here [data-action=mark]').first().click();
+        await a.waitForFunction(() => document.querySelector('[data-region=saved]').textContent);
+        assert.equal(await g.locator('[data-region=desk]').count(), 0);
+        await a.reload();
+        assert.equal(await a.locator('.dk-steps .is-done').count(), 1);
+        assert.equal(await a.locator('[data-action=mark][data-value="2"]').count(), 1);
+        await a.click('[data-action=join]');
+        await a.click('[data-action=reset]');
+        await a.waitForFunction(() => document.querySelector('[data-region=saved]').textContent);
+    });
     await step('11 чужие страницы закрыты', async () => {
         for (const u of ['students', 'materials', 'requests', 'money', 'panel', 'gates', 'launch', 'economy', 'availability', 'teacher']) {
             const r = await x.goto(`/local/nika/${u}.php`);
@@ -316,9 +336,12 @@ const U = process.env.SITE || 'http://localhost:8080',
         await a.goto('/local/nika/students.php');
         const l = a.locator('.nk-todo a').first();
         await l.click();
-        await a.locator('label', {hasText: 'Марина'}).locator('select').selectOption('excused');
+        const row = a.locator('.dk-person', {hasText: 'Марина'});
+        await row.locator('select').selectOption('excused');
+        const mark = a.locator('.dk-person', {hasText: 'Оксана'}).locator('[data-action=mark]').first();
+        await mark.click();
         await a.fill('[name=note]', 'Числа и время');
-        await a.click('.nk-form button');
+        await a.click('.nk-form button[type=submit]');
         await ok(a);
     });
     await step('17 урок стал доходом только у тех, кто был или не предупредил', async () => {
@@ -499,6 +522,16 @@ const U = process.env.SITE || 'http://localhost:8080',
     await step('29 продление после шести уроков', async () => {
         if (!process.env.MOODLE) return 'пропущено, нужен доступ к серверу';
         const id = require('child_process').execFileSync('php', [__dirname + '/renewal.php']).toString().match(/ORDER=(\d+)/)[1];
+        await m.goto('/local/nika/money.php?order=' + id);
+        await m.click('button[value=renew]');
+        await m.waitForLoadState('networkidle');
+        assert.match(await m.innerText('.alert-danger'), /решение преподавателя о допуске/);
+        await a.goto('/local/nika/students.php');
+        await a.locator('a[href*="journal.php"]').first().click();
+        const card = a.locator('.dk-admission', {hasText: 'Оксана'});
+        await card.locator('input[value=yes]').check();
+        await card.locator('button').click();
+        await ok(a);
         await m.goto('/local/nika/money.php?order=' + id);
         await m.click('button[value=renew]');
         await ok(m);

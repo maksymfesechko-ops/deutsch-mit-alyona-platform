@@ -4,12 +4,12 @@
     Groups and students for the teacher.
 
     Example context (json):
-    {"groups": [{"name": "START 1", "seats": "3 of 4", "roomurl": "#", "students": [{"name": "Oksana", "url": "#", "attendance": "3 / 4", "steps": "40 %", "homework": 2, "words": 12, "left": 5}]}], "torecord": [], "seats": 4}
+    {"groups": [{"name": "START 1", "seats": "3 of 4", "roomurl": "#", "journalurl": "#", "students": [{"name": "Oksana", "url": "#", "attendance": "3 / 4", "steps": "40 %", "homework": 2, "words": 12, "left": 5}]}], "torecord": [], "seats": 4}
 }}
 {{#torecord.0}}<section class="nk-box nk-todo"><h2>{{#str}} students_record, local_nika {{/str}}</h2><ul>{{#torecord}}<li><a href="{{{url}}}">{{name}}</a></li>{{/torecord}}</ul></section>{{/torecord.0}}
 {{#groups}}
 <section class="nk-part">
-    <div class="nk-head"><h2>{{name}}</h2><p>{{seats}}</p><a class="btn btn-secondary" href="{{{roomurl}}}">{{#str}} classroom, local_nika {{/str}}</a></div>
+    <div class="nk-head"><h2>{{name}}</h2><p>{{seats}}</p><a class="btn btn-primary" href="{{{journalurl}}}">{{#str}} journal, local_nika {{/str}}</a><a class="btn btn-secondary" href="{{{roomurl}}}">{{#str}} classroom, local_nika {{/str}}</a></div>
     <table class="nk-table"><thead><tr><th>{{#str}} students_name, local_nika {{/str}}</th><th>{{#str}} students_attendance, local_nika {{/str}}</th><th>{{#str}} students_steps, local_nika {{/str}}</th><th>{{#str}} students_homework, local_nika {{/str}}</th><th>{{#str}} students_words, local_nika {{/str}}</th><th>{{#str}} students_left, local_nika {{/str}}</th></tr></thead>
         <tbody>{{#students}}<tr><th scope="row"><a href="{{{url}}}">{{name}}</a></th><td data-name="{{#str}} students_attendance, local_nika {{/str}}">{{attendance}}</td><td data-name="{{#str}} students_steps, local_nika {{/str}}">{{steps}}</td><td data-name="{{#str}} students_homework, local_nika {{/str}}">{{homework}}</td><td data-name="{{#str}} students_words, local_nika {{/str}}">{{words}}</td><td data-name="{{#str}} students_left, local_nika {{/str}}">{{left}}</td></tr>{{/students}}</tbody></table>
     {{^students}}<p>{{#str}} students_empty, local_nika {{/str}}</p>{{/students}}

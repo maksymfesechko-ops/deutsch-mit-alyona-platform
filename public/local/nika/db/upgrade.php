@@ -202,5 +202,23 @@ function xmldb_local_nika_upgrade($oldversion) {
         upgrade_plugin_savepoint(true, 2027010150, 'local', 'nika');
     }
 
+    if ($oldversion < 2027010200) {
+        $table = new xmldb_table('local_nika_lesson');
+        foreach ([
+            new xmldb_field('timebegun', XMLDB_TYPE_INTEGER, '10', null, XMLDB_NOTNULL, null, 0),
+            new xmldb_field('step', XMLDB_TYPE_INTEGER, '3', null, XMLDB_NOTNULL, null, 0),
+        ] as $field) {
+            if (!$dbman->field_exists($table, $field)) {
+                $dbman->add_field($table, $field);
+            }
+        }
+        foreach (['local_nika_mark', 'local_nika_admission'] as $name) {
+            if (!$dbman->table_exists($name)) {
+                $dbman->install_one_table_from_xmldb_file(__DIR__ . '/install.xml', $name);
+            }
+        }
+        upgrade_plugin_savepoint(true, 2027010200, 'local', 'nika');
+    }
+
     return true;
 }

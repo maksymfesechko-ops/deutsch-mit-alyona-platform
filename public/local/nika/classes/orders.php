@@ -57,6 +57,8 @@ class orders {
             }
         } else if ($DB->record_exists_select('local_nika_order', "previousid = ? AND status <> 'cancelled'", [$renews])) {
             throw new moodle_exception('order_renewed', 'local_nika');
+        } else if (!admission::allows((int) $DB->get_field('groups', 'courseid', ['id' => $groupid]), (int) ($person['userid'] ?? 0))) {
+            throw new moodle_exception('order_noadmission', 'local_nika');
         }
         $order = (object) ($where + [
             'number' => 'tmp' . random_string(12),

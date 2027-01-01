@@ -44,7 +44,7 @@ function theme_nika_get_pre_scss($theme): string {
  * @return string
  */
 function theme_nika_get_extra_scss($theme): string {
-    return file_get_contents(__DIR__ . '/scss/post.scss');
+    return file_get_contents(__DIR__ . '/scss/post.scss') . file_get_contents(__DIR__ . '/scss/desk.scss');
 }
 
 /**

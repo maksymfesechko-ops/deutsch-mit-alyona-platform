@@ -76,7 +76,11 @@ $lessons = $DB->get_records_sql(
     [$userid, $courseid],
 );
 $names = local_nika\material::lesson_names($courseid);
+$nextstep = local_nika\desk::next_step($courseid, $userid);
+$decision = local_nika\admission::latest($courseid, $userid);
 output_page::show('progress', [
+    'nextstep' => $nextstep->nextstep ?? '',
+    'admission' => $decision ? ['name' => get_string("admission_$decision->decision", 'local_nika'), 'word' => $decision->word] : null,
     'own' => $own,
     'steps' => $figures->steps ? round($figures->stepsdone / $figures->steps * 100) : 0,
     'stepstext' => "$figures->stepsdone / $figures->steps",

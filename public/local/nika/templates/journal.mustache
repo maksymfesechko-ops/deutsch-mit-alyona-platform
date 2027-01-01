@@ -1,0 +1,23 @@
+{{!
+    @template local_nika/journal
+
+    Journal of a group and the decisions about the next module.
+
+    Example context (json):
+    {"lessons": [{"number": 1, "name": "Introductions", "url": "#"}], "students": [{"id": 1, "name": "Oksana", "url": "#", "cells": [{"name": "1. Introductions", "here": true, "attendance": "Present", "points": 80, "homework": null}],
+        "checks": [{"name": "Attendance", "value": "90 %", "limit": "75 %", "good": true}], "proposaltext": "to go on", "decided": null, "decisions": [], "maydecide": true}]}
+}}
+{{#lessons.0}}<div class="nk-scroll"><table class="dk-journal"><thead><tr><th>{{#str}} students_name, local_nika {{/str}}</th>{{#lessons}}<th scope="col"><a href="{{{url}}}" title="{{name}}">{{number}}</a></th>{{/lessons}}</tr></thead>
+    <tbody>{{#students}}<tr><th scope="row"><a href="{{{url}}}">{{name}}</a></th>{{#cells}}<td title="{{name}}. {{attendance}}">{{#here}}<b>{{#points}}{{points}} %{{/points}}{{^points}}✓{{/points}}</b>{{/here}}{{^here}}<span>{{attendance}}{{^attendance}}–{{/attendance}}</span>{{/here}}{{#homework}}<small class="is-{{state}}">{{#str}} journal_homework, local_nika {{/str}} {{#percent}}{{percent}} %{{/percent}}{{^percent}}{{text}}{{/percent}}</small>{{/homework}}</td>{{/cells}}</tr>{{/students}}</tbody></table></div>
+<p class="nk-text">{{#str}} journal_key, local_nika {{/str}}</p>{{/lessons.0}}
+{{^lessons.0}}<p>{{#str}} journal_empty, local_nika {{/str}}</p>{{/lessons.0}}
+<section class="nk-part"><h2>{{#str}} admission, local_nika {{/str}}</h2><p class="nk-text">{{#str}} admission_rules, local_nika {{/str}}</p>
+<div class="dk-before">{{#students}}<article class="nk-box dk-admission"><h3>{{name}}</h3>
+    <ul class="dk-checks">{{#checks}}<li class="{{#good}}is-good{{/good}}{{#bad}}is-bad{{/bad}}"><span>{{name}}</span><b>{{#nodata}}{{#str}} admission_nodata, local_nika {{/str}}{{/nodata}}{{^nodata}}{{value}}{{/nodata}}</b>{{^nodata}}<small>{{#str}} admission_need, local_nika {{/str}} {{limit}}</small>{{/nodata}}</li>{{/checks}}</ul>
+    <p>{{#str}} admission_propose, local_nika {{/str}}: <b>{{proposaltext}}</b>.</p>
+    {{#decided}}<p class="dk-decided is-{{key}}"><b>{{name}}</b>{{#word}} {{word}}{{/word}}<small>{{who}}</small></p>{{/decided}}{{^decided}}<p class="dk-decided"><b>{{#str}} admission_none, local_nika {{/str}}</b></p>{{/decided}}
+    {{#maydecide}}<form method="post" action="{{{action}}}"><input type="hidden" name="sesskey" value="{{sesskey}}"><input type="hidden" name="user" value="{{id}}">
+        <fieldset><legend class="visually-hidden">{{name}}</legend>{{#decisions}}<label><input type="radio" name="decision" value="{{key}}" required{{#selected}} checked{{/selected}}>{{name}}</label>{{/decisions}}</fieldset>
+        <label>{{#str}} admission_word, local_nika {{/str}}<textarea class="form-control" name="word" rows="2" maxlength="1000">{{#decided}}{{word}}{{/decided}}</textarea></label>
+        <button class="btn btn-secondary">{{#str}} admission_save, local_nika {{/str}}</button></form>{{/maydecide}}
+    {{^maydecide}}<p>{{#str}} admission_only, local_nika {{/str}}</p>{{/maydecide}}</article>{{/students}}</div></section>

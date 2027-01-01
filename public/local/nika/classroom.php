@@ -24,6 +24,7 @@ $courseid = optional_param('id', 0, PARAM_INT);
 $groupid = optional_param('group', 0, PARAM_INT);
 $studentid = optional_param('student', 0, PARAM_INT);
 $demoid = optional_param('demo', 0, PARAM_INT);
+$lessonid = optional_param('lesson', 0, PARAM_INT);
 
 if ($demoid) {
     // A demonstration, seen by the teacher. The guests enter through visit.php.
@@ -76,7 +77,8 @@ foreach ($single as $id => $name) {
 
 $next = '';
 $here = fn($lesson) => $studentid ? $lesson->studentid == $studentid : !$lesson->studentid && $lesson->groupid == $groupid;
-if ($lesson = current(array_filter(schedule::upcoming($context, $USER->id), $here))) {
+$lessons = array_filter(schedule::upcoming($context, $USER->id), $here);
+if ($lesson = $lessons[$lessonid] ?? current($lessons)) {
     $time = local_nika\schedule::when((int) $lesson->timestart);
     $next = "$time. $lesson->number. " . (material::lesson_names($course->id)[$lesson->number] ?? '');
 }
@@ -91,4 +93,5 @@ classroom::show([
     'studentid' => $studentid,
     'next' => $next,
     'rooms' => $rooms,
+    'desk' => $teacher && $lesson ? local_nika\desk::export($lesson) : null,
 ]);
