@@ -1,0 +1,13 @@
+{{!
+    @template local_nika/map
+
+    The map of the system. The script from content/map draws it into the element.
+
+    Example context (json):
+    {"installed": false, "style": "", "scripts": [], "data": "", "video": "", "poster": "", "subtitles": ""}
+}}
+{{^installed}}<p class="nk-lead">{{#str}} map_missing, local_nika {{/str}}</p>{{/installed}}
+{{#installed}}<link rel="stylesheet" href="{{{style}}}">
+<div id="nika-map" lang="ru" dir="ltr" data-video="{{{video}}}" data-poster="{{{poster}}}" data-subtitles="{{{subtitles}}}"></div>
+<script type="application/json" id="nika-map-data">{{{data}}}</script>
+{{#scripts}}<script src="{{{.}}}"></script>{{/scripts}}{{/installed}}

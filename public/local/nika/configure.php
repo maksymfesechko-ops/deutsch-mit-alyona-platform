@@ -15,6 +15,7 @@
 
 use local_nika\output_page;
 use local_nika\setting;
+use local_nika\system_map;
 
 require(__DIR__ . '/../../config.php');
 
@@ -56,7 +57,7 @@ output_page::show('configure', [
         'current' => $key === $module,
     ], $modules),
     'module' => setting::export($module),
-    'pages' => $owner ? array_map($page, ['products', 'economy', 'availability', 'teacher', 'launch']) : [],
+    'pages' => array_map($page, [...(system_map::is_installed() ? ['map'] : []), ...($owner ? ['products', 'economy', 'availability', 'teacher', 'launch'] : [])]),
     'changes' => array_values(array_map(fn($change) => [
         'time' => output_page::time((int) $change->timecreated),
         'who' => $change->userid ? fullname(core_user::get_user($change->userid)) : '',

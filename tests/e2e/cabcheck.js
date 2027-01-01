@@ -28,6 +28,7 @@ const R = {
         L + 'schedule.php',
         L + 'students.php',
         L + 'configure.php',
+        L + 'map.php',
         L + 'journal.php?group=' + (E.GROUP || 1),
         L + 'materials.php',
         L + 'availability.php',
@@ -38,6 +39,7 @@ const R = {
     leitung: [
         '/my/courses.php',
         L + 'panel.php',
+        L + 'map.php',
         L + 'launch.php',
         L + 'economy.php',
         L + 'products.php',
