@@ -119,6 +119,32 @@
         start(false);
     }
 
+    // Phrases on the table: one sound at a time.
+    const sound = new Audio();
+    let playing = null;
+    const stop = () => {
+        sound.pause();
+        playing?.classList.remove('is-playing');
+        playing = null;
+    };
+    sound.addEventListener('ended', stop);
+    all('[data-play]').forEach(button => button.addEventListener('click', () => {
+        const again = playing === button;
+        stop();
+        if (!again) {
+            playing = button;
+            button.classList.add('is-playing');
+            sound.src = button.dataset.play;
+            sound.play().catch(stop);
+        }
+    }));
+
+    // The header is part of the picture until the page moves.
+    const head = one('.head');
+    const moved = () => head.classList.toggle('is-moved', scrollY > 24);
+    addEventListener('scroll', moved, {passive: true});
+    moved();
+
     // Tabs.
     all('[data-tabs]').forEach(tabs => {
         const buttons = all('[role="tab"]', tabs);

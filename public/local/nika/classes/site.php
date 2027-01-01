@@ -25,7 +25,7 @@ use core\url;
  */
 class site {
     /** @var string[] Pages shown in the main menu, in order. */
-    public const MENU = ['courses', 'program', 'method', 'about', 'prices', 'faq'];
+    public const MENU = ['goals', 'courses', 'program', 'method', 'about', 'prices'];
 
     /** @var string[] Pages that help a visitor. */
     public const SUPPORT = ['faq', 'contacts'];
@@ -35,6 +35,9 @@ class site {
 
     /** @var string[] Languages of the website, under their own names. */
     public const LANGUAGES = ['ru' => 'Русский', 'uk' => 'Українська', 'de' => 'Deutsch', 'en' => 'English'];
+
+    /** @var string[] Photographs of the goals. */
+    private const GOALS = ['talk' => 'tisch', 'work' => 'werkstatt', 'exam' => 'heft', 'life' => 'arzt', 'school' => 'schule', 'study' => 'papiere', 'career' => 'telefon'];
 
     /** @var array[] Texts read so far. */
     private static array $texts = [];
@@ -177,6 +180,10 @@ class site {
         $questions = self::texts('faqs');
         return [
             'hero' => $home['hero'],
+            'film' => ['stops' => array_map(
+                fn($stop) => $stop + ['photo' => ['kaffee' => 'cafe', 'wohnung' => 'balkon', 'bahn' => 'bahnhof'][$stop['id']]],
+                self::named($home['film']['stops'], ['id', 'name', 'german', 'text']),
+            )] + $home['film'],
             'talk' => [
                 ...$home['talk'],
                 'first' => [['german' => $turns[0]['says'][0], 'text' => $turns[0]['says'][1]]],
@@ -185,6 +192,7 @@ class site {
             'teacher' => $home['teacher'],
             'teachers' => self::teachers(),
             'offer' => self::offer(true),
+            'goals' => self::goals(),
             'say' => ['items' => self::named($home['say']['items'], ['name', 'german', 'text'])] + $home['say'],
             'tour' => ['title' => $home['tour']['title'], 'text' => $home['tour']['text'], 'tabs' => $tabs],
             'lesson' => $home['lesson'] + ['steps' => self::named(self::texts('walk'), ['name', 'text', 'german'])],
@@ -213,6 +221,9 @@ class site {
             'blocks' => array_map(self::block(...), self::texts($name)),
             'base' => "$CFG->wwwroot/theme/nika/site",
             'programurl' => self::url('program')->out(false),
+            'scene' => ['courses' => 'freundinnen', 'program' => 'u3', 'method' => 'heft', 'prices' => 'alster', 'faq' => 'tee'][$name] ?? null,
+            'film' => self::texts('home')['film'],
+            'speaks' => self::texts('home')['teacher']['speaks'],
             'showfinal' => !$legal,
             ...self::call(),
         ];
@@ -238,6 +249,35 @@ class site {
     }
 
     /**
+     * Why people learn German, and what the school has for each goal. Only the first course can be checked and booked.
+     *
+     * @return array title, link and items
+     */
+    public static function goals(): array {
+        [$head, $goals] = self::texts('goals');
+        $ready = service::is_ready();
+        $keys = ['id', 'name', 'promise', 'who', 'learn', 'inside', 'level', 'note'];
+        return [
+            'title' => $head['title'],
+            'text' => $goals['text'],
+            'link' => $goals['link'],
+            'goalsurl' => self::url('goals')->out(false),
+            'items' => array_map(fn($goal) => $goal + [
+                'photo' => self::GOALS[$goal['id']] ?? 'heft',
+                'now' => $goal['id'] === 'talk',
+                'status' => $goals[$goal['id'] === 'talk' ? 'first' : 'soon'],
+                'rows' => array_values(array_filter(array_map(
+                    fn($label, $key) => ['label' => $label, 'text' => $goal[$key]],
+                    $goals['labels'],
+                    ['who', 'learn', 'inside', 'level', 'note'],
+                ), fn($row) => $row['text'] !== '')),
+                'button' => $goal['id'] !== 'talk' ? $goals['topics'] : ($ready ? $goals['check'] : self::texts('menu')['courses']),
+                'buttonurl' => self::url($goal['id'] !== 'talk' ? 'program' : ($ready ? 'diagnose' : 'courses'))->out(false),
+            ], self::named($goals['items'], $keys)),
+        ];
+    }
+
+    /**
      * Turn a block from a text file into template data.
      *
      * @param array $block
@@ -258,6 +298,9 @@ class site {
                 break;
             case 'lessons':
                 $block['items'] = self::named(self::texts('lessons'), ['name', 'text', 'german', 'translation']);
+                break;
+            case 'goals':
+                $block = self::goals() + $block;
                 break;
             case 'route':
                 $block['items'] = self::route();

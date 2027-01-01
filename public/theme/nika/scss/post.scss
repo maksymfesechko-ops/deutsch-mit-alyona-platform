@@ -380,3 +380,125 @@ details { > summary { cursor: pointer; font-weight: 600; color: $nk-blue; min-he
 .nk-mistake.is-good .right { margin: 0; }
 .nk-check { display: flex; align-items: center; gap: .6rem; min-height: 2.75rem; input { width: 1.25rem; height: 1.25rem; margin: 0; flex: none; accent-color: $nk-blue; } }
 .nk-langs { display: flex; flex-wrap: wrap; align-items: center; gap: .25rem .75rem; margin: .75rem 0 0; a:not(.btn) { display: inline-grid; place-items: center; min-width: 2.75rem; min-height: 2.75rem; border-radius: .5rem; &[aria-current] { background: $nk-mist; font-weight: 600; text-decoration: none; } } .btn { margin-inline-start: auto; } }
+
+// The look of the brand in the student area, the same as on the website: white paper, real photographs, plain type, thin lines.
+// Directions are logical (start, end) wherever it matters, for languages written from right to left.
+$night: #17171a; $paper: #f5f5f3; $title: $nk-ink;
+$i-play: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.9' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M7 4.500v15l12-7.500z'/%3E%3C/svg%3E");
+$i-book: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.9' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 5.500A2 2 0 0 1 6 3.500h6v17H6a2 2 0 0 1-2-2z'/%3E%3Cpath d='M12 3.500h6a2 2 0 0 1 2 2v13a2 2 0 0 1-2 2h-6'/%3E%3C/svg%3E");
+$i-chat: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.9' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 5h16v11H11l-5 4v-4H4z'/%3E%3C/svg%3E");
+$i-video: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.9' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3 6.500h12v11H3z'/%3E%3Cpath d='M15 10.500l6-3v9l-6-3'/%3E%3C/svg%3E");
+$i-cal: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.9' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 6h16v14H4z'/%3E%3Cpath d='M4 10.500h16'/%3E%3Cpath d='M8 3.500v4'/%3E%3Cpath d='M16 3.500v4'/%3E%3C/svg%3E");
+$i-nut: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.9' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 10.500h14c0 5-3.500 8-7 10-3.500-2-7-5-7-10z'/%3E%3Cpath d='M4 10.500c0-4 3.500-6 8-6s8 2 8 6z'/%3E%3Cpath d='M12 4.500v-2'/%3E%3C/svg%3E");
+$i-chart: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.9' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 20v-7'/%3E%3Cpath d='M12 20V5'/%3E%3Cpath d='M19 20v-11'/%3E%3C/svg%3E");
+$i-sun: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.9' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 7.500a4.500 4.500 0 1 0 0 9a4.500 4.500 0 0 0 0-9z'/%3E%3Cpath d='M12 2v2'/%3E%3Cpath d='M12 20v2'/%3E%3Cpath d='M2 12h2'/%3E%3Cpath d='M20 12h2'/%3E%3Cpath d='M5 5l1.500 1.500'/%3E%3Cpath d='M17.500 17.500L19 19'/%3E%3Cpath d='M5 19l1.500-1.500'/%3E%3Cpath d='M17.500 6.500L19 5'/%3E%3C/svg%3E");
+$i-check: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.9' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12.500l4.500 4.500L19 7'/%3E%3C/svg%3E");
+$i-mic: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.9' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 4a3 3 0 0 0-3 3v5a3 3 0 0 0 6 0V7a3 3 0 0 0-3-3z'/%3E%3Cpath d='M6 12a6 6 0 0 0 12 0'/%3E%3Cpath d='M12 18v3'/%3E%3C/svg%3E");
+$i-people: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.9' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M9 4.500a3.500 3.500 0 1 0 0 7a3.500 3.500 0 0 0 0-7z'/%3E%3Cpath d='M2.500 20c0-4 3-6 6.500-6s6.500 2 6.500 6'/%3E%3Cpath d='M16 5a3.300 3.300 0 0 1 0 6.300'/%3E%3Cpath d='M18 14.500c2 .8 3.500 2.600 3.500 5.500'/%3E%3C/svg%3E");
+$i-inbox: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.9' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 5h16v14H4z'/%3E%3Cpath d='M4 13h4.500l1.500 2.500h4l1.500-2.500H20'/%3E%3C/svg%3E");
+$i-euro: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.9' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M18 6.500A7 7 0 1 0 18 17.500'/%3E%3Cpath d='M4 10.500h9'/%3E%3Cpath d='M4 13.500h9'/%3E%3C/svg%3E");
+$i-gate: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.9' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 3.500l7.500 3v5c0 4.500-3 7.500-7.500 9c-4.500-1.500-7.500-4.500-7.500-9v-5z'/%3E%3Cpath d='M9 12l2.200 2.200L15.200 10'/%3E%3C/svg%3E");
+
+#page h1, #page h2, #page h3, .nika-class h1, .nika-class h2, .nika-class h3 { font-family: $nk-font; font-weight: 600; letter-spacing: -.02em; color: $title; }
+#page h1, .nika-page #page-header h1 { font-size: #{"clamp(2.125rem, 1.5rem + 2.4vw, 3.25rem)"}; line-height: 1.08; margin: .5rem 0 1.5rem; }
+#page h2 { font-size: #{"clamp(1.375rem, 1.2rem + .7vw, 1.75rem)"}; line-height: 1.2; } #page h3 { line-height: 1.25; }
+.btn-primary, .btn-cta { background: $nk-navy; border-color: $nk-navy; color: #fff; font-weight: 500; &:hover, &:focus, &:active { background: #151a5e !important; border-color: #151a5e !important; color: #fff !important; } &:disabled { background: $nk-navy; } }
+.btn-primary, .btn-secondary, .btn-outline-secondary, .btn-cta { border-radius: .25rem; min-height: 3rem; padding-inline: 1.25rem; } .btn-secondary, .btn-outline-secondary { border-color: $title; background: none; color: $title; font-weight: 500; &:hover, &:focus, &:active { background: $title !important; border-color: $title !important; color: #fff !important; } }
+.form-control, .form-select { border-radius: .25rem; }
+.navbar.fixed-top { border: 0; } .navbar .primary-navigation .nav-link { border-radius: 0; font-weight: 400; color: $title !important; &.active { box-shadow: inset 0 -2px 0 $title; } &.active::before { display: none; } }
+body:not(.pagelayout-login):not(.pagelayout-embedded) { #region-main, #page.drawers .main-inner { background: none !important; border: 0; box-shadow: none; } }
+.path-mod #region-main, .pagelayout-mycourses #region-main { background: none !important; }
+#page-footer, #page-footer .footer-section, #page-footer .footer-content-popover, #page-footer > * { background: none !important; }
+details > summary { color: $title; font-weight: 500; }
+
+// Today.
+.nika-today { margin-block: 1rem 2rem; h1 { color: $title; }
+    .today-next { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1.5rem; align-items: end; padding: 0; border-radius: 0; background: none; color: $nk-ink;
+        .today-photo { width: 100%; height: auto; aspect-ratio: 3 / 2; max-height: 24rem; border-radius: 0; object-fit: cover; object-position: 50% 50%; }
+        p { max-width: 30rem; color: $nk-muted; span { color: $nk-ink; } } strong { font-weight: 600; font-size: #{"clamp(1.625rem, 1.2rem + 1.4vw, 2.25rem)"}; line-height: 1.15; letter-spacing: -.02em; color: $title; margin: .35rem 0 .5rem; text-wrap: pretty; }
+        .today-with { display: flex; align-items: center; gap: .75rem; margin-top: 1rem; img { width: 3.25rem; height: 3.25rem; } } .btn { margin-top: 1.5rem; } }
+    .today-items { margin: 2.5rem 0 0; border-bottom: 1px solid $nk-line; li, li + li { border-top: 1px solid $nk-line; }
+        li a { position: relative; display: grid; gap: .15rem 2rem; padding: 1.125rem 2.5rem 1.125rem 0; padding-inline: 0 2.5rem; i { position: absolute; inset-inline-end: .5rem; top: 50%; width: .6rem; height: .6rem; margin-top: -.3rem; border: solid $title; border-width: 1.5px 1.5px 0 0; transform: rotate(45deg); }
+            b { font-weight: 600; font-size: 1.125rem; line-height: 1.35; color: $title; } span { color: $nk-muted; line-height: 1.4; } } }
+    @media (min-width: 768px) { .today-next { grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); gap: 2.5rem; } .today-items li a { grid-template-columns: minmax(0, 1fr) minmax(0, 1.6fr); align-items: baseline; } }
+}
+[dir="rtl"] .nika-today .today-items i { transform: rotate(-135deg); }
+
+// The lesson: a photograph of the theme, the situation, the phrases line by line.
+.path-mod-page #page { .page-header-image, .activity-header { display: none; } .breadcrumb { margin-bottom: .75rem; } }
+.path-mod-page [role="main"] { max-width: 50rem; h3 { font-size: #{"clamp(1.375rem, 1.2rem + .8vw, 1.75rem)"}; margin: 3rem 0 1rem; i { font-style: normal; } } }
+.dma-task { background: $paper; border-radius: .25rem; }
+.path-mod-page .dma-task { margin: .5rem 0 0; padding: 0; background: none; font-size: #{"clamp(1.125rem, 1rem + .5vw, 1.375rem)"}; line-height: 1.5; h3 { font-size: 1rem !important; font-weight: 600; letter-spacing: 0; margin: 0 0 .35rem; }
+    &::before { content: ""; display: var(--lesson-photo-box, none); height: clamp(13rem, 34vw, 25rem); margin-bottom: 1.5rem; background: var(--lesson-photo) 50% 50% / cover no-repeat; } }
+.path-mod-page .dma-task ~ .dma-task { margin-top: 2.5rem; padding-inline-start: 1.25rem; border-inline-start: 2px solid $title; border-radius: 0; font-size: 1.125rem; &::before { display: none; } }
+.path-mod-page .dma-task + h3 + ul { padding-inline-start: 1.25rem; margin: 0; font-size: 1.125rem; li { margin-bottom: .35rem; } }
+.path-mod-page .dma-phrases { grid-template-columns: minmax(0, 1fr); gap: 0; margin: 0; border-bottom: 1px solid $nk-line;
+    dt { position: relative; margin: 0; padding: 1rem 0 0; padding-inline-start: 4rem; border-top: 1px solid $nk-line; font-weight: 600; font-size: 1.1875rem; line-height: 1.35; color: $title; } dd { margin: 0; padding: .15rem 0 1rem; padding-inline-start: 4rem; color: $nk-muted; }
+    .dma-say { position: absolute; inset-inline-start: 0; top: 1rem; margin: 0; }
+    @media (min-width: 768px) { grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); column-gap: 0; dt, dd { border-top: 1px solid $nk-line; padding-block: 1.125rem; } dd { padding-inline-start: 1.5rem; } .dma-say { top: .5rem; } } }
+.dma-say { width: 2.75rem; height: 2.75rem; border: 1.5px solid $title; background: none; color: $title; &::before { width: .75rem; height: .875rem; margin-inline-start: .15rem; mask: none; clip-path: polygon(0 0, 100% 50%, 0 100%); } &:hover { background: $title; color: #fff; }
+    &.is-playing { background: $nk-navy; border-color: $nk-navy; color: #fff; &::before { margin: 0; clip-path: polygon(0 0, 35% 0, 35% 100%, 65% 100%, 65% 0, 100% 0, 100% 100%, 0 100%); } } }
+.path-mod-page .dma-dialog { max-width: none; li { display: grid; grid-template-columns: minmax(5.5rem, 9rem) minmax(0, 1fr); gap: 1rem; width: auto; max-width: none; margin: 0; padding: .5rem 0; border-radius: 0; background: none; font-size: 1.125rem; line-height: 1.45; } strong { font-size: 1rem; line-height: 1.65; font-weight: 400; color: $nk-muted; } }
+.activity-navigation, #page .activity-navigation, .stickyfooter { border: 0 !important; background: none; }
+
+// On a phone the school works like an app: the main pages are under the thumb.
+.nika-tabs { display: none; font-family: $nk-font; }
+@media (max-width: 991px) {
+    .nika-tabs { position: fixed; inset: auto 0 0; z-index: 1020; display: flex; padding: .375rem .375rem max(.5rem, env(safe-area-inset-bottom)); background: #fff; border-top: 1px solid $nk-line;
+        a { flex: 1 1 0; min-width: 0; display: grid; justify-items: center; gap: .2rem; padding: .375rem 0; font-size: .6875rem; font-weight: 500; line-height: 1.2; color: $nk-muted; text-decoration: none; white-space: nowrap; overflow: hidden; }
+        a[href*="materials.php"] { white-space: normal; text-align: center; line-height: 1.05; }
+        i { width: 1.5rem; height: 1.5rem; background: currentColor; mask: $i-check center / contain no-repeat; } [href*="courses.php"] i { mask-image: $i-sun; } [href*="classroom"] i { mask-image: $i-video; } [href*="schedule"] i { mask-image: $i-cal; } [href*="trainer"] i { mask-image: $i-nut; } [href*="progress"] i { mask-image: $i-chart; } [href*="talk"] i, [href*="pronunciation"] i { mask-image: $i-mic; }
+        [href*="students.php"] i { mask-image: $i-people; } [href*="materials.php"] i { mask-image: $i-book; } [href*="requests.php"] i { mask-image: $i-inbox; } [href*="panel.php"] i { mask-image: $i-chart; } [href*="money.php"] i { mask-image: $i-euro; }
+        [aria-current] { color: $nk-navy; font-weight: 600; }
+        a:nth-child(n+6) { display: none; } a:nth-child(-n+5 of :not([href*="/admin/"])) { display: grid; } a[href*="/admin/"] { display: none; } }
+    body:has(.nika-tabs):not(.pagelayout-incourse):not(.pagelayout-embedded) { #page { padding-bottom: 5rem; } }
+    .pagelayout-incourse .nika-tabs, .pagelayout-embedded .nika-tabs { display: none; }
+    .nika-today .today-next .btn { width: 100%; }
+}
+
+// Login: a photograph on one side, the form on the other.
+body.pagelayout-login #page { background: #fff; .login-layout-left { background: #fff; padding: 0; } .login-layout-right, .login-container, #page-content { background: none; } h1, h2 { font-size: #{"clamp(1.75rem, 1.3rem + 1.6vw, 2.5rem)"}; } }
+body.pagelayout-login { .form-control { min-height: 3.25rem; } .btn-primary { min-height: 3.25rem; } }
+.nika-login-panel { width: 100%; height: 100%; margin: 0; padding: 2rem; display: grid; grid-template-rows: auto minmax(0, 1fr); text-align: start; .nika-wordmark { margin: 0; width: 13rem; } p { display: none; }
+    .face { width: min(86%, 36rem); height: auto; aspect-ratio: auto; border-radius: 0; margin: auto; } .city { width: 100%; height: 100%; min-height: 0; object-fit: cover; margin-top: 1.5rem; } }
+@media (max-width: 991px) { .nika-login-panel { display: grid; grid-template-columns: minmax(0, 1fr); grid-template-rows: auto; padding: 1rem 1rem 0; gap: 0; .nika-wordmark { width: 11rem; } img.face { width: min(60%, 14rem); margin: .5rem auto 0; } img.city { width: 100%; height: 11rem; margin-top: 1rem; } } }
+
+// The other pages of the student area and of the teacher: lines instead of cards.
+.nk-preview { background: none; color: $nk-muted; padding: 0; font-size: .9375rem; }
+.nk-part { padding: 2rem 0; border-top: 1px solid $nk-line; > h2, .nk-head h2, > h3 { color: $title; } } .nk-box { background: $paper; border-radius: .25rem; padding: 1.25rem 1.5rem; h2, h3 { color: $title; } } .nk-todo, .nk-advice { background: $paper; border-inline-start: 2px solid $nk-orange; border-radius: 0; } .nk-advice { padding: 1rem 1.5rem; }
+#region-main form.nk-form, .nk-figures + .nk-form { max-width: 46rem; }
+.nk-figures { gap: 1.5rem 2rem; grid-template-columns: repeat(auto-fit, minmax(min(100%, 9.5rem), 1fr)); > div { background: none; border-radius: 0; border-top: 1px solid $title; padding: .75rem 0 0; } dd { font-weight: 600; font-size: 2rem; line-height: 1.1; letter-spacing: -.02em; color: $title; small { font-weight: 400; font-size: .9375rem; line-height: 1.3; letter-spacing: 0; } a { color: inherit; text-decoration: none; &:hover { text-decoration: underline; text-decoration-thickness: .08em; } } } }
+.nk-tabs a { border-radius: 0; padding-inline: 0; margin-inline-end: 1rem; color: $title; &[aria-current] { background: none; color: $title; font-weight: 600; box-shadow: inset 0 -2px 0 $title; } }
+.nk-quiz legend, .nika-requests header h2, .nika-schedule .when strong { color: $title; }
+.nk-steps > li, .nk-directions li { border-radius: 0; }
+.nika-schedule { .when strong { font-weight: 600; font-size: 1.75rem; letter-spacing: -.02em; } .add { background: $paper; border-radius: .25rem; } }
+.nika-page .nk-links { gap: .25rem 1.5rem; margin-bottom: 1.5rem; a { display: inline-block; padding: .6rem 0; color: $title; text-decoration: underline; text-underline-offset: .3em; text-decoration-thickness: 1px; &:hover { color: $nk-navy; } } }
+@media (max-width: 47.99rem) { .nika-page .nk-links { flex-wrap: nowrap; overflow-x: auto; margin-inline: -1rem; padding-inline: 1rem; scrollbar-width: none; li { flex: none; } } }
+
+// The course and its lessons.
+.course-content {
+    .course-section { border: 0 !important; border-top: 1px solid $nk-line !important; border-radius: 0 !important; background: none; margin: 0; .course-section-header { border: 0 !important; background: none !important; padding-block: .625rem; } .sectionname, .sectionname a { font-size: 1.25rem; font-weight: 600; color: $title; } .content, .section-item { border: 0 !important; background: none !important; } }
+    .activity-item { border: 0 !important; background: none !important; border-radius: 0 !important; padding: .625rem 0 !important; margin: 0; &:hover { background: $paper !important; } .activityname a, .aalink { color: $title; font-weight: 500; font-size: 1.0625rem; } .activityiconcontainer { background: none; border: 1px solid $nk-line; border-radius: .25rem; width: 2.75rem; height: 2.75rem; } }
+    .dma-task { background: $paper; margin: 0 0 .625rem; padding: 1.25rem 1.5rem; h3, h4 { color: $title; } }
+}
+.activityiconcontainer .activityicon:not(.nofilter), .activityiconcontainer.smaller .activityicon:not(.nofilter) { filter: brightness(0) saturate(100%) invert(8%) !important; }
+
+// Tests and homework.
+.path-mod-quiz .que { display: block; background: none; border-top: 1px solid $nk-line; padding: 1.75rem 0; margin: 0; .info { float: none; width: auto; background: none; border: 0; padding: 0; margin: 0 0 .5rem; display: flex; gap: .25rem 1rem; align-items: baseline; flex-wrap: wrap; } .content { margin: 0; } .formulation { background: none; border: 0; color: $nk-ink; padding: 0; font-size: 1.125rem; } .outcome { border-radius: .25rem; } .answer > div { padding: .25rem 0; } }
+.path-mod-quiz [role="main"], .path-mod-assign [role="main"] { max-width: 50rem; }
+.message-app.main { border: 1px solid $nk-line; border-radius: .25rem; overflow: hidden; background: #fff; }
+
+// The trainer.
+.nika-trainer { .tr-nika { width: 6rem; } .tr-stage { background: none; border: 1px solid $title; border-radius: .25rem; } .tr-prompt { font-weight: 600; font-size: 2rem; letter-spacing: -.02em; color: $title; } .tr-word { border: 1px solid $title; border-radius: .25rem; color: $title; } .tr-btn { border-width: 1.5px; border-radius: .25rem; min-height: 3.25rem; color: $title; &.art-der { color: $nk-blue; } &.solid { background: $nk-navy; border-color: $nk-navy; } } }
+.nika-page .nika-talk [data-region="result"], .tk-line, .tk-room, .tk-room ul { border-radius: .25rem; } .tk-line, .tk-room { background: $paper; } .tk-line p, .tk-room .tk-state { color: $title; }
+
+// The classroom: a white lobby, a dark quiet room, a coloured circle with an initial while a camera is off.
+.nika-class { background: #fff; &[data-state="room"] { background: $night; > header { background: $night; h1, p { color: #fff; } img { background: #fff; border-radius: .25rem; padding: .35rem .6rem; } } } .cl-tile, .cl-bar button { background: #2b2b30; } .cl-bar button { border-radius: .375rem; &:hover { background: #3d3d44; } } .cl-bar [aria-pressed="true"] { background: #fff; color: $title; } .cl-bar [data-action="leave"] { background: $nk-red; } }
+#page .nika-class > header { h1 { font-size: clamp(1.125rem, 2vw, 1.5rem); line-height: 1.15; margin: 0; } p { margin: 0; } }
+#page .nika-class[data-state="room"] > header h1 { color: #fff; }
+.cl-lobby h2 { font-size: #{"clamp(1.75rem, 1.4rem + 1.4vw, 2.5rem)"}; line-height: 1.1; color: $title; } .cl-lobby select, .cl-side select { border-radius: .25rem; }
+.cl-preview { border-radius: 0; background: $paper; .cl-table { width: 100%; height: 100%; object-fit: cover; } }
+.cl-tabs button[aria-selected="true"] { color: $title; box-shadow: inset 0 -2px $title; } .cl-side { h3, textarea { color: $title; } form button { background: $nk-navy; border-radius: .25rem; } }
+.nika-class .cl-tile { border-radius: .25rem; .cl-initial { display: grid; place-items: center; width: clamp(3.5rem, 9vw, 8rem); height: clamp(3.5rem, 9vw, 8rem); border-radius: 50%; font-size: clamp(1.5rem, 4vw, 3.5rem); line-height: 1; font-weight: 600; background: #e9c46a; color: $night; }
+    &:nth-child(2) .cl-initial { background: #e39b84; } &:nth-child(3) .cl-initial { background: #a9b8de; } &:nth-child(4) .cl-initial { background: #a3c9b3; } .cl-name { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } &.has-video .cl-initial { display: none; } }
+@media (max-width: 47.99rem) { .nika-class .cl-tile .cl-initial { width: 3rem; height: 3rem; font-size: 1.35rem; margin-bottom: 1.25rem; } }
