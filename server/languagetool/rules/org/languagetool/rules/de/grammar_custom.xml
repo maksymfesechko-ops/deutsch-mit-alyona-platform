@@ -1,0 +1,162 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+Word order rules of the school for LanguageTool. LanguageTool itself misses these typical mistakes of Russian and Ukrainian speakers.
+Written from scratch for this project, GPL-3.0 like the rest of the repository.
+Every rule must stay silent on the correct German in tests/languagetool/cases.txt: a false alarm costs more than a miss.
+-->
+<rules lang="de">
+    <category id="NIKA_WORTSTELLUNG" name="Wortstellung" type="grammar">
+        <rule id="NIKA_V2_ADVERB" name="Adverb + Subjekt + Verb">
+            <pattern>
+                <token postag="SENT_START"/>
+                <token regexp="yes">heute|morgen|gestern|vorgestern|übermorgen|dann|danach|jetzt|später|abends|morgens|mittags|nachmittags|manchmal|oft|deshalb|deswegen|trotzdem|dort|hier|zuerst|normalerweise|leider|vielleicht|montags|dienstags|mittwochs|donnerstags|freitags|samstags|sonntags|endlich|plötzlich|außerdem</token>
+                <marker>
+                    <token regexp="yes">ich|du|er|wir|man|es|sie|ihr</token>
+                    <token postag="VER:.*[123]:(SIN|PLU):.*" postag_regexp="yes"></token>
+                </marker>
+            </pattern>
+            <message>Im Hauptsatz steht das Verb an zweiter Stelle, das Subjekt kommt danach. <suggestion>\4 \3</suggestion></message>
+            <example>Heute gehe ich in die Schule.</example>
+            <example>Heute ich, morgen du.</example>
+            <example correction="gehe ich">Heute <marker>ich gehe</marker> in die Schule.</example>
+        </rule>
+        <rule id="NIKA_V2_PRAEP" name="Präpositionalgruppe + Subjekt + Verb">
+            <pattern>
+                <token postag="SENT_START"/>
+                <token postag="PRP:.*" postag_regexp="yes" skip="3"><exception regexp="yes">seit|bis|während|als|wie|außer|statt</exception><exception scope="next" postag="VER:.*[123]:(SIN|PLU).*|(KON|PRO:REL|PRO:RIN|PKT).*" postag_regexp="yes"/><exception scope="next" regexp="yes">[,;:.?!–()„“"-]|wer|wem|wen|was|wann|wo|wie|welche.*|wessen|ich|du|er|wir|man|es|sie|ihr|und|oder|aber|denen|dessen</exception></token>
+                <token postag="(SUB|EIG).*|UNKNOWN" postag_regexp="yes"/>
+                <token min="0" postag="ZAL.*" postag_regexp="yes"/>
+                <marker>
+                    <token regexp="yes">ich|du|er|wir|man</token>
+                    <token postag="VER:.*[123]:(SIN|PLU):.*" postag_regexp="yes"></token>
+                </marker>
+            </pattern>
+            <message>Im Hauptsatz steht das Verb an zweiter Stelle, das Subjekt kommt danach.</message>
+            <example>Am Montag arbeite ich.</example>
+            <example>Mit wem ich gehe, ist egal.</example>
+            <example correction="">Am Montag <marker>ich arbeite</marker> bis acht.</example>
+        </rule>
+        <rule id="NIKA_V2_NACH_NEBENSATZ" name="Nebensatz, Subjekt + Verb">
+            <antipattern>
+                <token postag="SENT_START"/>
+                <token regexp="yes" skip="-1">wenn|weil|als|obwohl</token>
+                <token inflected="yes" regexp="yes">sagen|denken|meinen|glauben|fragen|finden|wissen|hoffen|hören|schreiben|erzählen|antworten</token>
+                <token>,</token>
+            </antipattern>
+            <pattern>
+                <token postag="SENT_START"/>
+                <token regexp="yes" skip="12">wenn|weil|als|obwohl|bevor|nachdem<exception scope="next" regexp="yes">[,;:]</exception></token>
+                <token postag="VER:.*[123]:(SIN|PLU):.*" postag_regexp="yes"/>
+                <token>,</token>
+                <marker>
+                    <token regexp="yes">ich|du|er|wir|man</token>
+                    <token postag="VER:.*[123]:(SIN|PLU):.*" postag_regexp="yes"/>
+                </marker>
+                <token regexp="yes" negate="yes">[,;:.]|und</token>
+            </pattern>
+            <message>Nach dem Nebensatz kommt im Hauptsatz zuerst das Verb, dann das Subjekt. <suggestion>\6 \5</suggestion></message>
+            <example>Wenn ich Zeit habe, komme ich gern.</example>
+            <example correction="komme ich">Wenn ich Zeit habe, <marker>ich komme</marker> gern.</example>
+        </rule>
+        <rule id="NIKA_NEBENSATZ_KURZ" name="Nebensatz: sein, haben, Modalverb nicht am Ende">
+            <pattern>
+                <token regexp="yes">weil|dass|wenn|ob|obwohl|damit|bevor|nachdem</token>
+                <marker>
+                    <token regexp="yes">ich|du|er|wir|man|es|sie|ihr</token>
+                    <token regexp="yes">bin|bist|ist|sind|seid|war|waren|habe|hast|hat|haben|habt|hatte|hatten|kann|kannst|können|muss|musst|müssen|will|willst|wollen|möchte|möchtest|möchten|darf|darfst|dürfen|soll|sollst|sollen|werde|wirst|wird|werden</token>
+                </marker>
+                <token negate="yes" regexp="yes">[.,;:!?…–()„“"-]|und|oder|als|wie<exception postag="VER:.*([123]:(SIN|PLU)|INF|PA2).*" postag_regexp="yes"/></token>
+            </pattern>
+            <message>Im Nebensatz steht das konjugierte Verb am Ende.</message>
+            <example>Ich bleibe zu Hause, weil ich krank bin.</example>
+            <example>Ich weiß, dass du kannst und willst.</example>
+            <example correction="">Ich bleibe zu Hause, weil <marker>ich bin</marker> krank.</example>
+        </rule>
+        <rule id="NIKA_NEBENSATZ_VERB" name="Nebensatz: Verb nicht am Ende">
+            <pattern>
+                <token regexp="yes">weil|dass|wenn|ob|obwohl|damit|bevor|nachdem</token>
+                <marker>
+                    <token regexp="yes">ich|du|er|man</token>
+                    <token postag="VER:.*[123]:SIN:.*" postag_regexp="yes"><exception postag="(PA2|ADJ|SUB|EIG|ADV|VER:INF).*" postag_regexp="yes"/><exception regexp="yes">bin|bist|ist|sind|seid|war|waren|habe|hast|hat|haben|habt|hatte|hatten|kann|kannst|können|muss|musst|müssen|will|willst|wollen|möchte|möchtest|möchten|darf|darfst|dürfen|soll|sollst|sollen|werde|wirst|wird|werden</exception></token>
+                </marker>
+                <token negate="yes" regexp="yes">[.,;:!?…–()„“"-]|und|oder|als|wie<exception postag="VER:.*([123]:(SIN|PLU)|INF|PA2).*" postag_regexp="yes"/></token>
+            </pattern>
+            <message>Im Nebensatz steht das konjugierte Verb am Ende.</message>
+            <example>Ich lerne Deutsch, weil ich in Hamburg wohne.</example>
+            <example correction="">Ich lerne Deutsch, weil <marker>ich wohne</marker> in Hamburg.</example>
+        </rule>
+        <rule id="NIKA_PARTIZIP_ENDE" name="Partizip nicht am Ende">
+            <pattern>
+                <token postag="SENT_START"/>
+                <token regexp="yes">ich|du|er|wir|man|es|sie|ihr</token>
+                <token regexp="yes">habe|hast|hat|haben|habt</token>
+                <token min="0" regexp="yes">heute|gestern|morgen|auch|schon|gern|gerne|nicht|mir</token>
+                <marker>
+                    <token postag="VER:PA2.*" postag_regexp="yes"/>
+                </marker>
+                <token regexp="yes">ein|eine|einen|einem|einer|der|die|das|den|dem|mein|meine|meinen|meinem|meiner|kein|keine|keinen|viel|viele</token>
+                <token postag="(SUB|ADJ|EIG|PA).*" postag_regexp="yes"/>
+            </pattern>
+            <message>Das Partizip steht am Ende des Satzes.</message>
+            <example>Ich habe ein Auto gekauft.</example>
+            <example correction="">Ich habe <marker>gekauft</marker> ein Auto.</example>
+        </rule>
+        <rule id="NIKA_INFINITIV_ENDE" name="Infinitiv nicht am Ende">
+            <pattern>
+                <token postag="SENT_START"/>
+                <token regexp="yes">ich|du|er|wir|man|es|sie|ihr</token>
+                <token regexp="yes">kann|kannst|können|könnt|muss|musst|müssen|müsst|will|willst|wollen|wollt|möchte|möchtest|möchten|darf|dürfen|soll|sollen</token>
+                <token min="0" regexp="yes">heute|gestern|morgen|auch|schon|gern|gerne|nicht|mir</token>
+                <marker>
+                    <token postag="VER:INF.*" postag_regexp="yes"/>
+                </marker>
+                <token regexp="yes">ein|eine|einen|einem|einer|der|die|das|den|dem|mein|meine|meinen|meinem|meiner|kein|keine|keinen|viel|viele</token>
+                <token postag="(SUB|ADJ|EIG|PA).*" postag_regexp="yes"/>
+            </pattern>
+            <message>Der Infinitiv steht am Ende des Satzes.</message>
+            <example>Ich möchte ein Brot kaufen.</example>
+            <example correction="">Ich möchte <marker>kaufen</marker> ein Brot.</example>
+        </rule>
+        <rule id="NIKA_NICHT_VERB" name="Subjekt + nicht + Verb">
+            <pattern>
+                <token postag="SENT_START"/>
+                <token regexp="yes">ich|du|er|wir|man</token>
+                <marker>
+                    <token>nicht</token>
+                    <token postag="VER:.*[123]:(SIN|PLU):.*" postag_regexp="yes"/>
+                </marker>
+            </pattern>
+            <message>„nicht“ steht nach dem konjugierten Verb. <suggestion>\4 \3</suggestion></message>
+            <example>Ich verstehe das nicht.</example>
+            <example correction="verstehe nicht">Ich <marker>nicht verstehe</marker> das.</example>
+        </rule>
+    </category>
+    <category id="NIKA_GRAMMATIK" name="Grammatik" type="grammar">
+        <rule id="NIKA_DATIV_PRAEP" name="mit, bei, von, zu, aus, seit + Dativ">
+            <pattern>
+                <token regexp="yes">mit|bei|von|zu|aus|seit</token>
+                <marker>
+                    <token regexp="yes">mein|meine|meinen|dein|deine|sein|seine|ihr|ihre|unser|unsere|ein|eine|kein|keine|das|die<exception scope="next" regexp="yes">paar|bisschen|wenig|und|oder|bis|[,.?!:;)“]</exception></token>
+                </marker>
+                <token min="0" postag="(ADJ|PA).*" postag_regexp="yes"/>
+                <token postag="(SUB|EIG):.*" postag_regexp="yes"><exception postag="(VER|ADV).*" postag_regexp="yes"/></token>
+            </pattern>
+            <message>Nach „\1“ steht der Dativ: dem, der, einem, einer, meinem, meiner.</message>
+            <example>Ich gehe mit meiner Mutter.</example>
+            <example>Ich komme mit ein paar Freunden.</example>
+            <example correction="">Ich gehe mit <marker>meine</marker> Mutter.</example>
+        </rule>
+        <rule id="NIKA_PERFEKT_SEIN" name="Perfekt mit sein">
+            <pattern>
+                <marker>
+                    <token regexp="yes" skip="6">habe|hast|hat|haben|habt<exception scope="next" regexp="yes">[,;:.?!]|und|oder|zu</exception></token>
+                </marker>
+                <token regexp="yes">gegangen|gekommen|geblieben|gewesen|aufgestanden|angekommen|eingeschlafen|aufgewacht|umgezogen|geflogen|gereist</token>
+                <token postag="SENT_END" regexp="yes">[.!?]</token>
+            </pattern>
+            <message>Dieses Verb bildet das Perfekt mit „sein“: ich bin, du bist, er ist, wir sind.</message>
+            <example>Ich bin gestern ins Kino gegangen.</example>
+            <example correction="">Ich <marker>habe</marker> gestern ins Kino gegangen.</example>
+        </rule>
+    </category>
+</rules>

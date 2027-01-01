@@ -212,8 +212,8 @@ const U = process.env.SITE || 'http://localhost:8080',
         await g.waitForLoadState('networkidle');
         await g.waitForTimeout(1500);
         const f = g.frameLocator('iframe.tox-edit-area__iframe').locator('body');
-        if (await g.locator('iframe.tox-edit-area__iframe').count()) await f.fill('Guten Tag! Ich heiße Olena.');
-        else await g.fill('textarea[name="onlinetext_editor[text]"]', 'Guten Tag! Ich heiße Olena.');
+        if (await g.locator('iframe.tox-edit-area__iframe').count()) await f.fill('Guten Tag! Ich heiße Olena. Heute ich gehe in die Schule. Ich trinke Kaffe.');
+        else await g.fill('textarea[name="onlinetext_editor[text]"]', 'Guten Tag! Ich heiße Olena. Heute ich gehe in die Schule. Ich trinke Kaffe.');
         await g.click('#id_submitbutton');
         await g.waitForLoadState('networkidle');
         assert.match(await g.innerText('#region-main'), /Ich heiße Olena/);
@@ -223,11 +223,21 @@ const U = process.env.SITE || 'http://localhost:8080',
         await a.locator('.nika-today li a', {hasText: 'Тестова'}).click();
         await a.waitForSelector('#id_grade');
         await a.waitForTimeout(1500);
+        // The checker marks two mistakes, the teacher shows one of them.
+        const hints = a.locator('.nika-hints');
+        assert.equal(await hints.count(), 2);
+        assert.equal(await a.locator('input[name^="assignfeedbacknika_"][name$="_right"]').first().inputValue(), 'gehe ich');
+        await a.locator('input[type=checkbox][name^="assignfeedbacknika_"]').first().check();
         await a.fill('#id_grade', '9');
         await a.click('[name=savechanges]');
         await a.waitForTimeout(2500);
         await g.goto('/my/courses.php');
         assert.match(await g.innerText('.nika-today'), /9 из 10/);
+        await g.goto(hw);
+        const shown = await g.innerText('.nika-hints');
+        assert.match(shown, /gehe ich/);
+        assert.match(shown, /втором месте/);
+        assert(!/Kaffe/.test(shown));
     });
     await step('15 Орешки: слово с ошибкой возвращается, раунд заканчивается', async () => {
         await g.goto('/local/nika/trainer.php', {waitUntil: 'networkidle'});

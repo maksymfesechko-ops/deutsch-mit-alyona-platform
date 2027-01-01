@@ -3,6 +3,8 @@
 | Что | Команда | Последний результат, 27.12.2026 |
 |---|---|---|
 | Правила школы (PHPUnit) | `vendor/bin/phpunit --testsuite local_nika_testsuite` | 49 тестов, 317 проверок, всё сошлось |
+| Подсказки об ошибках (PHPUnit), 01.01.2027 | `vendor/bin/phpunit --testsuite assignfeedback_nika_testsuite` | 6 тестов, 39 проверок |
+| Правила немецкого, 01.01.2027 | `tests/languagetool/check.py http://127.0.0.1:8081` | 43 из 43 предложений. На 2080 фразах из уроков школы свои правила сработали ложно один раз, на обрывке «bevor ich abfahre → …» |
 | Личные данные: описание, выгрузка, удаление | `vendor/bin/phpunit --filter nika public/privacy/tests/privacy/provider_test.php` | 7 тестов |
 | Путь гостя, ученика, тестового преподавателя, руководителя и администратора | `tests/e2e/prepare.sh`, затем `run.sh` | 32 из 32 |
 | Потерял место, вышел из класса | `expel.js` | отключён за 0,3 с, назад не войти |

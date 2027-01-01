@@ -1,0 +1,26 @@
+{{!
+    This file is part of the Deutsch mit Alyona platform, built on Moodle.
+    License: GNU GPL v3 or later.
+
+    @template assignfeedback_nika/hints
+
+    Possible mistakes, each with its sentence. For the teacher the correction is a field of the form below.
+
+    Example context (json):
+    {
+        "teacher": false,
+        "hints": [{
+            "before": "Heute ", "wrong": "ich gehe", "after": " in die Schule.", "right": "gehe ich",
+            "why": "The verb is in the second place.", "german": false
+        }]
+    }
+}}
+<div class="nika-hints">
+    {{#hints}}
+    <div class="mb-2">
+        <div lang="de">{{before}}<mark class="text-decoration-underline">{{wrong}}</mark>{{after}}</div>
+        {{^teacher}}{{#right}}<div lang="de">→ <strong>{{right}}</strong></div>{{/right}}{{/teacher}}
+        <div class="small text-muted"{{#german}} lang="de"{{/german}}>{{why}}</div>
+    </div>
+    {{/hints}}
+</div>
