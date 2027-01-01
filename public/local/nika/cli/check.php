@@ -8,7 +8,7 @@
 
 
 /**
- * Tells whether the school is in order: counts to compare before and after a restore, the ledger, the cron, the video server.
+ * Tells whether the school is in order: counts to compare before and after a restore, the ledger, the cron, the video server, the checker of homework.
  *
  * Ends with code 1 when something needs attention. With --notify the administrators and the owner get an email when the state changes.
  *
@@ -45,6 +45,14 @@ if ($video !== '') {
     $curl->get(preg_replace('/^ws/', 'http', rtrim($video, '/')) . '/rtc/validate', [], ['CURLOPT_TIMEOUT' => 5]);
     if (($curl->get_info()['http_code'] ?? 0) !== 401) {
         $problems[] = 'the video server does not answer';
+    }
+}
+$checker = (string) get_config('assignfeedback_nika', 'url');
+if ($checker !== '') {
+    $curl = new curl(['ignoresecurity' => true, 'proxy' => false]);
+    $curl->get("$checker/v2/languages", [], ['CURLOPT_TIMEOUT' => 5]);
+    if (($curl->get_info()['http_code'] ?? 0) !== 200) {
+        $problems[] = 'the checker of homework does not answer';
     }
 }
 $total = disk_total_space($CFG->dataroot);
