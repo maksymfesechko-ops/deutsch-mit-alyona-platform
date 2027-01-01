@@ -45,6 +45,24 @@ final class audio {
     }
 
     /**
+     * Put a button to every German phrase that has a sound.
+     *
+     * @param string $html list of phrases, the German ones in dt
+     * @param string $lang ru or uk
+     * @return string
+     */
+    public static function phrases(string $html, string $lang): string {
+        return preg_replace_callback('~(<dt lang="de">)(.*?)(</dt>)~s', function (array $match) use ($lang): string {
+            $text = preg_replace('~\s+~u', ' ', html_entity_decode(strip_tags($match[2]), ENT_QUOTES | ENT_HTML5));
+            $url = self::url(self::word('', $text));
+            $button = $url === '' ? '' : ' ' . \core\output\html_writer::link($url, '', [
+                'class' => 'dma-say', 'data-say' => '', 'role' => 'button', 'aria-label' => ($lang === 'uk' ? 'Слухати: ' : 'Слушать: ') . trim($text),
+            ]);
+            return $match[1] . $match[2] . $button . $match[3];
+        }, $html);
+    }
+
+    /**
      * Address of a file.
      *
      * @param string $name

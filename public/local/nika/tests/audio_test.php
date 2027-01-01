@@ -53,4 +53,12 @@ final class audio_test extends \advanced_testcase {
         $this->assertSame('words/' . substr(sha1('kommen'), 0, 16) . '.mp3', audio::word('', 'kommen'));
         $this->assertNotSame(audio::word('der', 'Name'), audio::word('der', 'Namen'));
     }
+
+    /**
+     * A phrase without a sound stays as it was written.
+     */
+    public function test_phrases(): void {
+        $html = '<dl><dt lang="de">Das gibt es <strong>nicht</strong> &amp; nie.</dt><dd>Нет</dd></dl>';
+        $this->assertSame($html, audio::phrases($html, 'ru'));
+    }
 }
