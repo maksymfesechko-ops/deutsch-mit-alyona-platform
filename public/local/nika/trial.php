@@ -62,7 +62,7 @@ echo $OUTPUT->render_from_template('local_nika/trial', [
     'texts' => $texts,
     'result' => $result,
     'diagnoseurl' => !$diagnostic && service::is_ready() ? (new core\url('/local/nika/diagnose.php'))->out(false) : '',
-    'sources' => local_nika\output_page::options('source', array_values(array_diff(request::SOURCES, ['ads'])), $values['source']),
+    'sources' => local_nika\output_page::options('source', local_nika\setting::list('request_sources'), $values['source']),
     'sent' => optional_param('sent', 0, PARAM_BOOL),
     'senttext' => $texts['sent' . ($state ?: '_text')],
     'intro' => $texts["text$state"],

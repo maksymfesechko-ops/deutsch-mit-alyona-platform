@@ -57,7 +57,7 @@ from livekit.agents import (
 
 NAME = "nika-talk"
 MODELS = Path(os.environ.get("TALK_MODELS", "/opt/school-talk/models"))
-# A learner should have time to follow: a quarter slower than the voice speaks by itself.
+# A learner should have time to follow: a quarter slower than the voice speaks by itself. The school can choose another pace.
 PACE = 1.25
 # Talks at the same time.
 TALKS = 4
@@ -67,8 +67,8 @@ MODEL = "claude-haiku-5-5"
 PRICE_IN, PRICE_OUT = 0.10, 0.50
 # Messages Claude remembers. Every answer is billed with all of them.
 MEMORY = 30
-# Seconds of silence after which the talk ends, and seconds before the end when the partner says goodbye.
-SILENCE = int(os.environ.get("TALK_SILENCE", 60))
+# Seconds of silence after which the talk ends, for tests: normally the school says it. Seconds before the end when the partner says goodbye.
+SILENCE = int(os.environ.get("TALK_SILENCE", 0))
 GOODBYE = 15
 # What counts as said: this share of the words of a line, each one at least this similar. Learners have an accent.
 ENOUGH, SIMILAR = 0.6, 0.65
@@ -140,8 +140,8 @@ def understand(samples: numpy.ndarray, rate: int) -> str:
     return re.sub(r"\s+([,.?!])", r"\1", stream.result.text).strip()
 
 
-def pronounce(text: str) -> bytes:
-    config = piper_tts.SynthesisConfig(length_scale=PACE, sentence_silence=0.2)
+def pronounce(text: str, pace: float = PACE) -> bytes:
+    config = piper_tts.SynthesisConfig(length_scale=pace, sentence_silence=0.2)
     return b"".join(chunk.audio_int16_bytes for chunk in voice().synthesize(text, config))
 
 
@@ -160,7 +160,8 @@ class Ears(stt.STT):
 
 
 class Mouth(tts.TTS):
-    def __init__(self) -> None:
+    def __init__(self, pace: float) -> None:
+        self.pace = pace
         super().__init__(
             capabilities=tts.TTSCapabilities(streaming=False), sample_rate=voice().config.sample_rate, num_channels=1
         )
@@ -174,7 +175,9 @@ class Sentence(tts.ChunkedStream):
         output_emitter.initialize(
             request_id="school", sample_rate=self._tts.sample_rate, num_channels=1, mime_type="audio/pcm"
         )
-        output_emitter.push(await asyncio.get_running_loop().run_in_executor(speaking, pronounce, self.input_text))
+        output_emitter.push(
+            await asyncio.get_running_loop().run_in_executor(speaking, pronounce, self.input_text, self._tts.pace)
+        )
         output_emitter.flush()
 
 
@@ -222,6 +225,7 @@ class Dialogue:
         self._next = 0
         self._good = 0
         self._tries = 0
+        self._most = order.get("tries", 1)
         self._heard = ""
         self._busy = asyncio.Lock()
 
@@ -263,7 +267,7 @@ class Dialogue:
                 self._good += 1
                 self._next += 1
                 await self._go_on()
-            elif self._tries:
+            elif self._tries >= self._most:
                 self._next += 1
                 await self._go_on(ONWARD)
             else:
@@ -436,7 +440,7 @@ async def talk(ctx: JobContext) -> None:
         stt=Ears(),
         # Learners pause in the middle of a sentence.
         vad=inference.VAD(min_silence_duration=0.6),
-        tts=Mouth(),
+        tts=Mouth(order.get("pace", PACE)),
         turn_handling={
             "turn_detection": "vad",
             "endpointing": {"min_delay": 0.9, "max_delay": 3.0},
@@ -491,11 +495,12 @@ async def talk(ctx: JobContext) -> None:
     run(partner.begin())
 
     parting = False
+    silence = SILENCE or order.get("silence", 60)
     while not ended.is_set():
         left = order["seconds"] - (time.monotonic() - began)
         if left <= 0:
             end("time")
-        elif time.monotonic() - heard > SILENCE and session.agent_state != "speaking":
+        elif time.monotonic() - heard > silence and session.agent_state != "speaking":
             end("silence")
         elif left <= GOODBYE and not parting:
             parting = True

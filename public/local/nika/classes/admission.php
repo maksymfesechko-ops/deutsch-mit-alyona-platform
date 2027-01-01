@@ -20,18 +20,14 @@ class admission {
     /** @var string[] What the teacher can decide: go on, go on and repeat something, not yet. */
     public const DECISIONS = ['yes', 'repeat', 'no'];
 
-    /** @var int[] What is enough, in percent. A setting admission_* replaces a value. No student has tested them yet. */
-    public const LIMITS = ['attendance' => 75, 'homework' => 70, 'speaking' => 60];
-
     /**
      * One limit.
      *
-     * @param string $name key of LIMITS
+     * @param string $name attendance, homework or speaking, in percent
      * @return int
      */
     public static function limit(string $name): int {
-        $value = get_config('local_nika', "admission_$name");
-        return (int) (is_numeric($value) ? $value : self::LIMITS[$name]);
+        return setting::get("admission_$name");
     }
 
     /**
@@ -136,7 +132,7 @@ class admission {
         $good = array_column($checks, 'good');
         return ['checks' => $checks, 'proposal' => match (true) {
             in_array(null, $good, true) => 'early',
-            $final[1] - $final[0] > 1 => 'no',
+            $final[1] - $final[0] > setting::get('admission_misses') => 'no',
             in_array(false, $good, true) => 'repeat',
             default => 'yes',
         }];

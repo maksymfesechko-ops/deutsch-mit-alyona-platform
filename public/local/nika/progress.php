@@ -61,13 +61,14 @@ foreach ($DB->get_records('local_nika_order', ['userid' => $userid], 'id DESC') 
         'lessons' => get_string('order_given', 'local_nika', ['given' => $given, 'all' => $order->lessons - orders::cancelled($order)]),
         'price' => local_nika\offer::money($money['price']),
         'debt' => $money['debt'] ? local_nika\offer::money($money['debt']) : '',
+        'payment' => $own && $money['debt'] ? local_nika\setting::get('pay_text') : '',
         'test' => (bool) $order->test,
         'id' => $order->id,
         'asked' => $own && renewal::is_asked($order),
         'said' => $order->answer ? get_string("renewal_$order->answer", 'local_nika') : '',
         'why' => $order->answerreason ? get_string("reason_$order->answerreason", 'local_nika') : '',
-        'reasons' => output_page::options('reason', renewal::REASONS, $order->answerreason),
-        'reporturl' => $order->report || !$own && $given >= renewal::AFTER ? (new core\url('/local/nika/report.php', ['order' => $order->id]))->out(false) : '',
+        'reasons' => output_page::options('reason', array_values(array_unique([...local_nika\setting::list('renewal_reasons'), ...array_filter([$order->answerreason])])), $order->answerreason),
+        'reporturl' => $order->report || !$own && renewal::is_near_end($order) ? (new core\url('/local/nika/report.php', ['order' => $order->id]))->out(false) : '',
     ];
 }
 $lessons = $DB->get_records_sql(

@@ -24,6 +24,7 @@
 </section>
 {{#lessons.0}}<section class="nk-part"><h2>{{#str}} progress_lessons, local_nika {{/str}}</h2><ul class="nk-rows">{{#lessons}}<li><span>{{time}}. {{name}}</span><span>{{mark}}</span></li>{{/lessons}}</ul></section>{{/lessons.0}}
 {{#packages.0}}<section class="nk-part"><h2>{{#str}} progress_packages, local_nika {{/str}}</h2>{{#packages}}<div class="nk-box"><h3>{{number}}</h3><p>{{status}}. {{lessons}}. {{price}}{{#debt}}, {{#str}} money_debt, local_nika {{/str}}: {{debt}}{{/debt}}{{#test}} <span class="nk-state is-fail">{{#str}} test, local_nika {{/str}}</span>{{/test}}</p>
+    {{#payment}}<p class="nk-payment">{{payment}}</p>{{/payment}}
     {{#reporturl}}<p><a class="btn btn-secondary" href="{{{reporturl}}}">{{#str}} report, local_nika {{/str}}</a></p>{{/reporturl}}
     {{#said}}<p><b>{{#str}} renewal, local_nika {{/str}}</b> {{said}}{{#why}}: {{why}}{{/why}}</p>{{/said}}
     {{#asked}}<form method="post" action="{{{action}}}" id="renewal"><input type="hidden" name="sesskey" value="{{sesskey}}"><input type="hidden" name="order" value="{{id}}"><h4>{{#str}} renewal, local_nika {{/str}}</h4><p>{{#str}} renewal_text, local_nika {{/str}}</p>

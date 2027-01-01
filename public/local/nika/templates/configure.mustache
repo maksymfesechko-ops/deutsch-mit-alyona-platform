@@ -1,0 +1,34 @@
+{{!
+    @template local_nika/configure
+
+    Settings of one module, with links to the others.
+
+    Example context (json):
+    {"action": "#", "sesskey": "x", "modules": [{"name": "Requests", "url": "#", "current": true}], "pages": [], "changes": [],
+     "module": {"key": "requests", "name": "Requests", "text": "From the website", "changed": "", "off": "", "fields": [{"key": "keepdays", "name": "Keep requests", "text": "Then they are deleted", "isint": true, "value": "180", "least": 0, "most": 3650, "unit": "days", "changed": false, "usual": "180 days"}]}
+    }
+}}
+<p class="nk-lead">{{#str}} configure_intro, local_nika {{/str}}</p>
+<div class="nk-set">
+    <nav aria-label="{{#str}} configure, local_nika {{/str}}"><ul>{{#modules}}<li><a href="{{{url}}}"{{#current}} aria-current="page"{{/current}}>{{name}}</a></li>{{/modules}}</ul></nav>
+    {{#module}}<section>
+        <h2>{{name}}</h2><p class="nk-text">{{text}}</p>
+        {{#off}}<p class="nk-test">{{off}}</p>{{/off}}
+        <form method="post" action="{{{action}}}" id="nk-set-form"><input type="hidden" name="sesskey" value="{{sesskey}}"><input type="hidden" name="module" value="{{key}}">
+        {{#fields}}<div class="nk-field" id="set-{{key}}">
+            {{#isflag}}<label class="nk-flag"><input type="checkbox" name="value[{{key}}]" value="1" aria-describedby="about-{{key}}"{{#checked}} checked{{/checked}}> {{name}}</label>{{/isflag}}
+            {{#isint}}<label for="field-{{key}}">{{name}}</label><span class="nk-number"><input class="form-control" id="field-{{key}}" type="number" name="value[{{key}}]" value="{{value}}" min="{{least}}" max="{{most}}" step="1" inputmode="numeric" required aria-describedby="about-{{key}}">{{unit}}</span>{{/isint}}
+            {{#isdays}}<label for="field-{{key}}">{{name}}</label><input class="form-control" id="field-{{key}}" name="value[{{key}}]" value="{{value}}" maxlength="60" inputmode="text" required aria-describedby="about-{{key}}">{{/isdays}}
+            {{#isline}}<label for="field-{{key}}">{{name}}</label><input class="form-control" id="field-{{key}}" name="value[{{key}}]" value="{{value}}" maxlength="100" aria-describedby="about-{{key}}">{{/isline}}
+            {{#istext}}<label for="field-{{key}}">{{name}}</label><textarea class="form-control" id="field-{{key}}" name="value[{{key}}]" rows="3" maxlength="{{most}}" aria-describedby="about-{{key}}">{{value}}</textarea>{{/istext}}
+            {{#ischoice}}<label for="field-{{key}}">{{name}}</label><select class="form-select" id="field-{{key}}" name="value[{{key}}]" aria-describedby="about-{{key}}">{{#options}}<option value="{{key}}"{{#selected}} selected{{/selected}}>{{name}}</option>{{/options}}</select>{{/ischoice}}
+            {{#isset}}<fieldset aria-describedby="about-{{key}}"><legend>{{name}}</legend>{{#options}}<label class="nk-flag"><input type="checkbox" name="set_{{setting}}[]" value="{{key}}"{{#selected}} checked{{/selected}}> {{name}}</label>{{/options}}</fieldset>{{/isset}}
+            <p id="about-{{key}}">{{text}}{{#changed}} <b>{{#str}} configure_usual, local_nika {{/str}}: {{usual}}</b>{{/changed}}</p>
+        </div>{{/fields}}
+        <p class="nk-buttons"><button class="btn btn-primary">{{#str}} savechanges, core {{/str}}</button></p></form>
+        {{#changed}}<form method="post" action="{{{action}}}"><input type="hidden" name="sesskey" value="{{sesskey}}"><input type="hidden" name="module" value="{{key}}"><input type="hidden" name="usual" value="1">
+            <p>{{changed}} <button class="btn btn-secondary">{{#str}} configure_reset, local_nika {{/str}}</button></p></form>{{/changed}}
+    </section>{{/module}}
+</div>
+{{#pages.0}}<section class="nk-part"><h2>{{#str}} configure_pages, local_nika {{/str}}</h2><ul class="nk-links">{{#pages}}<li><a href="{{{url}}}">{{name}}</a></li>{{/pages}}</ul></section>{{/pages.0}}
+{{#changes.0}}<section class="nk-part"><h2>{{#str}} panel_changes, local_nika {{/str}}</h2><ul class="nk-rows">{{#changes}}<li><span>{{time}}. {{name}}: {{text}}</span><span>{{who}}</span></li>{{/changes}}</ul></section>{{/changes.0}}

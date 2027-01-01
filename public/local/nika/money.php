@@ -86,7 +86,7 @@ if (data_submitted()) {
                 orders::admit($order);
                 break;
             case 'renew':
-                if (!get_config('local_nika', 'renewalopen')) {
+                if (!local_nika\setting::get('renewalopen')) {
                     throw new core\exception\moodle_exception('order_norenewal', 'local_nika');
                 }
                 orders::place((int) $order->groupid, ['userid' => (int) $order->userid], ['previousid' => (int) $order->id]);
@@ -161,7 +161,7 @@ if ($id) {
         'open' => max(1, $open),
         'mayrefund' => $summary['refundable'] > 0,
         'refundvalue' => $euros(max(0, $summary['refundable'])),
-        'mayrenew' => get_config('local_nika', 'renewalopen') && $order->userid && count(orders::given($order)) >= 6
+        'mayrenew' => local_nika\setting::get('renewalopen') && $order->userid && local_nika\renewal::is_near_end($order)
             && !$DB->record_exists_select('local_nika_order', "previousid = ? AND status <> 'cancelled'", [$id]),
         'refunds' => array_values(array_map(fn($refund) => [
             'id' => $refund->id,

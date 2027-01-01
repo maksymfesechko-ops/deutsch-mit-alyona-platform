@@ -19,12 +19,6 @@ namespace local_nika;
  * Leitner boxes: a known word moves one box up, a forgotten one goes back to the start.
  */
 class trainer {
-    /** @var int[] Days until the next repetition, by box. */
-    public const INTERVALS = [0, 1, 3, 7, 14, 30];
-
-    /** @var int Words per round. */
-    public const ROUND = 10;
-
     /**
      * Decks a student may practise: those of the lessons that are open to them. A teacher sees all.
      *
@@ -55,13 +49,25 @@ class trainer {
      */
     public static function get_round(int $userid, int $deckid): array {
         global $DB;
-        $sql = "SELECT w.*, p.timedue
-                  FROM {local_nika_word} w
-             LEFT JOIN {local_nika_progress} p ON p.wordid = w.id AND p.userid = :userid
-                 WHERE w.deckid = :deckid AND (p.id IS NULL OR p.timedue <= :now)
-              ORDER BY CASE WHEN p.id IS NULL THEN 1 ELSE 0 END, p.timedue, w.id";
-        $params = ['userid' => $userid, 'deckid' => $deckid, 'now' => time()];
-        return array_values($DB->get_records_sql($sql, $params, 0, self::ROUND));
+        $most = setting::get('trainer_round');
+        $words = $DB->get_records_sql(
+            'SELECT w.*, p.timedue FROM {local_nika_word} w JOIN {local_nika_progress} p ON p.wordid = w.id AND p.userid = ?
+              WHERE w.deckid = ? AND p.timedue <= ? ORDER BY p.timedue, w.id',
+            [$userid, $deckid, time()],
+            0,
+            $most,
+        );
+        // A limit of 0 means "all" to the database.
+        if ($new = min(setting::get('trainer_new'), $most - count($words))) {
+            $words += $DB->get_records_sql(
+                'SELECT w.*, NULL AS timedue FROM {local_nika_word} w
+                  WHERE w.deckid = ? AND NOT EXISTS (SELECT 1 FROM {local_nika_progress} p WHERE p.wordid = w.id AND p.userid = ?) ORDER BY w.id',
+                [$deckid, $userid],
+                0,
+                $new,
+            );
+        }
+        return array_values($words);
     }
 
     /**
@@ -80,9 +86,11 @@ class trainer {
         }
         $record = $DB->get_record('local_nika_progress', ['userid' => $userid, 'wordid' => $wordid])
             ?: (object) ['userid' => $userid, 'wordid' => $wordid, 'box' => 0];
-        $record->box = $known ? min($record->box + 1, count(self::INTERVALS) - 1) : 0;
+        // Days until the next repetition, by box. A forgotten word comes back at once.
+        $days = [0, ...setting::list('trainer_days')];
+        $record->box = $known ? min($record->box + 1, count($days) - 1) : 0;
         $record->timemodified = time();
-        $record->timedue = $record->timemodified + self::INTERVALS[$record->box] * DAYSECS;
+        $record->timedue = $record->timemodified + $days[$record->box] * DAYSECS;
         if (empty($record->id)) {
             $record->id = $DB->insert_record('local_nika_progress', $record);
         } else {

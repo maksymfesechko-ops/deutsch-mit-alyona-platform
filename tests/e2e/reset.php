@@ -28,9 +28,11 @@ foreach ($DB->get_tables(false) as $table) {
         $DB->delete_records($table);
     }
 }
-// What the installation has set stays: the video server and the test mode.
+// What the installation has set stays: the video server and the test mode. So does what the school has set in its modules.
+$keep = ['version', 'preview', 'videourl', 'videokey', 'videosecret', 'lastbackup'];
+$keep = array_merge($keep, ...array_map(array_keys(...), array_values(local_nika\setting::MODULES)));
 foreach (array_keys((array) get_config('local_nika')) as $name) {
-    if (!in_array($name, ['version', 'preview', 'videourl', 'videokey', 'videosecret', 'keepdays', 'lastbackup'], true)) {
+    if (!in_array($name, $keep, true)) {
         unset_config($name, 'local_nika');
     }
 }

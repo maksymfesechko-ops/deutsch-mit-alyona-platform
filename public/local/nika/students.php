@@ -78,4 +78,5 @@ output_page::show('students', [
         'url' => (new core\url('/local/nika/lesson.php', ['id' => $lesson->id]))->out(false),
     ], $open)),
     'seats' => local_nika\product::get()->seats,
+    'configureurl' => local_nika\setting::editable() ? (new core\url('/local/nika/configure.php'))->out(false) : '',
 ]);

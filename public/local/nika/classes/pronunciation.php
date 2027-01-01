@@ -20,12 +20,6 @@ class pronunciation {
     /** @var int Bytes of a recording: 15 seconds, 16 kHz, 16 bit, one channel. */
     private const MOST = 16000 * 2 * 15 + 4096;
 
-    /** @var int The longest sentence to read. */
-    private const SENTENCE = 120;
-
-    /** @var int Hints for one reading. More would only discourage. */
-    private const HINTS = 2;
-
     /** @var string[] The hint for a sound. */
     private const SOUNDS = [
         'ç' => 'ich', 'x' => 'ach', 'h' => 'h', 'ŋ' => 'ng', 'ʃ' => 'sch', 'ts' => 'z', 'pf' => 'pf',
@@ -44,7 +38,7 @@ class pronunciation {
         if (empty($config->pronunciationurl)) {
             return false;
         }
-        if (!empty($config->pronunciationopen) || material::is_preview()) {
+        if (setting::get('pronunciationopen') || material::is_preview()) {
             return true;
         }
         foreach (array_keys(enrol_get_users_courses($userid, true)) as $courseid) {
@@ -65,7 +59,7 @@ class pronunciation {
         global $DB;
         $sentences = [];
         foreach ($DB->get_records('local_nika_word', ['deckid' => $deckid], 'id', 'id, example, exampletranslation') as $word) {
-            if (trim($word->example) !== '' && \core_text::strlen($word->example) <= self::SENTENCE) {
+            if (trim($word->example) !== '' && \core_text::strlen($word->example) <= setting::get('pronunciation_length')) {
                 $sentences[trim($word->example)] ??= $word;
             }
         }
@@ -111,7 +105,7 @@ class pronunciation {
     public static function explain(array $words): array {
         // Hints go to clear mistakes first, then to doubtful words.
         $of = fn($status) => array_filter($words, fn($word) => $word['status'] === $status && $word['sounds']);
-        $chosen = array_slice([...$of('again'), ...$of('fair')], 0, self::HINTS);
+        $chosen = array_slice([...$of('again'), ...$of('fair')], 0, setting::get('pronunciation_hints'));
         $result = [];
         foreach ($words as $word) {
             $status = in_array($word['status'], ['good', 'again', 'missed']) ? $word['status'] : 'fair';

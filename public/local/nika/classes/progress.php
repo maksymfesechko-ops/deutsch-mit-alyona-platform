@@ -36,9 +36,9 @@ class progress {
             [$courseid, $userid],
         );
         $words = $DB->get_record_sql(
-            'SELECT COUNT(*) AS seen, SUM(CASE WHEN box >= 3 THEN 1 ELSE 0 END) AS solid, SUM(CASE WHEN timedue <= ? THEN 1 ELSE 0 END) AS due
+            'SELECT COUNT(*) AS seen, SUM(CASE WHEN box >= ? THEN 1 ELSE 0 END) AS solid, SUM(CASE WHEN timedue <= ? THEN 1 ELSE 0 END) AS due
                FROM {local_nika_progress} WHERE userid = ?',
-            [time(), $userid],
+            [min(setting::get('trainer_solid'), count(setting::list('trainer_days'))), time(), $userid],
         );
         return (object) [
             'steps' => count($steps),

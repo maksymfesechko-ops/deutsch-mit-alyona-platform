@@ -79,7 +79,7 @@ if (!$request) {
 } else if ($request->status === 'scheduled' && $request->trialtime && !request::is_over($request)) {
     $title = local_nika\schedule::when((int) $request->trialtime, core_date::get_server_timezone());
     $open = request::is_open($request);
-    $text = get_string($open ? 'visit_open' : 'visit_wait', 'local_nika');
+    $text = get_string($open ? 'visit_open' : 'visit_wait', 'local_nika', local_nika\setting::get('demo_opens'));
     $button = $open ? [new core\url($PAGE->url, ['enter' => 1]), get_string('trial_enter', 'local_nika')] : null;
 } else if (in_array($request->status, ['attended', 'offered'], true) || ($request->trialtime && request::is_over($request))) {
     $title = get_string('visit_after', 'local_nika');

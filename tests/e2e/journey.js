@@ -451,6 +451,38 @@ const U = process.env.SITE || 'http://localhost:8080',
         await m.waitForLoadState('networkidle');
         assert(await m.locator('.alert-danger').count(), 'допуск без доказательства не должен проходить');
     });
+    await step('22а настройки школы', async () => {
+        const page = '/local/nika/configure.php?module=trainer';
+        const round = '#field-trainer_round';
+        await m.goto(page);
+        await m.fill('#field-trainer_days', '5, 2');
+        await m.click('#nk-set-form button');
+        await m.waitForLoadState('networkidle');
+        assert(await m.locator('.alert-danger').count(), 'дни не по порядку не должны сохраняться');
+        await m.goto(page);
+        await m.fill(round, '7');
+        await m.click('#nk-set-form button');
+        await ok(m);
+        assert.equal(await m.inputValue(round), '7');
+        await m.click('form:has(input[name=usual]) button');
+        await ok(m);
+        assert.equal(await m.inputValue(round), '10');
+        await g.goto(page);
+        assert.equal(await g.locator('#nk-set-form').count(), 0, 'ученик настройки не видит');
+    });
+    await step('22б регулярные дела: галочка и обратно', async () => {
+        await a.goto('/my/courses.php');
+        const first = a.locator('.today-duties button').first();
+        assert.match(await a.innerText('.today-duties'), /предложение/);
+        await first.click();
+        await ok(a);
+        assert.equal(await first.getAttribute('aria-pressed'), 'true');
+        await first.click();
+        await ok(a);
+        assert.equal(await first.getAttribute('aria-pressed'), 'false');
+        await g.goto('/my/courses.php');
+        assert.equal(await g.locator('.today-duties').count(), 0, 'ученик дел школы не видит');
+    });
     await step('23 выгрузка журнала', async () => {
         await m.goto('/local/nika/money.php');
         const [d] = await Promise.all([m.waitForEvent('download'), m.click('a[href*="export=1"]')]);

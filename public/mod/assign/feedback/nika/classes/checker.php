@@ -18,9 +18,6 @@ final class checker {
     /** Longer texts are checked only up to here, in UTF-16 units. C1 homework has about 2500. */
     private const LENGTH = 12000;
 
-    /** A teacher cannot use more. */
-    private const LIMIT = 40;
-
     /** What kind of mistake a rule of LanguageTool finds. The first match counts. */
     private const RULES = [
         '/^NIKA_V2_NACH/' => 'orderafter',
@@ -67,7 +64,7 @@ final class checker {
         $cache = \cache::make('assignfeedback_nika', 'hints');
         $key = sha1(get_config('assignfeedback_nika', 'version') . $text);
         if (($saved = $cache->get($key)) !== false) {
-            return hint::decode($saved);
+            return self::wanted(hint::decode($saved));
         }
         require_once($CFG->libdir . '/filelib.php');
         // The address is set by the administrator and is normally this same machine, which Moodle would refuse.
@@ -83,7 +80,18 @@ final class checker {
         }
         $hints = self::hints($text, $answer['matches']);
         $cache->set($key, hint::encode($hints));
-        return $hints;
+        return self::wanted($hints);
+    }
+
+    /**
+     * The hints the school wants to see, by the settings of the module.
+     *
+     * @param hint[] $hints
+     * @return hint[]
+     */
+    private static function wanted(array $hints): array {
+        $kinds = \local_nika\setting::list('homework_kinds');
+        return array_slice(array_filter($hints, fn($hint) => in_array($hint->kind, $kinds, true)), 0, \local_nika\setting::get('homework_most'), true);
     }
 
     /**
@@ -141,7 +149,7 @@ final class checker {
         }
         usort($found, fn($a, $b) => $a[0] <=> $b[0]);
         $hints = [];
-        foreach (array_slice($found, 0, self::LIMIT) as [, , $hint]) {
+        foreach ($found as [, , $hint]) {
             $hints[$hint->key()] = $hint;
         }
         return $hints;

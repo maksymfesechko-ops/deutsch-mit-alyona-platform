@@ -63,7 +63,7 @@ class get_pass extends external_api {
         if (!$request || !request::is_open($request)) {
             throw new \core\exception\moodle_exception('visit_invalid', 'local_nika');
         }
-        return ['pass' => classroom::pass(request::room($request), "guest-$request->id", $request->name, false)];
+        return ['pass' => classroom::pass(request::room($request), "guest-$request->id", $request->name, false, classroom::rights())];
     }
 
     /**

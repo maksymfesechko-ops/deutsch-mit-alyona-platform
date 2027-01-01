@@ -25,6 +25,9 @@ $facts = (is_readable($file) ? json_decode(file_get_contents($file), true) : [])
     'legalname' => '[Vor- und Nachname]',
     'address' => '[Straße, Postleitzahl]',
 ];
+foreach (['phone', 'email'] as $name) {
+    $facts[$name] = local_nika\setting::get("site_$name") ?: $facts[$name];
+}
 $language = local_nika\site::language();
 $facts = array_map(fn($fact) => is_array($fact) ? ($fact[$language] ?? $fact['en']) : $fact, $facts);
 $facts['phonelink'] = 'https://wa.me/' . preg_replace('/\D/', '', $facts['phone']);

@@ -23,15 +23,6 @@ use stdClass;
  * Questions, results and texts come from start_service.json next to the lessons, the rules are here.
  */
 class service {
-    /** @var float[] Limits of the rules. A setting service_* replaces a value. No student has tested them yet. */
-    public const LIMITS = [
-        'min_answers' => 3, 'weak_diagnostic' => 50, 'strong_diagnostic' => 75, 'weak_course' => 60,
-        'window' => 6, 'days' => 21, 'topics' => 2, 'training_pass' => 5,
-    ];
-
-    /** @var int[] Days until the next training after 0, 1, 2 and 3 good ones in a row. */
-    private const STEPS = [1, 3, 7, 14];
-
     /** @var array|null Content of the file, by path. */
     private static ?array $data = null;
 
@@ -56,12 +47,11 @@ class service {
     /**
      * One limit.
      *
-     * @param string $name key of LIMITS
+     * @param string $name of the setting, without service_
      * @return float
      */
     public static function limit(string $name): float {
-        $value = get_config('local_nika', "service_$name");
-        return (float) (is_numeric($value) ? $value : self::LIMITS[$name]);
+        return (float) setting::get("service_$name");
     }
 
     /**
@@ -297,11 +287,13 @@ class service {
      * @return array the new step and the day of the next training, null when there is none
      */
     public static function next_training(int $step, int $right, int $day): array {
+        // Days until the next training after 0, 1, 2 and more good ones in a row.
+        $steps = setting::list('service_steps');
         if ($right < self::limit('training_pass')) {
-            return [0, $day + self::STEPS[0]];
+            return [0, $day + $steps[0]];
         }
         $step++;
-        return [$step, isset(self::STEPS[$step]) ? $day + self::STEPS[$step] : null];
+        return [$step, isset($steps[$step]) ? $day + $steps[$step] : null];
     }
 
     /**

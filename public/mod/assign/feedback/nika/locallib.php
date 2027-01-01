@@ -67,6 +67,8 @@ class assign_feedback_nika extends assign_feedback_plugin {
             default => 'choose',
         };
         $mform->addElement('static', 'assignfeedbacknika_note', $this->get_name(), get_string($note, 'assignfeedback_nika'));
+        // Before the first mark everything can be ticked already, the teacher then takes out what is wrong.
+        $tick = (!$grade || $grade->grade === null || $grade->grade < 0) && \local_nika\setting::get('homework_tick');
         foreach ($hints as $key => $hint) {
             $name = "assignfeedbacknika_$key";
             $mform->addElement('html', $this->render([$hint], true));
@@ -79,7 +81,7 @@ class assign_feedback_nika extends assign_feedback_plugin {
             ], "{$name}_group", '', ' ', false);
             $mform->setType("{$name}_right", PARAM_TEXT);
             $mform->setDefault("{$name}_right", ($saved[$key] ?? $hint)->right);
-            $mform->setDefault("{$name}_show", (int) isset($saved[$key]));
+            $mform->setDefault("{$name}_show", (int) (isset($saved[$key]) || $tick));
         }
         // The teacher decides about what is on the screen, even if the student changes the text or the checker stops meanwhile.
         $mform->addElement('hidden', 'assignfeedbacknika_hints', hint::encode($hints));
