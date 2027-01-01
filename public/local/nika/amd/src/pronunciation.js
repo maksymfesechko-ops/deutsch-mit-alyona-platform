@@ -67,6 +67,7 @@ export const init = async() => {
     let recorder = null;
     let timer = 0;
     const player = new Audio();
+    const example = new Audio();
 
     const message = text => {
         region('message').textContent = text;
@@ -75,6 +76,7 @@ export const init = async() => {
     const show = () => {
         const sentence = sentences[index];
         player.pause();
+        example.pause();
         region('sentence').textContent = sentence.text;
         region('translation').textContent = sentence.translation;
         region('count').textContent = `${index + 1} / ${sentences.length}`;
@@ -136,6 +138,7 @@ export const init = async() => {
 
     const record = async() => {
         window.speechSynthesis?.cancel();
+        example.pause();
         player.pause();
         button('record').disabled = true;
         let stream;
@@ -173,14 +176,29 @@ export const init = async() => {
         index = (index + 1) % sentences.length;
         show();
     });
-    button('listen').addEventListener('click', () => {
+    const speak = text => {
         if (window.speechSynthesis) {
-            const utterance = new SpeechSynthesisUtterance(sentences[index].text);
+            const utterance = new SpeechSynthesisUtterance(text);
             utterance.lang = 'de-DE';
             utterance.rate = 0.9;
-            window.speechSynthesis.cancel();
             window.speechSynthesis.speak(utterance);
         }
+    };
+
+    button('listen').addEventListener('click', () => {
+        const {text, sound} = sentences[index];
+        player.pause();
+        window.speechSynthesis?.cancel();
+        if (!sound) {
+            speak(text);
+            return;
+        }
+        example.src = sound;
+        example.play().catch(error => {
+            if (!['AbortError', 'NotAllowedError'].includes(error.name)) {
+                speak(text);
+            }
+        });
     });
     show();
 };

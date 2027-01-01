@@ -15,6 +15,7 @@
 
 require(__DIR__ . '/../../config.php');
 
+use local_nika\audio;
 use local_nika\pronunciation;
 use local_nika\trainer;
 
@@ -42,6 +43,8 @@ $sentences = array_map(fn($word) => [
     'id' => (int) $word->id,
     'text' => $word->example,
     'translation' => format_string($word->exampletranslation),
+    // A recorded sentence is named after its text, like a word. Without one the browser reads.
+    'sound' => audio::url(audio::word('', $word->example)),
 ], $deckid ? pronunciation::sentences($deckid) : []);
 
 $PAGE->requires->js_call_amd('local_nika/pronunciation', 'init');
