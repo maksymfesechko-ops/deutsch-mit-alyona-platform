@@ -31,7 +31,7 @@ return [
         'start_pending' => 'To be announced after private testing', 'price_pending' => 'To be announced with the date', 'schedule_pending' => 'Twice a week, days to be confirmed',
         'trial_pending' => 'We will announce the demo lesson terms when booking opens.', 'trial_approved' => 'The level check and the demo lesson are free. The lesson takes 30 minutes, in a group of up to four people.',
     ],
-    'menu' => ['courses' => 'START course', 'program' => 'Programme', 'method' => 'How we learn', 'about' => 'About Alyona', 'prices' => 'Price', 'faq' => 'Questions', 'contacts' => 'Contact', 'saturday' => 'Meetings', 'trial' => 'Demo lesson', 'diagnose' => 'Check your level'],
+    'menu' => ['courses' => 'START course', 'program' => 'Programme', 'method' => 'How we learn', 'about' => 'About Alona', 'prices' => 'Price', 'faq' => 'Questions', 'contacts' => 'Contact', 'saturday' => 'Meetings', 'trial' => 'Demo lesson', 'diagnose' => 'Check your level'],
     'offer' => [
         'title' => 'START course', 'text' => 'For adults who have studied German before but get lost in conversation.',
         'facts' => [['Lessons', '8 lessons of 60 minutes'], ['Group', 'Up to 4 people'], ['Where', 'Online, in your browser'], ['When', '{schedule}'], ['Explanations', 'In Russian, we speak German'], ['Start', '{start}'], ['Price', '{price}']],
@@ -60,11 +60,11 @@ return [
         ['Phrases', 'We take ready-made phrases you can say straight away.', 'Haben Sie das auch in Größe 40?'],
         ['Dialogue', 'We go through the whole conversation, from hello to the till.', 'Moment, ich schaue nach.'],
         ['Practice', 'We swap the item, colour and price, and add one short rule.', 'den Pullover, die Jacke, das Hemd'],
-        ['Role play', 'Alyona is behind the counter, you shop without prompts.', 'Gut, den nehme ich.'],
+        ['Role play', 'Alona is behind the counter, you shop without prompts.', 'Gut, den nehme ich.'],
     ],
     'faqs' => [
         ['Before you start', [
-            ['I do not know my level. What should I do?', 'Take the level check on the website: 20 questions, no registration. Then, at the demo lesson, Alyona listens to you speak and says whether the group fits.'],
+            ['I do not know my level. What should I do?', 'Take the level check on the website: 20 questions, no registration. Then, at the demo lesson, Alona listens to you speak and says whether the group fits.'],
             ['Can I start from zero?', 'START is for people who know the basics: you can introduce yourself and understand simple questions. A course from zero is still in preparation.'],
             ['Do I need Zoom?', 'No. The lesson opens in your browser, in your own student area. There is nothing to install.'],
             ['What do I need for lessons?', 'A computer, tablet or phone with a camera and microphone, internet and a quiet hour.'],
@@ -83,16 +83,16 @@ return [
         ]],
     ],
     'home' => [
-        'title' => 'German with Alyona for life and work in Germany', 'description' => 'Live online lessons with Alyona in a group of up to four: 8 lessons of 60 minutes.',
+        'title' => 'German with Alyona for life and work in Germany', 'description' => 'Live online lessons with Alona in a group of up to four: 8 lessons of 60 minutes.',
         'hero' => ['title' => 'German with Alyona for life and work in Germany', 'text' => '{teacher} teaches you live in a small group. With her you practise the situations you meet every day.',
             'proof' => ['8 lessons', 'up to 4 people', 'online'], 'link' => 'How a lesson works'],
-        'film' => ['sign' => '{teacher}', 'first' => 'German', 'name' => 'with Alyona', 'text' => 'Coffee, a flat, a train, a job: you will talk about all of it in German yourself. {teacher} teaches live, in groups of up to four people.', 'listen' => 'Tap to listen', 'voice' => 'Computer voice. In lessons Alyona speaks herself.', 'who' => 'Your teacher', 'stops' => [
+        'film' => ['sign' => '{teacher}', 'first' => 'German', 'name' => 'with Alyona', 'text' => 'Coffee, a flat, a train, a job: you will talk about all of it in German yourself. {teacher} teaches live, in groups of up to four people.', 'listen' => 'Tap to listen', 'voice' => 'Computer voice. In lessons Alona speaks herself.', 'who' => 'Your teacher', 'stops' => [
             ['kaffee', 'In a café', 'Einen Kaffee und ein Stück Kuchen, bitte.', 'A coffee and a piece of cake, please.'],
             ['wohnung', 'Looking for a flat', 'Ist die Wohnung noch frei?', 'Is the flat still available?'],
             ['bahn', 'At the station', 'Von welchem Gleis fährt der Zug?', 'Which platform does the train leave from?'],
         ]],
         'talk' => ['title' => 'Try it: you are in a bakery', 'from' => 'From the lesson “Shopping”', 'scene' => 'The shop assistant speaks to you. What do you say?',
-            'done' => 'You have bought bread rolls in German. In the lesson you say it out loud and Alyona helps with pronunciation.', 'again' => 'Once more',
+            'done' => 'You have bought bread rolls in German. In the lesson you say it out loud and Alona helps with pronunciation.', 'again' => 'Once more',
             'turns' => [
                 [['Guten Morgen! Was darf es sein?', 'Good morning! What would you like?'], 'The shop assistant speaks to you. What do you say?', [
                     ['Zwei Brötchen, bitte.', 'Two bread rolls, please.'],
@@ -106,7 +106,7 @@ return [
                 ]],
                 [['Das macht 90 Cent. Schönen Tag noch!', 'That is 90 cents. Have a nice day!']],
             ]],
-        'teacher' => ['title' => 'Alyona teaches every lesson', 'role' => 'German teacher', 'trytitle' => 'Try how we talk in a lesson', 'trytext' => 'A short conversation from the lesson “Shopping”. In the live lesson you say it out loud, and Alyona helps with pronunciation.', 'alt' => '{teacher}, German teacher', 'link' => 'More about Alyona',
+        'teacher' => ['title' => 'Alona teaches every lesson', 'role' => 'German teacher', 'trytitle' => 'Try how we talk in a lesson', 'trytext' => 'A short conversation from the lesson “Shopping”. In the live lesson you say it out loud, and Alona helps with pronunciation.', 'alt' => '{teacher}, German teacher', 'link' => 'More about Alona',
             'text' => '{teacher} gives the demo lessons and classes herself, answers homework and decides what the group needs next.', 'more' => 'She handles mistakes calmly: first you finish your thought, then you improve it together.'],
         'say' => ['title' => 'What you will say on your own', 'text' => 'Every lesson ends with a conversation you can use the same week.', 'link' => 'All eight lessons', 'items' => [
             ['Arrange a time', 'Passt Ihnen Dienstag um halb zehn?', 'Does Tuesday at half past nine suit you?'],
@@ -115,18 +115,18 @@ return [
         ]],
         'tour' => ['title' => 'Everything for learning behind one login', 'text' => 'Lessons, materials and homework live on our own platform.', 'tabs' => [
             'cabinet' => ['Student area', 'After logging in you see your next lesson and what to do before it: review phrases, take the test, hand in homework.', 'Student area with the next lesson and a to-do list'],
-            'class' => ['Video class', 'Alyona, the group, the board, lesson materials and chat on one screen. It runs in the browser on a computer or phone. We do not record lessons.', 'Video class with participants, lesson materials and buttons for microphone, camera and raised hand'],
+            'class' => ['Video class', 'Alona, the group, the board, lesson materials and chat on one screen. It runs in the browser on a computer or phone. We do not record lessons.', 'Video class with participants, lesson materials and buttons for microphone, camera and raised hand'],
             'nuts' => ['Nuts', 'The word trainer. Each new word hides in a nut, and hard ones come back more often. Tap a nut to open the word.', ''],
         ], 'words' => [['work', 'die', 'Arbeit'], ['doctor', 'der', 'Arzt'], ['window', 'das', 'Fenster']], 'hint' => 'How do you say this in German?', 'done' => 'You have opened three words.', 'again' => 'Close and repeat'],
         'lesson' => ['title' => 'How a lesson works', 'text' => '60 minutes and five steps, shown here with the topic “Shopping”.', 'link' => 'More about the method'],
-        'route' => ['title' => 'Where you can go from here', 'text' => 'At first you will only be able to book START. The other stages follow once Alyona has reviewed the lessons.', 'link' => 'Programme by stage'],
+        'route' => ['title' => 'Where you can go from here', 'text' => 'At first you will only be able to book START. The other stages follow once Alona has reviewed the lessons.', 'link' => 'Programme by stage'],
         'faq' => ['title' => 'Common questions', 'link' => 'All questions', 'pick' => [[0, 0], [0, 1], [0, 2], [2, 2], [2, 0]]],
     ],
     'courses' => [
         ['type' => 'head', 'status' => true, 'title' => 'START course: practical German', 'text' => 'Eight live lessons for adults with a weak A1. We rebuild the basics and use them in conversation straight away.'],
         ['type' => 'offer', 'more' => 'All eight lessons by topic', 'title' => 'Is the course right for you?', 'columns' => [['Yes, if you', ['can say your name and address', 'understand simple questions when people speak slowly', 'answer at least in short sentences']], ['Not yet, if you', ['are starting from zero', 'already speak freely in everyday life', 'are looking for exam preparation']]]],
-        ['type' => 'columns', 'tone' => 'mist', 'title' => 'What is included', 'columns' => [['Included', ['8 live lessons with Alyona', 'a check at the start and at the end', 'phrases, dialogues and tests in your student area', 'homework answered by Alyona', 'the “Nuts” word trainer']], ['Not included', ['recordings', 'exam and certificate', 'a promised level by a set date']]]],
-        ['type' => 'steps', 'title' => 'How to join the group', 'text' => 'This is how it will work once booking opens.', 'items' => [['Level check', 'You answer 20 questions and see at once what already works.'], ['Request', 'You tell us how to reach you and where you need German.'], ['Demo lesson', '30 minutes in a small group. Alyona listens to you speak and offers the course, or honestly suggests waiting.'], ['Terms', 'You receive the schedule, price and contract and read them in your own time.'], ['Your place', 'After payment your student area opens with the schedule and first lesson.']]],
+        ['type' => 'columns', 'tone' => 'mist', 'title' => 'What is included', 'columns' => [['Included', ['8 live lessons with Alona', 'a check at the start and at the end', 'phrases, dialogues and tests in your student area', 'homework answered by Alona', 'the “Nuts” word trainer']], ['Not included', ['recordings', 'exam and certificate', 'a promised level by a set date']]]],
+        ['type' => 'steps', 'title' => 'How to join the group', 'text' => 'This is how it will work once booking opens.', 'items' => [['Level check', 'You answer 20 questions and see at once what already works.'], ['Request', 'You tell us how to reach you and where you need German.'], ['Demo lesson', '30 minutes in a small group. Alona listens to you speak and offers the course, or honestly suggests waiting.'], ['Terms', 'You receive the schedule, price and contract and read them in your own time.'], ['Your place', 'After payment your student area opens with the schedule and first lesson.']]],
     ],
     'program' => [
         ['type' => 'head', 'title' => 'Programme', 'text' => 'The first course, START, is ready for review. We are building the road to C1 stage by stage.'],
@@ -138,24 +138,24 @@ return [
         ['type' => 'head', 'title' => 'Speak first, then the rule', 'text' => 'We teach German as a second language: for people who live in Germany and hear it every day.'],
         ['type' => 'walk', 'title' => 'One lesson, five steps', 'text' => 'Example: “Shopping”, 60 minutes.'],
         ['type' => 'ideas', 'tone' => 'mist', 'title' => 'What our teaching rests on', 'items' => [['Only as many rules as today needs', 'We explain grammar where a sentence needs it.'], ['Mistakes, calmly', 'First you finish your thought, then we correct.'], ['Repeat and return', 'Lessons begin with the last topic, and hard words come back.'], ['You do the talking', 'Most of the lesson belongs to your own speech.']]],
-        ['type' => 'text', 'title' => 'Between lessons', 'html' => '<p>Your student area holds the phrases and dialogue of the lesson, a self-test and homework that Alyona answers. You learn words with “Nuts”: pick der, die or das, and the nut cracks open.</p><p>It takes 30 to 40 minutes after each lesson.</p>'],
+        ['type' => 'text', 'title' => 'Between lessons', 'html' => '<p>Your student area holds the phrases and dialogue of the lesson, a self-test and homework that Alona answers. You learn words with “Nuts”: pick der, die or das, and the nut cracks open.</p><p>It takes 30 to 40 minutes after each lesson.</p>'],
     ],
     'about' => [
-        ['type' => 'teacher', 'title' => '{teacher}, teacher', 'html' => '<p>Alyona gives every lesson at the school: demo lessons, the group and homework feedback. She also reviews each lesson before it goes into the course.</p><p>She explains in Russian and makes sure that you do most of the talking.</p>'],
+        ['type' => 'teacher', 'title' => '{teacher}, teacher', 'html' => '<p>Alona gives every lesson at the school: demo lessons, the group and homework feedback. She also reviews each lesson before it goes into the course.</p><p>She explains in Russian and makes sure that you do most of the talking.</p>'],
         ['type' => 'ideas', 'tone' => 'mist', 'title' => 'How we work', 'items' => [['Honest about your level', 'After the demo lesson you know what already works and whether the group fits.'], ['A small group', 'Up to four people, so everyone has time to speak.'], ['No big promises', 'We do not guarantee an exam or a level. We show what you have learned to do.'], ['Your data is protected', 'We do not record lessons, and video runs through the school’s own server.']]],
-        ['type' => 'text', 'title' => 'Who is behind it', 'html' => '<p>Deutsch mit Alyona was founded by {teacher} and {cofounder}. Alyona is responsible for teaching, Maksym for the platform and organisation.</p><p>Between lessons, Nika the squirrel gives hints in the student area.</p>'],
+        ['type' => 'text', 'title' => 'Who is behind it', 'html' => '<p>Deutsch mit Alyona was founded by {teacher} and {cofounder}. Alona is responsible for teaching, Maksym for the platform and organisation.</p><p>Between lessons, Nika the squirrel gives hints in the student area.</p>'],
     ],
     'saturday' => [
-        ['type' => 'head', 'title' => 'Meetings in Hamburg', 'text' => 'An idea for later: speaking German in a café, at one table with Alyona. Dates and terms are not set yet.'],
+        ['type' => 'head', 'title' => 'Meetings in Hamburg', 'text' => 'An idea for later: speaking German in a café, at one table with Alona. Dates and terms are not set yet.'],
         ['type' => 'text', 'title' => 'How we imagine it', 'html' => '<p>An hour and a half, a small group, one topic. First a few ready-made phrases, then conversation in pairs and a short look at mistakes, without names.</p><p>We will begin after the first START course. There is no booking for meetings now.</p>'],
     ],
     'prices' => [
         ['type' => 'head', 'status' => true, 'title' => 'Price of the START course', 'text' => 'One course, one price for the whole package, no subscription.'],
-        ['type' => 'offer', 'title' => 'What the price covers', 'columns' => [['Included', ['8 live lessons of 60 minutes', 'a check at the start and at the end', 'student area, materials and “Nuts”', 'Alyona’s answers to your homework']], ['Not included', ['recordings', 'exam and certificate']]]],
+        ['type' => 'offer', 'title' => 'What the price covers', 'columns' => [['Included', ['8 live lessons of 60 minutes', 'a check at the start and at the end', 'student area, materials and “Nuts”', 'Alona’s answers to your homework']], ['Not included', ['recordings', 'exam and certificate']]]],
         ['type' => 'text', 'tone' => 'mist', 'title' => 'Payment and cancelling', 'html' => '<p>There is no payment on the website yet. You receive the payment method and the rules for rescheduling and withdrawal in writing before you pay anything.</p>'],
     ],
     'faq' => [['type' => 'head', 'title' => 'Questions and answers', 'text' => 'Yours is missing? Write to us.'], ['type' => 'faq']],
-    'contacts' => [['type' => 'contacts', 'title' => 'Write to us', 'text' => 'Tell us briefly what your level is and where you need German most. Alyona answers.', 'items' => [['WhatsApp', '{phone}', '{phonelink}'], ['Email', '{email}', 'mailto:{email}'], ['Where we are', 'Hamburg, lessons online', '']]]],
+    'contacts' => [['type' => 'contacts', 'title' => 'Write to us', 'text' => 'Tell us briefly what your level is and where you need German most. Alona answers.', 'items' => [['WhatsApp', '{phone}', '{phonelink}'], ['Email', '{email}', 'mailto:{email}'], ['Where we are', 'Hamburg, lessons online', '']]]],
     'trial' => ['title' => 'Demo lesson', 'text' => '30 minutes in a group of up to four people: you try the lesson and the video classroom. Tell us a little about yourself and we will suggest a time.', 'text_closed' => 'This is a test of the booking form. Please enter a made-up name and contact: we are not taking real requests yet.',
         'name' => 'What should we call you?', 'contact' => 'Phone, WhatsApp or email', 'contact_hint' => 'We will write wherever suits you.', 'level' => 'Your German now', 'goal' => 'Where do you need German?', 'goal_hint' => 'Optional. For example: work, doctor, your child’s school.',
         'levels' => ['zero' => 'Starting from zero', 'a1' => 'I know the basics but struggle to speak', 'a2' => 'I manage everyday topics', 'unsure' => 'I do not know'],
