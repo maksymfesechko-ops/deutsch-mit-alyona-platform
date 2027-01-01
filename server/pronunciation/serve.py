@@ -53,7 +53,9 @@ def read_wav(body):
 TAUGHT = {"ç", "x", "ʏ", "y", "yː", "œ", "ø", "øː", "ʃ", "ts", "pf", "ŋ", "aɪ", "ɔʏ", "aʊ", "iː"}
 # Sounds that Germans themselves swallow in fluent speech: "habm" for "haben".
 SWALLOWED = {"ə", "ɐ", "ʁ", "ɾ", "r", "n", "t", "h", "l", "d", "ɪ"}
-CLEAR = -4.0  # How far another sound must be ahead of the expected one.
+# How far another sound must be ahead of the expected one. Processors round the small model differently, up to 0.4:
+# the recordings of check.py keep that distance from the border.
+CLEAR = -3.3
 HURRIED = 50  # A long vowel below this many milliseconds is too short for sure.
 
 
@@ -70,7 +72,7 @@ def judge(word):
     clear = [
         p
         for p in word.phonemes
-        if p.status == "error"
+        if p.status in ("error", "fair")
         and p.logit_gop <= CLEAR
         and p.expected_ipa in TAUGHT
         and p.heard_ipa not in (None, p.expected_ipa)
