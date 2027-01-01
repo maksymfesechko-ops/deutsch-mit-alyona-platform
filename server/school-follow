@@ -10,12 +10,13 @@ root=${ROOT:-/root}
 public=${PUBLIC:-/var/www/moodle/public}/school-version.txt
 key=$root/.ssh/lessons
 seen=$root/.school-follow
+sound=
 grep -qx 'PREVIEW=yes' "$root/school/server/school.conf" || { echo 'Это не сервер для проверки.' >&2; exit 1; }
 exec 9> "$root/.school-follow.lock"
 flock -n 9 || exit 0
 
 tell() {
-    printf '%s\n' "$1" "code ${code:0:7}" "lessons ${lessons:0:7}" "packages ${packages:-0}" "time $(date -u +%FT%TZ)" \
+    printf '%s\n' "$1" "code ${code:0:7}" "lessons ${lessons:0:7}" "packages ${packages:-0}" "sound ${sound:0:7}" "time $(date -u +%FT%TZ)" \
         "key $(cat "$key.pub")" > "$public.part"
     mv "$public.part" "$public"
 }
@@ -28,7 +29,10 @@ if ! lessons=$(git ls-remote "$LESSONS_URL" "refs/heads/$LESSONS_BRANCH" 2> /dev
     tell 'waiting for the key'
     exit 0
 fi
-[ "$(cat "$seen" 2> /dev/null)" != "$code $lessons" ] || exit 0
+# Звук уроков лежит в том же репозитории в отдельной ветке. Её может не быть.
+sound=$(git ls-remote "$LESSONS_URL" refs/heads/audio | cut -f1)
+version="$code $lessons${sound:+ $sound}"
+[ "$(cat "$seen" 2> /dev/null)" != "$version" ] || exit 0
 
 checks=$(curl -fsS -m 30 "$CHECKS_URL/$code/check-runs?per_page=100" | python3 -c '
 import json, sys
@@ -40,7 +44,7 @@ else: print("wait")')
 
 exec > "$root/follow.log" 2>&1
 date
-echo "$code $lessons" > "$seen"
+echo "$version" > "$seen"
 folder=$(mktemp -d)
 broken() {
     code=$?
@@ -54,12 +58,18 @@ trap broken EXIT
 tell updating
 git clone -q --depth 1 -b "$CODE_BRANCH" "$CODE_URL" "$folder/code"
 git clone -q --depth 1 -b "$LESSONS_BRANCH" "$LESSONS_URL" "$folder/lessons"
-[ "$(git -C "$folder/code" rev-parse HEAD) $(git -C "$folder/lessons" rev-parse HEAD)" = "$code $lessons" ] ||
+[ -z "$sound" ] || git clone -q --depth 1 -b audio "$LESSONS_URL" "$folder/sound"
+now=$(for part in code lessons sound; do [ ! -d "$folder/$part" ] || git -C "$folder/$part" rev-parse HEAD; done | xargs)
+[ "$now" = "$version" ] ||
     { rm "$seen"; echo 'Версия сменилась во время загрузки, возьму её в следующий раз.'; tell waiting; trap - EXIT; rm -rf "$folder"; exit 0; }
 [ -f "$folder/lessons/content/school.json" ]
 packages=$(find "$folder/lessons/content" -maxdepth 1 -name 'start*' | wc -l)
 rm -rf "$folder/code/.git"
 cp -r "$folder/lessons/content" "$folder/code/content"
+if [ -n "$sound" ]; then
+    rm -rf "$folder/sound/.git"
+    mv "$folder/sound" "$folder/code/audio"
+fi
 cp "$root/school/server/school.conf" "$folder/code/server/school.conf"
 chmod 700 "$folder/code"
 rm -rf "$root/school.old"
