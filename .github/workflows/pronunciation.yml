@@ -1,0 +1,34 @@
+# Installs the pronunciation check as on the server and sends it recordings. Only when it has changed: the model is large.
+name: Pronunciation
+
+on:
+  push:
+    branches: [main]
+    paths: ['server/pronunciation/**', '.github/workflows/pronunciation.yml']
+  pull_request:
+    paths: ['server/pronunciation/**', '.github/workflows/pronunciation.yml']
+
+permissions:
+  contents: read
+
+jobs:
+  service:
+    name: The real service with the real model
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install
+        run: |
+          sudo apt-get update -q > /dev/null
+          sudo apt-get install -yq --no-install-recommends ffmpeg > /dev/null
+          sudo bash server/pronunciation/install.sh
+      - name: Recordings with and without mistakes
+        run: python3 server/pronunciation/check.py
+      - name: Memory and disk
+        run: |
+          systemctl show school-pronunciation -p MemoryCurrent -p MemoryPeak
+          grep -E 'VmRSS|RssAnon|RssFile|VmHWM' "/proc/$(systemctl show school-pronunciation -p MainPID --value)/status"
+          sudo du -sh /opt/school-pronunciation /opt/school-pronunciation/*
+      - name: A second run changes nothing
+        run: time sudo bash server/pronunciation/install.sh

@@ -12,7 +12,7 @@ cd "$MOODLE"
 php admin/cli/install_database.php --agree-license --lang=en --fullname='Deutsch mit Alyona' --shortname='Deutsch mit Alyona' \
     --adminpass="$NIKA_PASSWORD" --adminemail=admin@example.invalid > "$logs/install.log"
 php public/local/nika/cli/setup.php --demo
-for setting in videourl=ws://localhost:7880 videokey=ci "videosecret=$secret"; do
+for setting in videourl=ws://localhost:7880 videokey=ci "videosecret=$secret" pronunciationurl=http://127.0.0.1:8095; do
     php admin/cli/cfg.php --component=local_nika --name="${setting%%=*}" --set="${setting#*=}"
 done
 php "$here/demo.php" | tail -1
@@ -42,6 +42,8 @@ bash "$here/../../server/languagetool/fetch.sh" "${LANGUAGETOOL:-/tmp/school-lan
     exec java -Xmx600m -XX:+UseSerialGC -cp 'rules:jars/*' org.languagetool.server.HTTPServer --port 8081 --config languagetool.properties) > "$logs/languagetool.log" 2>&1 &
 php admin/cli/cfg.php --component=assignfeedback_nika --name=url --set=http://127.0.0.1:8081
 /tmp/livekit-server --config /tmp/livekit.yaml > "$logs/livekit.log" 2>&1 &
+# The real model is too large for every run, .github/workflows/pronunciation.yml checks it.
+python3 "$here/../../server/pronunciation/fake.py" > "$logs/pronunciation.log" 2>&1 &
 PHP_CLI_SERVER_WORKERS=8 php -d max_input_vars=6000 -S localhost:8080 -t public > "$logs/web.log" 2>&1 &
 sleep 5
 

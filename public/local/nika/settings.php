@@ -41,6 +41,19 @@ if ($hassiteconfig) {
     ));
     $settings->add(new admin_setting_configtext('local_nika/videokey', get_string('videokey', 'local_nika'), '', '', PARAM_ALPHANUMEXT));
     $settings->add(new admin_setting_configpasswordunmask('local_nika/videosecret', get_string('videosecret', 'local_nika'), '', ''));
+    $settings->add(new admin_setting_configtext(
+        'local_nika/pronunciationurl',
+        get_string('pronunciationurl', 'local_nika'),
+        get_string('pronunciationurl_desc', 'local_nika'),
+        '',
+        '/^(https?:\/\/\S+)?$/',
+    ));
+    $settings->add(new admin_setting_configcheckbox(
+        'local_nika/pronunciationopen',
+        get_string('pronunciationopen', 'local_nika'),
+        get_string('pronunciationopen_desc', 'local_nika'),
+        0,
+    ));
     $settings->add(new admin_setting_configcheckbox('local_nika/talkopen', get_string('talkopen', 'local_nika'), get_string('talkopen_desc', 'local_nika'), 0));
     $settings->add(new admin_setting_configcheckbox('local_nika/talkfree', get_string('talkfree', 'local_nika'), get_string('talkfree_desc', 'local_nika'), 0));
     foreach (['talkminutes' => 10, 'talkweekly' => 60, 'talkbudget' => 5] as $name => $default) {

@@ -47,6 +47,14 @@ if ($video !== '') {
         $problems[] = 'the video server does not answer';
     }
 }
+$pronunciation = (string) get_config('local_nika', 'pronunciationurl');
+if ($pronunciation !== '') {
+    $curl = new curl(['ignoresecurity' => true]);
+    $curl->get(rtrim($pronunciation, '/') . '/health', [], ['CURLOPT_TIMEOUT' => 5]);
+    if (($curl->get_info()['http_code'] ?? 0) !== 200) {
+        $problems[] = 'the pronunciation check does not answer';
+    }
+}
 $checker = (string) get_config('assignfeedback_nika', 'url');
 if ($checker !== '') {
     $curl = new curl(['ignoresecurity' => true, 'proxy' => false]);
