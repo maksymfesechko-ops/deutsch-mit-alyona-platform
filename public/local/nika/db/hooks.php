@@ -21,6 +21,10 @@ $callbacks = [
         'callback' => \local_nika\hook_callbacks::class . '::add_robots',
     ],
     [
+        'hook' => \core\hook\output\before_standard_head_html_generation::class,
+        'callback' => \local_nika\hook_callbacks::class . '::add_sound',
+    ],
+    [
         'hook' => \core\hook\navigation\primary_extend::class,
         'callback' => \local_nika\hook_callbacks::class . '::extend_primary_navigation',
     ],

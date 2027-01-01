@@ -32,6 +32,18 @@ class hook_callbacks {
     }
 
     /**
+     * Let the phrases of a lesson speak on a click. Without the script the link opens the sound itself.
+     *
+     * @param \core\hook\output\before_standard_head_html_generation $hook
+     */
+    public static function add_sound(\core\hook\output\before_standard_head_html_generation $hook): void {
+        global $PAGE;
+        if (in_array($PAGE->pagetype, ['mod-page-view', 'mod-quiz-attempt'])) {
+            $PAGE->requires->js_call_amd('local_nika/sound', 'init');
+        }
+    }
+
+    /**
      * Add the pages of the school to the main menu, for each role only its own.
      *
      * @param \core\hook\navigation\primary_extend $hook

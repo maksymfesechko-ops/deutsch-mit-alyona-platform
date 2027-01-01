@@ -386,6 +386,7 @@ class course_pack {
     private function text(string|array $names, string $folder = '', string $audio = ''): string {
         $read = function (string $lang) use ($names, $folder, $audio): string {
             $text = implode("\n", array_map(fn($name) => $this->file("$folder$lang/$name", true), (array) $names));
+            $text = audio::phrases($text, $lang);
             $player = $audio === '' ? '' : audio::player(basename($this->dir) . "/$audio.mp3", $lang);
             $dialog = strpos($text, '<ul class="dma-dialog"');
             return $dialog === false ? $text . $player : substr_replace($text, $player, $dialog, 0);
