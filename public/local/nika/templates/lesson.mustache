@@ -1,18 +1,41 @@
 {{!
     @template local_nika/lesson
 
-    Record of a live lesson.
+    One live lesson for the teacher: what to know before it, the plan, and the record after it.
 
     Example context (json):
-    {"when": "Tuesday, 19:00", "statuses": [], "students": [], "note": "", "plan": "<ol></ol>", "listening": ""}
+    {"when": "Tuesday, 19:00", "group": "START 1", "after": true, "planned": true, "classurl": "#", "statuses": [], "listening": "",
+        "before": {"lastnote": "", "rows": []}, "desk": {"id": 1, "note": "", "steps": [], "numbered": [], "hints": [], "pairs": [], "students": []} }
 }}
-<p class="nk-lead">{{when}}</p>
-<form method="post" action="{{{action}}}" class="nk-form nk-box"><input type="hidden" name="sesskey" value="{{sesskey}}">
+<div class="dk-page{{#after}} is-after{{/after}}"><div class="nk-head"><p class="nk-lead">{{when}}{{#group}}. {{group}}{{/group}}</p>{{#planned}}<a class="btn {{#after}}btn-secondary{{/after}}{{^after}}btn-cta{{/after}}" href="{{{classurl}}}">{{#str}} desk_lesson, local_nika {{/str}}</a>{{/planned}}</div>
+{{#desk}}
+<details class="nk-part dk-after" id="record"{{#after}} open{{/after}}><summary><h2>{{#str}} desk_record, local_nika {{/str}}</h2></summary>
+<form method="post" action="{{{action}}}" class="nk-form nk-box" data-region="desk" data-lesson="{{id}}"
+    data-saved="{{#str}} desk_saved, local_nika {{/str}}" data-failed="{{#str}} desk_failed, local_nika {{/str}}" data-mark-none="{{#str}} desk_marknone, local_nika {{/str}}" data-mark0="{{#str}} desk_mark0, local_nika {{/str}}" data-mark1="{{#str}} desk_mark1, local_nika {{/str}}" data-mark2="{{#str}} desk_mark2, local_nika {{/str}}"><input type="hidden" name="sesskey" value="{{sesskey}}">
     <label>{{#str}} lesson_status, local_nika {{/str}}<select class="form-select" name="status">{{#statuses}}<option value="{{key}}"{{#selected}} selected{{/selected}}>{{name}}</option>{{/statuses}}</select></label>
-    {{#students}}<label>{{name}}<select class="form-select" name="attendance[{{id}}]">{{#marks}}<option value="{{key}}"{{#selected}} selected{{/selected}}>{{name}}</option>{{/marks}}</select></label>{{/students}}
-    <label class="wide">{{#str}} lesson_note, local_nika {{/str}}<textarea class="form-control" name="note" rows="4">{{note}}</textarea></label>
-    <label class="wide">{{#str}} lesson_reason, local_nika {{/str}}<input class="form-control" name="reason" maxlength="255"></label>
-    <button class="btn btn-primary">{{#str}} save, core {{/str}}</button>
-</form>
-{{#plan}}<section class="nk-part nk-text"><h2>{{#str}} material_plan, local_nika {{/str}}</h2>{{{plan}}}</section>{{/plan}}
-{{#listening}}<section class="nk-part nk-text"><h2>{{#str}} material_listening, local_nika {{/str}}</h2>{{{listening}}}</section>{{/listening}}
+    <label>{{#str}} lesson_reason, local_nika {{/str}}<input class="form-control" name="reason" maxlength="255"></label>
+    {{#students}}<div class="dk-person wide" data-user="{{id}}">
+        <label><strong>{{name}}</strong><select class="form-select" name="attendance[{{id}}]">{{#attendance}}<option value="{{key}}"{{#selected}} selected{{/selected}}>{{name}}</option>{{/attendance}}</select></label>
+        {{> local_nika/desk_marks}}
+        <label class="next">{{#str}} today_nextstep, local_nika {{/str}}<input class="form-control" name="nextstep[{{id}}]" maxlength="255" value="{{nextstep}}"></label>
+        <label>{{#str}} desk_note, local_nika {{/str}}<input class="form-control" data-field="note" maxlength="1000" value="{{note}}"></label>
+    </div>{{/students}}
+    {{#numbered.0}}<div class="wide"><ol class="dk-criteria">{{#numbered}}<li>{{text}}</li>{{/numbered}}</ol><p class="dk-key"><i data-value="2"></i>{{#str}} desk_mark2, local_nika {{/str}}<i data-value="1"></i>{{#str}} desk_mark1, local_nika {{/str}}<i data-value="0"></i>{{#str}} desk_mark0, local_nika {{/str}}</p></div>{{/numbered.0}}
+    <label class="wide">{{#str}} lesson_note, local_nika {{/str}}<textarea class="form-control" name="note" rows="3">{{note}}</textarea></label>
+    <button class="btn btn-primary" type="submit">{{#str}} save, core {{/str}}</button><p class="dk-state" data-region="saved" role="status"></p>
+</form></details>
+{{/desk}}
+{{#before}}<section class="nk-part"><h2>{{#str}} desk_before, local_nika {{/str}}</h2>
+    {{#lastnote}}<p class="nk-box"><b>{{#str}} desk_lastnote, local_nika {{/str}}:</b> {{lastnote}}</p>{{/lastnote}}
+    <div class="dk-before">{{#rows}}<article class="nk-box"><h3><a href="{{{url}}}">{{name}}</a></h3>
+        {{#homework}}<p>{{#str}} desk_homework, local_nika {{/str}}: {{#url}}<a href="{{{url}}}">{{text}}</a>{{/url}}{{^url}}<b class="is-bad">{{text}}</b>{{/url}}</p>{{/homework}}
+        {{#hard.0}}<p><b>{{#str}} desk_hard, local_nika {{/str}}:</b></p><ul>{{#hard}}<li>{{.}}</li>{{/hard}}</ul>{{/hard.0}}
+        {{#note}}<p class="dk-own">{{note}}</p>{{/note}}
+        {{#topics}}<p><b>{{#str}} desk_weak, local_nika {{/str}}: {{name}}.</b> {{tip}}</p>{{/topics}}</article>{{/rows}}</div>
+</section>{{/before}}
+{{#desk}}<section class="nk-part nk-text"><h2>{{#str}} material_plan, local_nika {{/str}}</h2>
+    {{#steps.0}}<ol class="dk-steps is-list">{{#steps}}<li><b>{{#str}} desk_minutes, local_nika, {{minutes}} {{/str}}</b><p>{{{text}}}</p></li>{{/steps}}</ol>{{/steps.0}}{{{raw}}}
+    {{#pairs.0}}<p class="dk-pairs"><b>{{#str}} desk_pairs, local_nika {{/str}}:</b> {{#pairs}}<span>{{.}}</span> {{/pairs}}</p>{{/pairs.0}}
+    {{#numbered.0}}<h3>{{#str}} desk_criteria, local_nika {{/str}}</h3><ol class="dk-criteria">{{#numbered}}<li>{{text}}</li>{{/numbered}}</ol>{{/numbered.0}}
+    {{#hints}}<h3>{{title}}</h3>{{{text}}}{{/hints}}</section>{{/desk}}
+{{#listening}}<section class="nk-part nk-text"><h2>{{#str}} material_listening, local_nika {{/str}}</h2>{{{listening}}}</section>{{/listening}}</div>

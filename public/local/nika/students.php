@@ -66,6 +66,7 @@ foreach (cohort::all($courseid) as $group) {
         'seats' => get_string('group_seats', 'local_nika', ['taken' => $group->taken, 'seats' => $group->seats, 'waiting' => $group->waiting]),
         'students' => $rows,
         'roomurl' => classroom::url($courseid, $group->id, 0)->out(false),
+        'journalurl' => (new core\url('/local/nika/journal.php', ['course' => $courseid, 'group' => $group->id]))->out(false),
     ];
 }
 

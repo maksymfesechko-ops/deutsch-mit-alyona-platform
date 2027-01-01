@@ -1,0 +1,34 @@
+{{!
+    @template local_nika/desk
+
+    The teacher's desk beside the video: the plan by minutes, hints, points and notes. Students never get it.
+
+    Example context (json):
+    {"id": 1, "number": 1, "begun": 0, "step": 0, "now": 0, "total": 60, "note": "", "recordurl": "#",
+        "steps": [{"number": 1, "minutes": 8, "from": 0, "to": 8, "text": "Warm up"}], "numbered": [{"number": 1, "text": "Says four things"}],
+        "hints": [{"title": "Mistakes", "text": "<p>Verb</p>"}], "pairs": ["Oksana + Taras"], "students": []}
+}}
+<div class="nk-desk" data-region="desk" data-lesson="{{id}}" data-number="{{number}}" data-begun="{{begun}}" data-step="{{step}}" data-now="{{now}}"
+    data-left="{{#str}} desk_left, local_nika {{/str}}" data-over="{{#str}} desk_over, local_nika {{/str}}" data-saved="{{#str}} desk_saved, local_nika {{/str}}" data-failed="{{#str}} desk_failed, local_nika {{/str}}"
+    data-mark-none="{{#str}} desk_marknone, local_nika {{/str}}" data-mark0="{{#str}} desk_mark0, local_nika {{/str}}" data-mark1="{{#str}} desk_mark1, local_nika {{/str}}" data-mark2="{{#str}} desk_mark2, local_nika {{/str}}">
+    {{#steps.0}}<section class="dk-start" data-region="start"{{#begun}} hidden{{/begun}}>
+        <button type="button" class="btn btn-cta" data-action="start">{{#str}} desk_start, local_nika {{/str}}</button>
+        <p>{{#str}} desk_starttext, local_nika {{/str}}</p>
+    </section>{{/steps.0}}
+    {{^steps.0}}<p>{{#str}} desk_noplan, local_nika {{/str}}</p>{{{raw}}}{{/steps.0}}
+    <ol class="dk-steps" aria-label="{{#str}} desk_steps, local_nika {{/str}}">{{#steps}}<li data-from="{{from}}" data-to="{{to}}"><button type="button" data-action="step" data-step="{{number}}"><b>{{#str}} desk_minutes, local_nika, {{minutes}} {{/str}}</b><span>{{{text}}}</span><em data-region="left"></em></button><p>{{{text}}}</p></li>{{/steps}}</ol>
+    <div class="dk-go" data-region="go" hidden><button type="button" class="btn btn-cta" data-action="next">{{#str}} desk_next, local_nika {{/str}}</button><a class="btn btn-cta" data-action="end" href="{{{recordurl}}}" hidden>{{#str}} desk_end, local_nika {{/str}}</a><button type="button" class="btn btn-link" data-action="reset">{{#str}} desk_reset, local_nika {{/str}}</button></div>
+    <p class="dk-exposed" data-region="exposed" role="status" hidden>{{#str}} desk_exposed, local_nika {{/str}}</p>
+    <section data-region="private">
+        <h3>{{#str}} desk_people, local_nika {{/str}}</h3>
+        {{#students}}<div class="dk-person" data-user="{{id}}"><strong>{{name}}</strong>{{> local_nika/desk_marks}}<input type="text" data-field="note" maxlength="1000" value="{{note}}" aria-label="{{name}}. {{#str}} desk_note, local_nika {{/str}}" placeholder="{{#str}} desk_note, local_nika {{/str}}"></div>{{/students}}
+        {{#numbered.0}}<ol class="dk-criteria">{{#numbered}}<li>{{text}}</li>{{/numbered}}</ol>
+        <p class="dk-key"><i data-value="2"></i>{{#str}} desk_mark2, local_nika {{/str}}<i data-value="1"></i>{{#str}} desk_mark1, local_nika {{/str}}<i data-value="0"></i>{{#str}} desk_mark0, local_nika {{/str}}</p>{{/numbered.0}}
+        <div class="dk-note" data-user="0"><label for="dk-note">{{#str}} lesson_note, local_nika {{/str}}</label><textarea id="dk-note" data-field="note" rows="3">{{note}}</textarea></div>
+    </section>
+    <section><h3>{{#str}} desk_hints, local_nika {{/str}}</h3>
+        {{#pairs.0}}<p class="dk-pairs"><b>{{#str}} desk_pairs, local_nika {{/str}}:</b> {{#pairs}}<span>{{.}}</span> {{/pairs}}</p>{{/pairs.0}}
+        {{#hints}}<details><summary>{{title}}</summary>{{{text}}}</details>{{/hints}}
+    </section>
+    <p class="dk-state" data-region="saved" role="status"></p>
+</div>

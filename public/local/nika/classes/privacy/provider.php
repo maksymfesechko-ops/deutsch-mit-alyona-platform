@@ -59,6 +59,10 @@ class provider implements
             'userid' => 'privacy:userid',
             'status' => 'students_attendance',
         ], 'privacy:attendance');
+        $collection->add_database_table('local_nika_mark', [
+            'userid' => 'privacy:userid', 'points' => 'desk_points', 'note' => 'desk_note', 'nextstep' => 'today_nextstep', 'present' => 'students_attendance',
+        ], 'privacy:mark');
+        $collection->add_database_table('local_nika_admission', ['userid' => 'privacy:userid', 'decision' => 'admission', 'word' => 'admission_word'], 'admission');
         $collection->add_database_table('local_nika_order', [
             'userid' => 'privacy:userid',
             'number' => 'money_number',
@@ -107,8 +111,10 @@ class provider implements
                     OR EXISTS (SELECT 1 FROM {local_nika_goal} g WHERE g.userid = :userid7)
                     OR EXISTS (SELECT 1 FROM {local_nika_training} x WHERE x.userid = :userid8)
                     OR EXISTS (SELECT 1 FROM {local_nika_consent} c WHERE c.userid = :userid9)
-                    OR EXISTS (SELECT 1 FROM {local_nika_talk} k WHERE k.userid = :userid10))",
-            ['level' => CONTEXT_SYSTEM] + array_fill_keys(['userid1', 'userid2', 'userid3', 'userid4', 'userid5', 'userid6', 'userid7', 'userid8', 'userid9', 'userid10'], $userid),
+                    OR EXISTS (SELECT 1 FROM {local_nika_talk} k WHERE k.userid = :userid10)
+                    OR EXISTS (SELECT 1 FROM {local_nika_mark} m WHERE m.userid = :userid11)
+                    OR EXISTS (SELECT 1 FROM {local_nika_admission} d WHERE d.userid = :userid12))",
+            ['level' => CONTEXT_SYSTEM] + array_fill_keys(['userid1', 'userid2', 'userid3', 'userid4', 'userid5', 'userid6', 'userid7', 'userid8', 'userid9', 'userid10', 'userid11', 'userid12'], $userid),
         );
         return $list;
     }
@@ -121,6 +127,8 @@ class provider implements
             $userlist->add_from_sql('studentid', 'SELECT studentid FROM {local_nika_lesson} WHERE studentid > 0', []);
             $userlist->add_from_sql('userid', 'SELECT userid FROM {local_nika_attendance}', []);
             $userlist->add_from_sql('userid', 'SELECT userid FROM {local_nika_goal}', []);
+            $userlist->add_from_sql('userid', 'SELECT userid FROM {local_nika_mark}', []);
+            $userlist->add_from_sql('userid', 'SELECT userid FROM {local_nika_admission}', []);
             $userlist->add_from_sql('userid', 'SELECT userid FROM {local_nika_training}', []);
             $userlist->add_from_sql('userid', 'SELECT userid FROM {local_nika_consent}', []);
             $userlist->add_from_sql('userid', 'SELECT userid FROM {local_nika_talk}', []);
@@ -151,6 +159,12 @@ class provider implements
                     [$userid],
                 )),
                 'orders' => array_values($DB->get_records('local_nika_order', ['userid' => $userid], '', 'id, number, lessons, amount, discount, discountreason, status, answer, answerreason, answernote, teacherword, timecreated')),
+                'marks' => array_values($DB->get_records_sql(
+                    'SELECT m.id, l.number, l.timestart, m.points, m.note, m.nextstep FROM {local_nika_mark} m JOIN {local_nika_lesson} l ON l.id = m.lessonid
+                      WHERE m.userid = ?',
+                    [$userid],
+                )),
+                'admissions' => array_values($DB->get_records('local_nika_admission', ['userid' => $userid], '', 'id, decision, word, timecreated')),
                 'goal' => array_values($DB->get_records('local_nika_goal', ['userid' => $userid], '', 'id, goal')),
                 'trainings' => array_values($DB->get_records('local_nika_training', ['userid' => $userid], '', 'id, topic, step, timedue')),
                 'consents' => array_values($DB->get_records('local_nika_consent', ['userid' => $userid], '', 'id, item, version, timecreated, timewithdrawn')),
@@ -177,6 +191,8 @@ class provider implements
             $DB->delete_records('local_nika_progress');
             $DB->delete_records('local_nika_request');
             $DB->delete_records('local_nika_goal');
+            $DB->delete_records('local_nika_mark');
+            $DB->delete_records('local_nika_admission');
             $DB->delete_records('local_nika_training');
             $DB->delete_records('local_nika_consent');
             $DB->delete_records('local_nika_talk');
@@ -213,6 +229,8 @@ class provider implements
         $DB->delete_records_list('local_nika_progress', 'userid', $userids);
         $DB->delete_records_list('local_nika_request', 'userid', $userids);
         $DB->delete_records_list('local_nika_goal', 'userid', $userids);
+        $DB->delete_records_list('local_nika_mark', 'userid', $userids);
+        $DB->delete_records_list('local_nika_admission', 'userid', $userids);
         $DB->delete_records_list('local_nika_training', 'userid', $userids);
         $DB->delete_records_list('local_nika_consent', 'userid', $userids);
         $DB->delete_records_list('local_nika_talk', 'userid', $userids);

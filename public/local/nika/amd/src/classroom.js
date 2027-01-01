@@ -137,6 +137,12 @@ export const init = async() => {
         const missing = config.teacher ? !others.length : !others.some(isTeacher);
         region('wait').hidden = !missing;
         region('wait').textContent = config.teacher ? strings.waitstudent : strings.wait;
+        // The desk of the teacher listens: who is in the room, and can the class see this page.
+        const screen = room.localParticipant.getTrackPublication(Track.Source.ScreenShare)?.track;
+        root.dispatchEvent(new CustomEvent('nika:room', {detail: {
+            people: others.map(participant => participant.identity),
+            exposed: !!screen && screen.mediaStreamTrack.getSettings().displaySurface !== 'browser',
+        }}));
     };
 
     const tileFor = (key, label) => {

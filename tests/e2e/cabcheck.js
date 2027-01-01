@@ -27,6 +27,7 @@ const R = {
         '/my/courses.php',
         L + 'schedule.php',
         L + 'students.php',
+        L + 'journal.php?group=' + (E.GROUP || 1),
         L + 'materials.php',
         L + 'availability.php',
         L + 'teacher.php',

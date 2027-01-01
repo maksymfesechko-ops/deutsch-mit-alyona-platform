@@ -153,7 +153,15 @@ final class orders_test extends \advanced_testcase {
         foreach (array_slice($this->students, 0, 4) as $student) {
             $orders[] = orders::place($this->groupid, ['userid' => $student->id]);
         }
-        $new = orders::place($this->groupid, ['userid' => $this->students[0]->id], ['previousid' => $orders[0]->id]);
+        $renew = fn() => orders::place($this->groupid, ['userid' => $this->students[0]->id], ['previousid' => $orders[0]->id]);
+        try {
+            $renew();
+            $this->fail('Nobody goes on without the decision of the teacher');
+        } catch (moodle_exception $problem) {
+            $this->assertSame('order_noadmission', $problem->errorcode);
+        }
+        admission::decide((int) $this->course->id, (int) $this->students[0]->id, 'yes', '');
+        $new = $renew();
         $this->assertSame('accepted', $new->status);
         $this->assertSame(4, orders::taken($this->groupid));
         $this->expectExceptionMessage(get_string('order_renewed', 'local_nika'));

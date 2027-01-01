@@ -51,7 +51,7 @@ class today {
             'face' => $teacher ? null : teacher::face(array_keys(get_users_by_capability($context, 'local/nika:teach', 'u.id'))),
             'classroomurl' => classroom::url($courseid, $next ? (int) $next->groupid : 0, $next ? (int) $next->studentid : 0)->out(false),
             'scheduleurl' => (new \core\url('/local/nika/schedule.php'))->out(false),
-            'items' => $teacher ? self::teacher_items($courseid) : self::student_items($courseid, $context),
+            'items' => $teacher ? [...self::plan($courseid, $next), ...self::teacher_items($courseid)] : self::student_items($courseid, $context),
         ];
     }
 
@@ -111,6 +111,11 @@ class today {
             }
         }
 
+        $step = desk::next_step($courseid, (int) $USER->id);
+        if ($step && $step->timestart > time() - self::FEEDBACK_AGE) {
+            $items[] = self::item('nextstep', $step->nextstep, new \core\url('/local/nika/progress.php'));
+        }
+
         $completion = new \completion_info($modinfo->get_course());
         foreach ($modinfo->get_cms() as $cm) {
             if ($cm->uservisible && $cm->url && $completion->is_enabled($cm)
@@ -160,6 +165,21 @@ class today {
             $items[] = self::item('message', $teacher->firstname, new \core\url('/message/index.php', ['id' => $teacher->id]));
         }
         return $items;
+    }
+
+    /**
+     * The plan of the next lesson, first on the list of the teacher.
+     *
+     * @param int $courseid
+     * @param \stdClass|null $next
+     * @return array[]
+     */
+    private static function plan(int $courseid, ?\stdClass $next): array {
+        return $next ? [self::item(
+            'plan',
+            "$next->number. " . (material::lesson_names($courseid)[$next->number] ?? ''),
+            new \core\url('/local/nika/lesson.php', ['id' => $next->id]),
+        )] : [];
     }
 
     /**

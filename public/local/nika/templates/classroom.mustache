@@ -42,11 +42,13 @@
         </div>
         <aside class="cl-side">
             <div class="cl-tabs" role="tablist">
-                <button type="button" role="tab" data-tab="board" aria-selected="true">{{#str}} classroom_board, local_nika {{/str}}</button>
+                {{#desk}}<button type="button" role="tab" data-tab="desk" aria-selected="true">{{#str}} desk, local_nika {{/str}}</button>{{/desk}}
+                <button type="button" role="tab" data-tab="board" aria-selected="{{#desk}}false{{/desk}}{{^desk}}true{{/desk}}">{{#str}} classroom_board, local_nika {{/str}}</button>
                 <button type="button" role="tab" data-tab="lesson" aria-selected="false">{{#str}} classroom_lesson, local_nika {{/str}}</button>
                 <button type="button" role="tab" data-tab="chat" aria-selected="false">{{#str}} classroom_chat, local_nika {{/str}}</button>
             </div>
-            <div data-panel="board" role="tabpanel">
+            {{#desk}}<div data-panel="desk" role="tabpanel">{{> local_nika/desk}}</div>{{/desk}}
+            <div data-panel="board" role="tabpanel"{{#desk}} hidden{{/desk}}>
                 <textarea data-region="board" id="cl-board" maxlength="4000" lang="de" spellcheck="false" aria-label="{{#str}} classroom_board, local_nika {{/str}}"
                     placeholder="{{#teacher}}{{#str}} classroom_boardteacher, local_nika {{/str}}{{/teacher}}{{^teacher}}{{#str}} classroom_boardstudent, local_nika {{/str}}{{/teacher}}"{{^teacher}} readonly{{/teacher}}></textarea>
             </div>

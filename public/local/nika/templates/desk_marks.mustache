@@ -1,0 +1,9 @@
+{{!
+    @template local_nika/desk_marks
+
+    What one student could do: one button for each criterion. A press goes through alone, with help, not yet.
+
+    Example context (json):
+    {"id": 1, "name": "Oksana", "note": "", "marks": [{"number": 1, "value": "2", "text": "Says four things about herself", "name": "Oksana"}]}
+}}
+<span class="dk-marks">{{#marks}}<button type="button" data-action="mark" data-value="{{value}}" data-label="{{name}}. {{text}}" title="{{text}}">{{number}}</button>{{/marks}}</span>
