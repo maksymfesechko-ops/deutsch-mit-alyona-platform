@@ -15,8 +15,9 @@
 
 defined('MOODLE_INTERNAL') || die();
 
-$plugin->version = 2027010100;
+$plugin->version = 2027010200;
 $plugin->requires = 2026100200;
 $plugin->component = 'assignfeedback_nika';
 $plugin->maturity = MATURITY_RC;
 $plugin->release = '1.0.0-rc1';
+$plugin->dependencies = ['local_nika' => 2027010250];

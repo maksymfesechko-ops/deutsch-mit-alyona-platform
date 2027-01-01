@@ -21,12 +21,6 @@ class plan {
     /** @var string[] Payments for work that is already counted by the norm. */
     private const WORK = ['teacher', 'admin'];
 
-    /** @var float A deviation from the plan that deserves a warning. */
-    private const WARNING = 0.1;
-
-    /** @var int Weeks of the forecast. */
-    private const WEEKS = 8;
-
     /**
      * What has happened so far. A value is null while there is nothing to divide by.
      *
@@ -220,7 +214,8 @@ class plan {
         );
         $monday = (new \DateTimeImmutable('now', availability::zone()))->modify('monday this week')->setTime(0, 0);
         $weeks = [];
-        for ($i = 0; $i < self::WEEKS; $i++, $monday = $monday->modify('+7 days')) {
+        $count = setting::get('plan_weeks');
+        for ($i = 0; $i < $count; $i++, $monday = $monday->modify('+7 days')) {
             $span = [max(time(), $monday->getTimestamp()), $monday->modify('+7 days')->getTimestamp()];
             $lessons = $DB->count_records_select('local_nika_lesson', "status = 'planned' AND timestart >= ? AND timestart < ?", $span);
             $demos = $DB->count_records_select('local_nika_demo', "status = 'planned' AND timestart >= ? AND timestart < ?", $span);
@@ -266,7 +261,7 @@ class plan {
             'plan' => $plan === null || $plan === false ? $none : $show($plan),
             'fact' => $fact === null ? $none : $show($fact),
             'difference' => $known ? ($difference > 0 ? '+' : '') . $show($difference) : '',
-            'warn' => $known && $difference * $good < -abs($plan) * self::WARNING - 1e-9,
+            'warn' => $known && $difference * $good < -abs($plan) * setting::get('plan_warning') / 100 - 1e-9,
         ];
     }
 }

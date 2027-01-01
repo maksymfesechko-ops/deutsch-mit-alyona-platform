@@ -21,6 +21,7 @@ use core_privacy\local\request\approved_userlist;
 use core_privacy\local\request\contextlist;
 use core_privacy\local\request\userlist;
 use core_privacy\local\request\writer;
+use local_nika\duty;
 
 /**
  * Privacy provider: trainer progress, the schedule, attendance, orders, and the trial request a user came from.
@@ -32,7 +33,8 @@ use core_privacy\local\request\writer;
 class provider implements
     \core_privacy\local\metadata\provider,
     \core_privacy\local\request\core_userlist_provider,
-    \core_privacy\local\request\plugin\provider {
+    \core_privacy\local\request\plugin\provider,
+    \core_privacy\local\request\user_preference_provider {
     #[\Override]
     public static function get_metadata(collection $collection): collection {
         $collection->add_database_table('local_nika_progress', [
@@ -87,6 +89,7 @@ class provider implements
         foreach (['material', 'entry', 'gate', 'change'] as $table) {
             $collection->add_database_table("local_nika_$table", ['userid' => 'privacy:staff'], 'privacy:records');
         }
+        $collection->add_user_preference(duty::PREFERENCE, 'privacy:duties');
         $collection->add_external_location_link('livekit', [
             'userid' => 'privacy:userid',
             'firstname' => 'privacy:name',
@@ -94,6 +97,14 @@ class provider implements
         $collection->add_external_location_link('pronunciation', ['voice' => 'privacy:voice'], 'privacy:pronunciation');
         $collection->add_external_location_link('claude', ['words' => 'privacy:words'], 'privacy:claude');
         return $collection;
+    }
+
+    #[\Override]
+    public static function export_user_preferences(int $userid): void {
+        $ticks = get_user_preferences(duty::PREFERENCE, null, $userid);
+        if ($ticks !== null) {
+            writer::export_user_preference('local_nika', duty::PREFERENCE, $ticks, get_string('privacy:duties', 'local_nika'));
+        }
     }
 
     #[\Override]

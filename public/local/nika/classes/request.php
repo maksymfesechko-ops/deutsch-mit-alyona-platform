@@ -41,18 +41,6 @@ class request {
     /** @var string[] Statuses of people who do not come. */
     private const GONE = ['declined', 'noanswer'];
 
-    /** @var int How long before the trial lesson the room opens, in seconds. */
-    private const OPENS = 30 * MINSECS;
-
-    /** @var int How long after the start the room stays open, in seconds. */
-    private const CLOSES = 3 * HOURSECS;
-
-    /** @var int How long a new student may create their login, in seconds. */
-    private const INVITATION = 14 * DAYSECS;
-
-    /** @var int The most requests accepted in one hour. */
-    private const HOURLY_LIMIT = 40;
-
     /**
      * Fields of the form that are missing or wrong.
      *
@@ -76,7 +64,7 @@ class request {
      */
     public static function create(stdClass $data): bool {
         global $DB;
-        if ($DB->count_records_select('local_nika_request', 'timecreated > ?', [time() - HOURSECS]) >= self::HOURLY_LIMIT) {
+        if ($DB->count_records_select('local_nika_request', 'timecreated > ?', [time() - HOURSECS]) >= setting::get('request_hourly')) {
             return false;
         }
         $DB->insert_record('local_nika_request', (object) [
@@ -96,6 +84,9 @@ class request {
             'timemodified' => time(),
         ]);
 
+        if (!setting::get('request_mail')) {
+            return true;
+        }
         // The email carries no personal details, they stay on the school's server.
         $list = (new \core\url('/local/nika/requests.php'))->out(false);
         foreach (get_users_by_capability(\context_system::instance(), 'local/nika:managerequests') as $user) {
@@ -163,7 +154,7 @@ class request {
             $demoid = 0;
         }
         $change = ['id' => $request->id, 'status' => $status, 'demoid' => $demoid, 'timemodified' => time()];
-        if ($status === 'student' && ($request->status !== 'student' || (!$request->userid && $request->timeinvited + self::INVITATION <= time()))) {
+        if ($status === 'student' && ($request->status !== 'student' || (!$request->userid && $request->timeinvited + setting::get('request_invitation') * DAYSECS <= time()))) {
             // Saving an old request once more renews the link.
             $change['timeinvited'] = time();
         }
@@ -221,7 +212,8 @@ class request {
             return get_string_manager()->get_string($key, 'local_nika', $values, $lang);
         };
         if (self::is_invited($request)) {
-            return $say('message_student');
+            $until = (int) $request->timeinvited + setting::get('request_invitation') * DAYSECS;
+            return $say('message_student', ['until' => userdate($until, '%d.%m.%Y')]);
         }
         switch ($request->status) {
             case 'new':
@@ -300,7 +292,7 @@ class request {
      * @return bool
      */
     public static function is_open(stdClass $request): bool {
-        return $request->status === 'scheduled' && $request->demoid && $request->trialtime - self::OPENS <= time() && !self::is_over($request);
+        return $request->status === 'scheduled' && $request->demoid && $request->trialtime - setting::get('demo_opens') * MINSECS <= time() && !self::is_over($request);
     }
 
     /**
@@ -311,7 +303,7 @@ class request {
      */
     public static function is_over(stdClass $request): bool {
         // The check of the video server gives people longer.
-        $closes = (int) get_config('local_nika', 'visithours') * HOURSECS ?: self::CLOSES;
+        $closes = (int) get_config('local_nika', 'visithours') * HOURSECS ?: setting::get('demo_closes') * HOURSECS;
         return $request->trialtime + $closes < time();
     }
 
@@ -322,7 +314,7 @@ class request {
      * @return bool
      */
     public static function is_invited(stdClass $request): bool {
-        return $request->status === 'student' && !$request->userid && $request->timeinvited + self::INVITATION > time()
+        return $request->status === 'student' && !$request->userid && $request->timeinvited + setting::get('request_invitation') * DAYSECS > time()
             && self::order($request)?->status !== 'waiting';
     }
 
@@ -412,7 +404,7 @@ class request {
      */
     public static function delete_old(): void {
         global $DB;
-        $days = (int) get_config('local_nika', 'keepdays');
+        $days = setting::get('keepdays');
         if ($days <= 0) {
             return;
         }

@@ -7,7 +7,8 @@
     {
         "hello": "Hello, Oksana!", "photo": "tee", "classroomurl": "#", "scheduleurl": "#",
         "next": {"when": "Tuesday, 9 February 2027, 19:00", "name": "1. Introductions", "who": ""},
-        "items": [{"key": "continue", "label": "Continue", "text": "Lesson 1: phrases", "url": "#"}]
+        "items": [{"key": "continue", "label": "Continue", "text": "Lesson 1: phrases", "url": "#"}],
+        "sesskey": "x", "dutyurl": "#", "duties": [{"key": "hours", "text": "Check working hours", "when": "Every week", "done": false, "url": "#", "proposal": true}]
     }
 }}
 <div class="nika-today">
@@ -23,4 +24,9 @@
         {{/next}}</div>
     </section>{{/owner}}
     <ul class="today-items">{{#items}}<li class="is-{{key}}"><a href="{{{url}}}"><i aria-hidden="true"></i><b>{{label}}</b><span>{{text}}</span></a></li>{{/items}}</ul>
+    {{#duties.0}}<section class="today-duties" id="duties"><h2>{{#str}} duties, local_nika {{/str}}</h2>
+        <ul>{{#duties}}<li{{#done}} class="is-done"{{/done}}><form method="post" action="{{{dutyurl}}}"><input type="hidden" name="sesskey" value="{{sesskey}}"><input type="hidden" name="duty" value="{{key}}"><input type="hidden" name="done" value="{{^done}}1{{/done}}{{#done}}0{{/done}}">
+            <button aria-pressed="{{#done}}true{{/done}}{{^done}}false{{/done}}" aria-label="{{#str}} duty_done, local_nika {{/str}}: {{text}}"></button></form>
+            <p>{{#url}}<a href="{{{url}}}">{{text}}</a>{{/url}}{{^url}}{{text}}{{/url}}<small>{{when}}{{#proposal}}, {{#str}} duty_proposal, local_nika {{/str}}{{/proposal}}</small></p></li>{{/duties}}</ul>
+    </section>{{/duties.0}}
 </div>

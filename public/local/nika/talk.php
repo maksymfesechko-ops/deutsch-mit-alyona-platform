@@ -39,6 +39,7 @@ $free = talk::is_free_open();
 $consent = talk::has_consent($userid);
 $seconds = talk::length($userid);
 $dialogues = dialogue::all($userid);
+$topics = local_nika\setting::list('talk_topics');
 $PAGE->requires->js_call_amd('local_nika/talk', 'init');
 $strings = [];
 foreach (['connecting', 'listening', 'thinking', 'speaking', 'you', 'partner', 'nomic', 'failed', 'nobody', 'score', 'end_done', 'end_time', 'end_silence', 'end_error', 'end_left'] as $key) {
@@ -57,7 +58,7 @@ output_page::show('talk', [
     'nothing' => !$dialogues && !$free,
     'topics' => array_map(fn($key, $i) => [
         'key' => $key, 'name' => get_string("talk_topic_$key", 'local_nika'), 'checked' => !$i,
-    ], array_keys(talk::TOPICS), array_keys(array_keys(talk::TOPICS))),
+    ], $topics, array_keys($topics)),
     'config' => json_encode([
         'server' => get_config('local_nika', 'videourl'),
         'library' => (new core\url('/local/nika/vendor/livekit/livekit-client.umd.js', ['v' => '2.26.3']))->out(false),

@@ -309,7 +309,7 @@ class orders {
         global $DB;
         $orders = $DB->get_records('local_nika_order', ['userid' => $userid, 'groupid' => $groupid]);
         $open = array_filter($orders, fn($order) => $order->status === 'accepted');
-        if (!get_config('local_nika', 'requirepayment')) {
+        if (!setting::get('requirepayment')) {
             return $open || !$orders;
         }
         $orders = $open;

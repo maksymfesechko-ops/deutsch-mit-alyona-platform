@@ -45,11 +45,12 @@ if (data_submitted()) {
         ];
     }
 }
+$again = userdate(time() + local_nika\setting::list('service_steps')[0] * DAYSECS, '%d.%m.%Y');
 output_page::show('training', [
     'look' => service::text($about['look']),
     'checked' => $checked,
     'score' => $right === null ? '' : get_string('training_score', 'local_nika', ['right' => $right, 'all' => count($questions)]),
-    'next' => $right === null ? '' : get_string($right < service::limit('training_pass') ? 'training_again' : 'training_good', 'local_nika'),
+    'next' => $right === null ? '' : get_string($right < service::limit('training_pass') ? 'training_again' : 'training_good', 'local_nika', $again),
     'unknown' => service::text(service::data()['ui']['dontknow']),
     'questions' => $checked ? [] : array_map(fn($question) => [
         'options' => array_map(fn($text, $i) => ['index' => $i, 'text' => $text], $question['options'], array_keys($question['options'])),

@@ -22,9 +22,6 @@ use stdClass;
  * Group demonstrations: a free half an hour for people who think about joining.
  */
 class demo {
-    /** @var int The most people in one demonstration. */
-    public const SEATS = 4;
-
     /**
      * One demonstration.
      *
@@ -66,13 +63,14 @@ class demo {
      * Plan a demonstration.
      *
      * @param int $time
-     * @param int $seats
+     * @param int|null $seats as many as the school allows when left out
      * @param bool $force although it does not fit the hours of the teacher
      * @return int
      */
-    public static function add(int $time, int $seats = self::SEATS, bool $force = false): int {
+    public static function add(int $time, ?int $seats = null, bool $force = false): int {
         global $DB;
-        if ($time <= time() || $seats < 1 || $seats > self::SEATS) {
+        $seats ??= setting::get('demo_seats');
+        if ($time <= time() || $seats < 1 || $seats > setting::get('demo_seats')) {
             throw new moodle_exception('time_wrong', 'local_nika');
         }
         $teacherid = (int) teacher::get(0)->id;

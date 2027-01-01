@@ -476,6 +476,19 @@ body.pagelayout-login { .form-control { min-height: 3.25rem; } .btn-primary { mi
 .nika-page .nk-links { gap: .25rem 1.5rem; margin-bottom: 1.5rem; a { display: inline-block; padding: .6rem 0; color: $title; text-decoration: underline; text-underline-offset: .3em; text-decoration-thickness: 1px; &:hover { color: $nk-navy; } } }
 @media (max-width: 47.99rem) { .nika-page .nk-links { flex-wrap: nowrap; overflow-x: auto; margin-inline: -1rem; padding-inline: 1rem; scrollbar-width: none; li { flex: none; } } }
 
+// Settings of the school: modules on one side, one setting per row.
+.nk-set { display: grid; grid-template-columns: 15rem minmax(0, 1fr); gap: 1rem 3rem; align-items: start; margin-bottom: 2rem;
+    nav ul { list-style: none; margin: 0; padding: 0; } nav a { display: flex; align-items: center; min-height: 2.75rem; padding-inline: .75rem; border-inline-start: 2px solid $nk-line; color: $title; text-decoration: none; &:hover { text-decoration: underline; } &[aria-current] { border-color: $title; font-weight: 600; } }
+    section { max-width: 42rem; min-width: 0; } h2 { font-size: 1.75rem; color: $title; margin: 0 0 .5rem; } .nk-buttons { margin-block: 1.25rem; } }
+.nk-field { padding: 1rem 0; border-top: 1px solid $nk-line; > label, fieldset > legend { display: block; float: none; margin: 0 0 .35rem; font-size: 1rem; font-weight: 500; color: $title; } > p { margin: .35rem 0 0; color: $nk-muted; font-size: .9375rem; b { display: block; font-weight: 500; color: $title; } } fieldset { margin: 0; }
+    .form-control:not(textarea), .form-select { min-height: 2.75rem; max-width: 24rem; } .nk-number { display: flex; align-items: center; gap: .625rem; .form-control { width: 7rem; } } }
+.nk-field label.nk-flag { display: flex; align-items: center; gap: .75rem; min-height: 2.75rem; margin: 0; input { flex: none; width: 1.375rem; height: 1.375rem; margin: 0; accent-color: $nk-navy; } } .nk-field fieldset .nk-flag { font-weight: 400; }
+.nk-payment { white-space: pre-line; overflow-wrap: anywhere; }
+@media (max-width: 61.99rem) { .nk-set { grid-template-columns: minmax(0, 1fr); nav { overflow-x: auto; margin-inline: -1rem; padding-inline: 1rem; scrollbar-width: none; ul { display: flex; } li { flex: none; &:has([aria-current]) { order: -1; } } a { border-inline-start: 0; border-bottom: 2px solid $nk-line; } } } }
+
+.nika-today .today-duties { margin-top: 2.5rem; h2 { font-size: 1.375rem; color: $title; } ul { list-style: none; margin: 0; padding: 0; } li { display: flex; align-items: center; gap: .5rem; border-top: 1px solid $nk-line; padding: .375rem 0; } form, p { margin: 0; } p { min-width: 0; overflow-wrap: anywhere; } small { display: block; color: $nk-muted; font-size: .875rem; } li p a { display: inline; padding: 0; color: $title; }
+    button { display: grid; place-items: center; width: 2.75rem; height: 2.75rem; padding: 0; border: 0; background: none; &::before { content: ""; width: 1.5rem; height: 1.5rem; border: 2px solid $nk-navy; border-radius: .25rem; color: #fff; line-height: 1.2rem; text-align: center; } &[aria-pressed="true"]::before { content: "\2713"; background: $nk-navy; } } .is-done p { color: $nk-muted; } }
+
 // The course and its lessons.
 .course-content {
     .course-section { border: 0 !important; border-top: 1px solid $nk-line !important; border-radius: 0 !important; background: none; margin: 0; .course-section-header { border: 0 !important; background: none !important; padding-block: .625rem; } .sectionname, .sectionname a { font-size: 1.25rem; font-weight: 600; color: $title; } .content, .section-item { border: 0 !important; background: none !important; } }

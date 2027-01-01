@@ -102,7 +102,38 @@ class classroom {
         if (!$teacher && !$studentid && !orders::may_attend((int) $USER->id, $groupid)) {
             throw new \core\exception\moodle_exception('classroom_unpaid', 'local_nika');
         }
-        return self::pass(self::room($courseid, $groupid, $studentid), "user-$USER->id", $USER->firstname, $teacher);
+        if (!$teacher && !self::is_door_open($courseid, $groupid, $studentid)) {
+            throw new \core\exception\moodle_exception('classroom_early', 'local_nika', '', setting::get('class_opens'));
+        }
+        return self::pass(self::room($courseid, $groupid, $studentid), "user-$USER->id", $USER->firstname, $teacher, $teacher ? [] : self::rights());
+    }
+
+    /**
+     * Whether students may enter a room now. Without a limit it is always open, otherwise only around a lesson.
+     *
+     * @param int $courseid
+     * @param int $groupid
+     * @param int $studentid
+     * @return bool
+     */
+    private static function is_door_open(int $courseid, int $groupid, int $studentid): bool {
+        global $DB;
+        $minutes = setting::get('class_opens');
+        // A lesson the teacher has just recorded may still be going on.
+        return !$minutes || $DB->record_exists_select(
+            'local_nika_lesson',
+            "courseid = ? AND groupid = ? AND studentid = ? AND status IN ('planned', 'delivered') AND timestart > ? AND timestart <= ?",
+            [$courseid, $studentid ? 0 : $groupid, $studentid, time() - max(schedule::RUNNING, availability::length()), time() + $minutes * MINSECS],
+        );
+    }
+
+    /**
+     * What a pass says about students when they may not show their screen.
+     *
+     * @return array claims for pass()
+     */
+    public static function rights(): array {
+        return setting::get('class_screen') ? [] : ['video' => ['canPublishSources' => ['camera', 'microphone']]];
     }
 
     /**
@@ -250,6 +281,8 @@ class classroom {
             'desk' => $lesson['desk'],
             'courseurl' => $lesson['backurl']->out(false),
             'brandurl' => "$CFG->wwwroot/theme/nika/site/img/brand.svg",
+            'chat' => (bool) setting::get('class_chat'),
+            'screen' => $lesson['teacher'] || setting::get('class_screen'),
             'face' => $lesson['teacher'] ? null : teacher::face(),
             'nikaurl' => $OUTPUT->image_url('nika-wave', 'theme')->out(false),
             'roomname' => $lesson['title'],
@@ -266,6 +299,8 @@ class classroom {
                 'studentid' => $lesson['studentid'],
                 'visit' => $lesson['visit'],
                 'teacher' => $lesson['teacher'],
+                'microphone' => $lesson['teacher'] || setting::get('class_mic'),
+                'camera' => $lesson['teacher'] || setting::get('class_cam'),
                 'strings' => $strings,
             ], JSON_UNESCAPED_UNICODE) : '',
         ]);

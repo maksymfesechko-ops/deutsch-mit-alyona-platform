@@ -57,13 +57,16 @@ class talk {
         'phone' => 'Ein Telefonat. Du arbeitest bei einer Behörde, die lernende Person vereinbart oder verschiebt einen Termin.',
     ];
 
+    /** @var float[] How slowly the partner speaks: 1 is the voice as it is. */
+    public const PACES = ['slowest' => 1.5, 'slow' => 1.25, 'usual' => 1.0];
+
     /**
      * Whether the school offers talks.
      *
      * @return bool
      */
     public static function is_open(): bool {
-        return get_config('local_nika', 'talkopen') && classroom::is_ready();
+        return setting::get('talkopen') && classroom::is_ready();
     }
 
     /**
@@ -72,7 +75,7 @@ class talk {
      * @return bool
      */
     public static function is_free_open(): bool {
-        return self::is_open() && get_config('local_nika', 'talkfree');
+        return self::is_open() && setting::get('talkfree');
     }
 
     /**
@@ -151,7 +154,7 @@ class talk {
             "SELECT COALESCE(SUM(seconds), 0) FROM {local_nika_talk} WHERE userid = ? AND topic NOT LIKE 'lesson-%' AND timecreated > ? AND (status <> 'new' OR timecreated > ?)",
             [$userid, time() - WEEKSECS, time() - self::START_WAIT],
         );
-        return max(0, (int) get_config('local_nika', 'talkweekly') * MINSECS - (int) $used);
+        return max(0, setting::get('talkweekly') * MINSECS - (int) $used);
     }
 
     /**
@@ -161,7 +164,7 @@ class talk {
      * @return int
      */
     public static function length(int $userid): int {
-        $seconds = min((int) get_config('local_nika', 'talkminutes') * MINSECS, self::left($userid));
+        $seconds = min(setting::get('talkminutes') * MINSECS, self::left($userid));
         return $seconds < self::SHORTEST ? 0 : $seconds;
     }
 
@@ -195,7 +198,7 @@ class talk {
         if (!$lesson && !self::has_consent($userid)) {
             throw new moodle_exception('talk_needconsent', 'local_nika');
         }
-        if ($lesson ? !dialogue::all($userid, $lesson[0]) : !isset(self::TOPICS[$topic])) {
+        if ($lesson ? !dialogue::all($userid, $lesson[0]) : !in_array($topic, setting::list('talk_topics'), true)) {
             throw new moodle_exception('invalidrecord', 'error');
         }
         $transaction = $DB->start_delegated_transaction();
@@ -238,18 +241,18 @@ class talk {
     private static function reserve(int $userid, string $topic): int {
         global $DB;
         // One after another, so that two clicks or two students do not spend the same money twice.
-        $DB->get_record_sql("SELECT id FROM {config_plugins} WHERE plugin = 'local_nika' AND name = 'talkopen' FOR UPDATE", [], MUST_EXIST);
+        $DB->get_record_sql("SELECT id FROM {config_plugins} WHERE plugin = 'local_nika' AND name = 'version' FOR UPDATE", [], MUST_EXIST);
         $busy = "userid = ? AND (status = 'new' AND timecreated > ? OR status = 'running' AND timestart + seconds > ?)";
         if ($DB->record_exists_select('local_nika_talk', $busy, [$userid, time() - 20, time()])) {
             throw new moodle_exception('talk_running', 'local_nika');
         }
         $lesson = self::lesson($topic);
-        $seconds = $lesson ? (int) get_config('local_nika', 'talkminutes') * MINSECS : self::length($userid);
+        $seconds = $lesson ? setting::get('talkminutes') * MINSECS : self::length($userid);
         if (!$seconds) {
             throw new moodle_exception('talk_nominutes', 'local_nika');
         }
         $cost = $lesson ? 0 : intdiv($seconds * self::MINUTE_LIMIT, MINSECS);
-        if (!$lesson && self::spent() + $cost > (int) get_config('local_nika', 'talkbudget') * 1000000) {
+        if (!$lesson && self::spent() + $cost > setting::get('talkbudget') * 1000000) {
             throw new moodle_exception('talk_nobudget', 'local_nika');
         }
         return $DB->insert_record('local_nika_talk', (object) [
@@ -314,7 +317,12 @@ class talk {
             return null;
         }
         $DB->update_record('local_nika_talk', (object) ['id' => $id, 'status' => 'running', 'timestart' => time()]);
-        $order = ['seconds' => (int) $talk->seconds];
+        $order = [
+            'seconds' => (int) $talk->seconds,
+            'pace' => self::PACES[setting::get('talk_pace')],
+            'tries' => setting::get('talk_tries'),
+            'silence' => setting::get('talk_silence'),
+        ];
         if ($dialogue) {
             $own = $dialogue->roles[$lesson[1]];
             return $order + ['lines' => array_map(fn($line) => ['own' => $line[0] === $own, 'text' => $line[1]], $dialogue->lines)];

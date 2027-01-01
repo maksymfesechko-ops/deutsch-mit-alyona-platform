@@ -220,7 +220,7 @@ final class talk_test extends \advanced_testcase {
         $talk = $this->talk();
         $order = $this->report(['event' => 'start', 'talk' => (int) $talk->id]);
         $this->assertSame([
-            'seconds' => 600,
+            'seconds' => 600, 'pace' => 1.25, 'tries' => 1, 'silence' => 60,
             'lines' => [
                 ['own' => false, 'text' => 'Guten Tag! Wie heißen Sie?'],
                 ['own' => true, 'text' => 'Ich heiße Oksana.'],

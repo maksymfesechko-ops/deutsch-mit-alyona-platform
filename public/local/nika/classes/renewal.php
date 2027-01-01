@@ -24,9 +24,6 @@ use stdClass;
  * An answer is a wish. Nothing is ordered or paid by it, the school makes the next order together with the student.
  */
 class renewal {
-    /** @var int Lessons after which the student is asked. */
-    public const AFTER = 6;
-
     /** @var string[] Reasons for not going on. */
     public const REASONS = ['zeit', 'preis', 'zu_schwer', 'zu_leicht', 'methode', 'technik', 'ziel', 'pause', 'keine_angabe'];
 
@@ -44,13 +41,23 @@ class renewal {
     }
 
     /**
+     * Whether enough lessons were given to speak about the next package. A short package is never left out.
+     *
+     * @param stdClass $order
+     * @return bool
+     */
+    public static function is_near_end(stdClass $order): bool {
+        return count(orders::given($order)) >= min(setting::get('renewal_after'), (int) $order->lessons);
+    }
+
+    /**
      * Whether the student is asked about this package now.
      *
      * @param stdClass $order
      * @return bool
      */
     public static function is_asked(stdClass $order): bool {
-        return in_array($order->status, ['accepted', 'finished'], true) && count(orders::given($order)) >= self::AFTER
+        return in_array($order->status, ['accepted', 'finished'], true) && self::is_near_end($order)
             && self::next_ready((int) $order->groupid) && !self::is_renewed($order);
     }
 
@@ -130,7 +137,7 @@ class renewal {
         );
         $found = ['decide' => [], 'order' => []];
         foreach ($orders as $order) {
-            if (count(orders::given($order)) < self::AFTER || !course_pack::next((int) $order->courseid)) {
+            if (!self::is_near_end($order) || !course_pack::next((int) $order->courseid)) {
                 continue;
             }
             if (!admission::latest((int) $order->courseid, (int) $order->userid)) {

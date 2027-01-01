@@ -215,7 +215,7 @@ final class orders_test extends \advanced_testcase {
         $this->getDataGenerator()->enrol_user($this->teacher->id, $next->id, 'editingteacher');
         $student = $this->students[0];
         $order = orders::place($this->groupid, ['userid' => $student->id]);
-        for ($number = 1; $number <= renewal::AFTER; $number++) {
+        for ($number = 1; $number <= setting::get('renewal_after'); $number++) {
             lesson::record($this->lesson($number), 'delivered', [$student->id => 'present'], '');
         }
         $this->assertCount(1, renewal::waiting()['decide']);

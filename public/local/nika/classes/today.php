@@ -19,12 +19,6 @@ namespace local_nika;
  * What a person sees first after logging in: the next lesson and what is waiting for them.
  */
 class today {
-    /** @var int How long checked homework stays on the page, in seconds. */
-    private const FEEDBACK_AGE = 14 * DAYSECS;
-
-    /** @var int The most lines of one kind. */
-    private const LIMIT = 10;
-
     /**
      * Data for the template local_nika/today.
      *
@@ -52,6 +46,9 @@ class today {
             'classroomurl' => classroom::url($courseid, $next ? (int) $next->groupid : 0, $next ? (int) $next->studentid : 0)->out(false),
             'scheduleurl' => (new \core\url('/local/nika/schedule.php'))->out(false),
             'items' => $teacher ? [...self::plan($courseid, $next), ...self::teacher_items()] : self::student_items($courseid, $context),
+            'duties' => duty::export(duty::modules()),
+            'sesskey' => sesskey(),
+            'dutyurl' => (new \core\url('/local/nika/duty.php'))->out(false),
         ];
     }
 
@@ -63,18 +60,21 @@ class today {
     private static function owner(): array {
         global $DB, $USER;
         $page = fn(string $name) => new \core\url("/local/nika/$name.php");
-        $new = $DB->count_records('local_nika_request', ['status' => 'new']);
         $refunds = $DB->count_records('local_nika_refund', ['status' => 'requested']);
         $status = array_count_values(array_column(gates::latest(), 'status'));
         return [
             'hello' => get_string('today_hello', 'local_nika', $USER->firstname),
             'owner' => true,
+            'duties' => duty::export(duty::modules()),
+            'sesskey' => sesskey(),
+            'dutyurl' => (new \core\url('/local/nika/duty.php'))->out(false),
             'items' => [
                 self::item('launch', count(array_filter(launch::STEPS, launch::is_done(...))) . ' / ' . count(launch::STEPS), $page('launch')),
                 self::item('panel', get_string('panel', 'local_nika'), $page('panel')),
-                self::item('requests', (string) $new, $page('requests')),
+                self::item('requests', self::new_requests() ?: '0', $page('requests')),
                 self::item('refunds', (string) $refunds, $page('money')),
                 ...self::orders_to_make(),
+                ...self::debts(),
                 self::item('gates', ($status['pass'] ?? 0) . ' / ' . count(gates::GATES), $page('gates')),
             ],
         ];
@@ -98,7 +98,7 @@ class today {
                JOIN {assign} a ON a.id = g.assignment
               WHERE a.course = :courseid AND g.userid = :userid AND g.grader > 0 AND g.timemodified > :since
            ORDER BY g.timemodified DESC",
-            ['courseid' => $courseid, 'userid' => $USER->id, 'since' => time() - self::FEEDBACK_AGE],
+            ['courseid' => $courseid, 'userid' => $USER->id, 'since' => time() - setting::get('today_news') * DAYSECS],
             0,
             3,
         );
@@ -113,7 +113,7 @@ class today {
         }
 
         $step = desk::next_step($courseid, (int) $USER->id);
-        if ($step && $step->timestart > time() - self::FEEDBACK_AGE) {
+        if ($step && $step->timestart > time() - setting::get('today_news') * DAYSECS) {
             $items[] = self::item('nextstep', $step->nextstep, new \core\url('/local/nika/progress.php'));
         }
 
@@ -130,7 +130,7 @@ class today {
             if (!$order->answer && renewal::is_asked($order)) {
                 $items[] = self::item('renewal', get_string('renewal', 'local_nika'), new \core\url('/local/nika/progress.php', null, 'renewal'));
             }
-            if ($order->report > time() - self::FEEDBACK_AGE) {
+            if ($order->report > time() - setting::get('today_news') * DAYSECS) {
                 $items[] = self::item('report', $order->number, new \core\url('/local/nika/report.php', ['order' => $order->id]));
             }
         }
@@ -199,6 +199,45 @@ class today {
     }
 
     /**
+     * How many requests are new, and how many of them have waited too long.
+     *
+     * @return string empty when there is none
+     */
+    private static function new_requests(): string {
+        global $DB;
+        $new = $DB->count_records('local_nika_request', ['status' => 'new']);
+        $hours = setting::get('request_answerhours');
+        $late = $hours ? $DB->count_records_select('local_nika_request', "status = 'new' AND timecreated < ?", [time() - $hours * HOURSECS]) : 0;
+        return $new ? $new . ($late ? '. ' . get_string('today_late', 'local_nika', ['count' => $late, 'hours' => $hours]) : '') : '';
+    }
+
+    /**
+     * Orders that are still not paid some days after they were made.
+     *
+     * @return array[]
+     */
+    private static function debts(): array {
+        global $DB;
+        $days = setting::get('pay_days');
+        if (!$days || !has_capability('local/nika:managemoney', \context_system::instance())) {
+            return [];
+        }
+        $items = [];
+        $orders = $DB->get_records_select(
+            'local_nika_order',
+            "status IN ('accepted', 'finished') AND test = ? AND timecreated < ?",
+            [(int) ledger::is_test(), time() - $days * DAYSECS],
+            'id',
+        );
+        foreach ($orders as $order) {
+            if (count($items) < setting::get('today_most') && $debt = orders::summary($order)['debt']) {
+                $items[] = self::item('debt', "$order->number, " . offer::money($debt), new \core\url('/local/nika/money.php', ['order' => $order->id]));
+            }
+        }
+        return $items;
+    }
+
+    /**
      * Groups where somebody waits although a seat is free.
      *
      * @return array[]
@@ -232,9 +271,8 @@ class today {
         $items = [];
         $courses = classroom::teaching();
         if (has_capability('local/nika:managerequests', \context_system::instance())) {
-            $new = $DB->count_records('local_nika_request', ['status' => 'new']);
-            if ($new) {
-                $items[] = self::item('requests', (string) $new, new \core\url('/local/nika/requests.php'));
+            if ($new = self::new_requests()) {
+                $items[] = self::item('requests', $new, new \core\url('/local/nika/requests.php'));
             }
             $attended = $DB->get_fieldset('local_nika_request', 'name', ['status' => 'attended']);
             if ($attended) {
@@ -253,7 +291,7 @@ class today {
                 $items[] = self::item('admission', fullname(\core_user::get_user($order->userid)), $url);
             }
         }
-        $items = [...$items, ...self::orders_to_make()];
+        $items = [...$items, ...self::orders_to_make(), ...self::debts()];
         foreach ($courses as $courseid => $name) {
             $own = self::course_items($courseid);
             if (count($courses) > 1) {
@@ -281,7 +319,7 @@ class today {
         $open = $DB->count_records_select(
             'local_nika_lesson',
             "courseid = ? AND status = 'planned' AND timestart < ?",
-            [$courseid, time() - HOURSECS],
+            [$courseid, time() - setting::get('today_recordhours') * HOURSECS],
         );
         if ($open) {
             $items[] = self::item('record', (string) $open, new \core\url('/local/nika/students.php', ['course' => $courseid]));
@@ -314,7 +352,7 @@ class today {
            ORDER BY s.timemodified",
             ['courseid' => $courseid] + $names->params,
             0,
-            self::LIMIT,
+            setting::get('today_most'),
         );
         foreach ($waiting as $submission) {
             $cm = $modinfo->get_instances_of('assign')[$submission->assignment] ?? null;
@@ -349,7 +387,10 @@ class today {
         }
         set_config('customusermenuitems', "profile,moodle|/user/profile.php\ngrades,grades|/grade/report/mygrades.php");
         set_config('supportpage', (new \core\url('/local/nika/page.php', ['p' => 'contacts']))->out(false));
-        set_config('langlist', implode(',', array_keys(site::LANGUAGES)));
+        // The school may have chosen its languages already.
+        if (!get_config('core', 'langlist')) {
+            set_config('langlist', implode(',', array_keys(site::LANGUAGES)));
+        }
         set_config('showdataretentionsummary', 0, 'tool_dataprivacy');
     }
 }

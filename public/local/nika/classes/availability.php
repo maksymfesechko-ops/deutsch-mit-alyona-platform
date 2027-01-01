@@ -19,11 +19,23 @@ class availability {
     /** @var string[] Reasons for a time without lessons. */
     public const ABSENCES = ['dayoff', 'vacation', 'other'];
 
-    /** @var int A lesson and the break after it, in seconds. */
-    public const LENGTH = 75 * MINSECS;
+    /**
+     * Minutes of a lesson, as the product has them.
+     *
+     * @return int
+     */
+    public static function minutes(): int {
+        return (int) product::get()->minutes;
+    }
 
-    /** @var int A lesson, in seconds. */
-    private const LESSON = 60 * MINSECS;
+    /**
+     * A lesson and the break after it.
+     *
+     * @return int seconds
+     */
+    public static function length(): int {
+        return (self::minutes() + setting::get('lesson_break')) * MINSECS;
+    }
 
     /**
      * Regular hours.
@@ -153,7 +165,7 @@ class availability {
         return $DB->get_records_select(
             'local_nika_lesson',
             "teacherid = ? AND status IN ('planned', 'delivered') AND timestart > ? AND timestart < ?",
-            [$teacherid, $from - self::LENGTH, $to],
+            [$teacherid, $from - self::length(), $to],
             'timestart',
         );
     }
@@ -171,7 +183,7 @@ class availability {
         return $DB->get_records_select(
             'local_nika_demo',
             "teacherid = ? AND status IN ('planned', 'held') AND timestart > ? AND timestart < ?",
-            [$teacherid, $from - self::LENGTH, $to],
+            [$teacherid, $from - self::length(), $to],
             'timestart',
         );
     }
@@ -185,10 +197,10 @@ class availability {
      * @return bool
      */
     public static function is_busy(int $teacherid, int $time, int $except = 0): bool {
-        $lessons = self::lessons($teacherid, $time, $time + self::LENGTH);
+        $lessons = self::lessons($teacherid, $time, $time + self::length());
         unset($lessons[$except]);
         return array_filter($lessons, fn($lesson) => $lesson->status === 'planned')
-            || array_filter(self::demos($teacherid, $time, $time + self::LENGTH), fn($demo) => $demo->status === 'planned');
+            || array_filter(self::demos($teacherid, $time, $time + self::length()), fn($demo) => $demo->status === 'planned');
     }
 
     /**
@@ -207,7 +219,7 @@ class availability {
         }
         $start = (new DateTimeImmutable("@$time"))->setTimezone(self::zone());
         $minute = $start->format('G') * 60 + (int) $start->format('i');
-        $length = $demo ? (int) economy::params()['demo_min'] : 60;
+        $length = $demo ? (int) economy::params()['demo_min'] : self::minutes();
         $fits = array_filter(
             self::windows($teacherid),
             fn($row) => $row->weekday == $start->format('N') && $row->minutestart <= $minute && $minute + $length <= $row->minuteend,
@@ -216,7 +228,7 @@ class availability {
             return 'outside';
         }
         $monday = $start->modify('monday this week')->setTime(0, 0);
-        $span = [$monday->getTimestamp() + self::LENGTH, $monday->modify('+7 days')->getTimestamp()];
+        $span = [$monday->getTimestamp() + self::length(), $monday->modify('+7 days')->getTimestamp()];
         $week = self::lessons($teacherid, ...$span);
         unset($week[$except]);
         $hours = count($week) * economy::lesson_hours() + count(self::demos($teacherid, ...$span)) * self::demo_hours();
@@ -243,7 +255,7 @@ class availability {
      */
     public static function is_away(int $teacherid, int $time): bool {
         global $DB;
-        return $DB->record_exists_select('local_nika_absence', 'teacherid = ? AND timestart < ? AND timeend > ?', [$teacherid, $time + self::LESSON, $time]);
+        return $DB->record_exists_select('local_nika_absence', 'teacherid = ? AND timestart < ? AND timeend > ?', [$teacherid, $time + self::minutes() * MINSECS, $time]);
     }
 
     /**
@@ -257,14 +269,16 @@ class availability {
     }
 
     /**
-     * Free times for a lesson, every half an hour.
+     * Free times for a lesson.
      *
      * @param int $teacherid
-     * @param int $days how far to look
+     * @param int $days how far to look, 0 for the setting of the school
      * @return int[]
      */
-    public static function slots(int $teacherid, int $days = 28): array {
+    public static function slots(int $teacherid, int $days = 0): array {
         $free = [];
+        $days = $days ?: setting::get('slot_days');
+        [$minutes, $length, $step] = [self::minutes(), self::length(), (int) setting::get('slot_step')];
         $day = new DateTimeImmutable('today', self::zone());
         $windows = self::windows($teacherid);
         $span = [time(), time() + ($days + 1) * DAYSECS];
@@ -274,9 +288,9 @@ class availability {
         ];
         for ($i = 0; $i < $days; $i++, $day = $day->modify('+1 day')) {
             foreach ($windows as $row) {
-                for ($minute = $row->minutestart; $row->weekday == $day->format('N') && $minute + 60 <= $row->minuteend; $minute += 30) {
+                for ($minute = $row->minutestart; $row->weekday == $day->format('N') && $minute + $minutes <= $row->minuteend; $minute += $step) {
                     $time = $day->setTime(intdiv($minute, 60), $minute % 60)->getTimestamp();
-                    $busy = array_filter($lessons, fn($lesson) => abs($lesson - $time) < self::LENGTH);
+                    $busy = array_filter($lessons, fn($lesson) => abs($lesson - $time) < $length);
                     if ($time > time() && !$busy && !self::problem($teacherid, $time)) {
                         $free[] = $time;
                     }
@@ -297,7 +311,7 @@ class availability {
         $monday = (new DateTimeImmutable('now', self::zone()))->modify('monday this week')->setTime(0, 0);
         $weeks = [];
         for ($i = 0; $i < $count; $i++, $monday = $monday->modify('+7 days')) {
-            $span = [$monday->getTimestamp() + self::LENGTH, $monday->modify('+7 days')->getTimestamp()];
+            $span = [$monday->getTimestamp() + self::length(), $monday->modify('+7 days')->getTimestamp()];
             $lessons = self::lessons($teacher->id, ...$span);
             $demos = self::demos($teacher->id, ...$span);
             $hours = count($lessons) * economy::lesson_hours() + count($demos) * self::demo_hours();
@@ -321,7 +335,7 @@ class availability {
      */
     public static function conflicts(int $teacherid): array {
         $found = [];
-        foreach (self::lessons($teacherid, time() + self::LENGTH, time() + YEARSECS) as $lesson) {
+        foreach (self::lessons($teacherid, time() + self::length(), time() + YEARSECS) as $lesson) {
             $found[$lesson->id] = $lesson->status === 'planned' ? self::problem($teacherid, (int) $lesson->timestart, (int) $lesson->id) : '';
         }
         return array_filter($found);

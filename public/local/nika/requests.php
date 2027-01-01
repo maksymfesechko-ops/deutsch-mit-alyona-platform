@@ -127,6 +127,6 @@ echo $OUTPUT->render_from_template('local_nika/requests', [
         'over' => $demo->timestart < time(),
         'roomurl' => (new core\url('/local/nika/classroom.php', ['demo' => $demo->id]))->out(false),
     ], $planned)),
-    'seats' => demo::SEATS,
+    'seats' => local_nika\setting::get('demo_seats'),
 ]);
 echo $OUTPUT->footer();

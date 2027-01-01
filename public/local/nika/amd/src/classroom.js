@@ -275,7 +275,7 @@ export const init = async() => {
                 openTab('lesson');
             }
             showLesson(Number(data.number));
-        } else if (topic === 'chat') {
+        } else if (topic === 'chat' && region('chatform')) {
             addMessage(participant.name, String(data.text).slice(0, 500), false);
             markNews('chat');
         } else if (topic === 'hand') {
@@ -293,22 +293,25 @@ export const init = async() => {
     const showButtons = () => {
         press('mic', room.localParticipant.isMicrophoneEnabled);
         press('cam', room.localParticipant.isCameraEnabled);
-        press('screen', room.localParticipant.isScreenShareEnabled);
+        if (button('screen')) {
+            press('screen', room.localParticipant.isScreenShareEnabled);
+        }
         drawPerson(room.localParticipant);
     };
 
     const join = async() => {
         button('join').disabled = true;
         const has = kind => preview.some(track => track.kind === kind);
-        const wanted = {microphone: has(Track.Kind.Audio), camera: has(Track.Kind.Video)};
+        const wanted = {microphone: has(Track.Kind.Audio) && config.microphone, camera: has(Track.Kind.Video) && config.camera};
         const devices = {microphone: region('microphones').value, camera: region('cameras').value};
         try {
             const args = {courseid: config.courseid, groupid: config.groupid, studentid: config.studentid, visit: config.visit};
             const {pass} = await fetchMany([{methodname: 'local_nika_get_pass', args}], true, withLogin)[0];
             await room.connect(config.server, pass);
-        } catch {
+        } catch (error) {
             button('join').disabled = false;
-            showProblem(strings.failed);
+            // The school says why it refuses: too early, not paid. Everything else is the connection.
+            showProblem(error?.errorcode?.startsWith('classroom_') ? error.message : strings.failed);
             return;
         }
         stopPreview();
@@ -379,7 +382,7 @@ export const init = async() => {
         cam: () => room.localParticipant.setCameraEnabled(!room.localParticipant.isCameraEnabled),
         screen: () => room.localParticipant.setScreenShareEnabled(!room.localParticipant.isScreenShareEnabled),
     };
-    Object.entries(toggles).forEach(([name, toggle]) => button(name).addEventListener('click', async() => {
+    Object.entries(toggles).filter(([name]) => button(name)).forEach(([name, toggle]) => button(name).addEventListener('click', async() => {
         region('status').textContent = '';
         button(name).disabled = true;
         try {
@@ -393,7 +396,7 @@ export const init = async() => {
         button(name).disabled = false;
         showButtons();
     }));
-    if (!navigator.mediaDevices?.getDisplayMedia) {
+    if (button('screen') && !navigator.mediaDevices?.getDisplayMedia) {
         button('screen').disabled = true;
         button('screen').title = strings.noscreen;
     }
@@ -409,7 +412,7 @@ export const init = async() => {
     });
     button('join').addEventListener('click', join);
     root.querySelectorAll('[data-tab]').forEach(tab => tab.addEventListener('click', () => openTab(tab.dataset.tab)));
-    region('chatform').addEventListener('submit', event => {
+    region('chatform')?.addEventListener('submit', event => {
         event.preventDefault();
         const input = event.target.querySelector('input');
         const text = input.value.trim();

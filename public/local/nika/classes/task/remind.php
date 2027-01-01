@@ -10,9 +10,10 @@ namespace local_nika\task;
 
 use local_nika\lesson;
 use local_nika\schedule;
+use local_nika\setting;
 
 /**
- * Reminds the students and the teacher of a live lesson one day ahead.
+ * Reminds the students and the teacher of a live lesson ahead, once or twice.
  */
 class remind extends \core\task\scheduled_task {
     /**
@@ -25,19 +26,28 @@ class remind extends \core\task\scheduled_task {
     }
 
     /**
-     * Send the reminders, each only once.
+     * Send the reminders, each only once. A lesson planned at short notice gets one for all the times it has missed.
      */
     public function execute(): void {
         global $DB;
+        $ahead = array_filter([setting::get('remind_first'), setting::get('remind_second')]);
+        if (!$ahead) {
+            return;
+        }
         $lessons = $DB->get_records_select(
             'local_nika_lesson',
-            "status = 'planned' AND timereminded = 0 AND timestart > ? AND timestart < ?",
-            [time(), time() + DAYSECS],
+            "status = 'planned' AND timestart > ? AND timestart < ?",
+            [time(), time() + max($ahead) * HOURSECS],
         );
         foreach ($lessons as $lesson) {
+            $due = array_filter($ahead, fn($hours) => $lesson->timestart - $hours * HOURSECS <= time()
+                && (!$lesson->timereminded || $lesson->timereminded < $lesson->timestart - $hours * HOURSECS));
+            if (!$due) {
+                continue;
+            }
             $DB->set_field('local_nika_lesson', 'timereminded', time(), ['id' => $lesson->id]);
             $context = \context_course::instance($lesson->courseid);
-            $teachers = array_intersect_key(
+            $teachers = !setting::get('remind_teacher') ? [] : array_intersect_key(
                 get_users_by_capability($context, 'local/nika:teach', 'u.id'),
                 get_enrolled_users($context, '', 0, 'u.id'),
             );
