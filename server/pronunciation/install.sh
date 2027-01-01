@@ -14,7 +14,7 @@ a2254a5b58f72cd4de3632f8eee64f3f098b7c1402128d2f419e7d00ae13e335  preprocessor_c
 bb7068de1150661a10b55f9e4b12a0e77af8bf91f5e45e1b58afaf1d0e17f675  special_tokens_map.json
 d663833dacef7d29f563e23029d448fe41415dbe5e8e6d5a98b598a5258c18d8  tokenizer_config.json
 d732ab2456c0c017930001dc9af0b41b3b93d25b2eb9740bf9d925508d7d87d0  vocab.json
-67001b62358a325ca351b7ebeb8d965188863d57804f74b0a46af5cbf3891124  pytorch_model.bin'
+04366b6c8d24099ef313cf02f0e58d26f5dddfda16edbfc8eb2c713d94a9f551  pytorch_model.bin'
 ROOT=/opt/school-pronunciation
 here=$(cd "$(dirname "$0")" && pwd)
 
