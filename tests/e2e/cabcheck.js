@@ -1,4 +1,4 @@
-// Pages behind the login, for each role: overflow, missing strings, accessibility (axe), four languages.
+// Pages behind the login, for each role: overflow, missing strings, accessibility (axe), eight languages.
 const {chromium} = require('playwright-core');
 const fs = require('fs');
 const axe = fs.readFileSync(require.resolve('axe-core/axe.min.js'), 'utf8');
@@ -85,7 +85,7 @@ const R = {
                       })()
                     : []),
             );
-            for (const l of ['ru', 'uk', 'de', 'en'])
+            for (const l of (process.env.LANGS || 'ru,uk,de,en,pl,tr,ar,ro').split(','))
                 for (const q of pages) {
                     await p.setViewportSize({width: 390, height: 844});
                     await p.goto(U + q + (q.includes('?') ? '&' : '?') + 'lang=' + l, {waitUntil: 'networkidle'});

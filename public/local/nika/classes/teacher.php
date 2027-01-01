@@ -15,7 +15,10 @@ use stdClass;
  * Teachers of the school: what the website may say about them. Nothing is public until somebody has made it public.
  */
 class teacher {
-    /** @var string[] Texts in every language of the website. */
+    /** @var string[] Languages the profile is written in. The other languages of the website show the English text. */
+    public const LANGUAGES = ['ru' => 'Русский', 'uk' => 'Українська', 'de' => 'Deutsch', 'en' => 'English'];
+
+    /** @var string[] Texts in each of these languages. */
     public const TEXTS = ['name', 'about', 'qualification'];
 
     /** @var string[] What can be made public, one by one. */
@@ -68,7 +71,7 @@ class teacher {
      * @return string
      */
     public static function name(stdClass $teacher): string {
-        $name = $teacher->data['name'][site::language()] ?? '';
+        $name = $teacher->data['name'][self::language()] ?? '';
         $user = $teacher->userid ? \core_user::get_user($teacher->userid) : null;
         return $name ?: ($user ? fullname($user) : get_string('teacher_new', 'local_nika') . " $teacher->id");
     }
@@ -98,7 +101,7 @@ class teacher {
         $public = array_values(array_intersect(self::PUBLIC, $public));
         $data = ['public' => $public, 'consent' => trim($consent), 'proof' => trim($proof)];
         foreach (self::TEXTS as $text) {
-            foreach (array_keys(site::LANGUAGES) as $language) {
+            foreach (array_keys(self::LANGUAGES) as $language) {
                 $data[$text][$language] = trim($texts[$text][$language] ?? '');
             }
             if (in_array($text, $public) && array_filter($data[$text], fn($value) => $value === '')) {
@@ -215,12 +218,21 @@ class teacher {
     }
 
     /**
+     * The language of the profile for the visitor.
+     *
+     * @return string
+     */
+    private static function language(): string {
+        return isset(self::LANGUAGES[site::language()]) ? site::language() : 'en';
+    }
+
+    /**
      * What visitors see. Without a public name there is no teacher on the website, and the pages use the look of the brand.
      *
      * @return array[] name, about, qualification and photo, empty where not public
      */
     public static function visible(): array {
-        $language = site::language();
+        $language = self::language();
         $list = [];
         foreach (self::all() as $teacher) {
             $public = $teacher->data['public'] ?? [];
@@ -247,7 +259,7 @@ class teacher {
             $public = $teacher->data['public'] ?? [];
             $photo = !array_diff(['name', 'photo'], $public) ? self::photo_url($teacher->id) : '';
             if ($photo && (!$userids || in_array($teacher->userid, $userids))) {
-                return ['name' => $teacher->data['name'][site::language()], 'photo' => $photo];
+                return ['name' => $teacher->data['name'][self::language()], 'photo' => $photo];
             }
         }
         return null;

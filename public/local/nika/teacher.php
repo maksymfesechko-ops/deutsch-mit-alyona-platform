@@ -69,7 +69,7 @@ output_page::show('teacher', [
         'long' => $text !== 'name',
         'languages' => array_map(fn($code, $language) => [
             'field' => "{$text}[$code]", 'code' => $code, 'language' => $language, 'value' => $teacher->data[$text][$code] ?? '',
-        ], array_keys(site::LANGUAGES), site::LANGUAGES),
+        ], array_keys(teacher::LANGUAGES), teacher::LANGUAGES),
     ], teacher::TEXTS),
     'switches' => array_map(fn($key) => [
         'key' => $key, 'name' => get_string("teacher_$key", 'local_nika'), 'checked' => in_array($key, $public),

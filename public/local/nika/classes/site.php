@@ -33,8 +33,11 @@ class site {
     /** @var string[] Legal drafts, written in German only. */
     public const LEGAL = ['impressum', 'datenschutz'];
 
-    /** @var string[] Languages of the website, under their own names. */
-    public const LANGUAGES = ['ru' => 'Русский', 'uk' => 'Українська', 'de' => 'Deutsch', 'en' => 'English'];
+    /** @var string[] Languages of the website, under their own names. Each has its texts in site/ and its strings in lang/. */
+    public const LANGUAGES = [
+        'ru' => 'Русский', 'uk' => 'Українська', 'de' => 'Deutsch', 'en' => 'English',
+        'pl' => 'Polski', 'tr' => 'Türkçe', 'ar' => 'العربية', 'ro' => 'Română',
+    ];
 
     /** @var string[] Photographs of the goals. */
     private const GOALS = ['talk' => 'tisch', 'work' => 'werkstatt', 'exam' => 'heft', 'life' => 'arzt', 'school' => 'schule', 'study' => 'papiere', 'career' => 'telefon'];
@@ -65,6 +68,15 @@ class site {
             'diagnose' => new url('/local/nika/diagnose.php'),
             default => new url('/local/nika/page.php', ['p' => $name]),
         };
+    }
+
+    /**
+     * The languages a visitor can choose: those installed in Moodle and named in its setting langlist.
+     *
+     * @return string[] names by code
+     */
+    public static function languages(): array {
+        return array_intersect_key(self::LANGUAGES, get_string_manager()->get_list_of_translations());
     }
 
     /**

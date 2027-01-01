@@ -307,4 +307,28 @@ final class orders_test extends \advanced_testcase {
         orders::deliver($order, $this->lesson(1)->id);
         $this->assertFalse(orders::may_attend($userid, $this->groupid));
     }
+
+    /**
+     * Who has given the whole package back, or has used it up, no longer enters the classroom.
+     */
+    public function test_end_of_package_closes_classroom(): void {
+        $userid = (int) $this->students[0]->id;
+        groups_add_member($this->groupid, $userid);
+        $this->assertTrue(orders::may_attend($userid, $this->groupid), 'Without any order the teacher decides');
+        $order = orders::place($this->groupid, ['userid' => $userid]);
+        orders::cancel($order, $order->lessons, 'Moved away');
+        $this->assertFalse(groups_is_member($this->groupid, $userid));
+        $this->assertFalse(orders::may_attend($userid, $this->groupid));
+
+        $order = orders::place($this->groupid, ['userid' => $userid]);
+        $this->assertTrue(groups_is_member($this->groupid, $userid));
+        $this->assertTrue(orders::may_attend($userid, $this->groupid));
+        for ($number = 1; $number <= $order->lessons; $number++) {
+            orders::deliver($order, $this->lesson($number)->id);
+        }
+        orders::finish($order);
+        $this->assertSame('finished', orders::get($order->id)->status);
+        $this->assertFalse(orders::may_attend($userid, $this->groupid));
+        $this->assertTrue(groups_is_member($this->groupid, $userid), 'The journal and the decision of the teacher need the person');
+    }
 }

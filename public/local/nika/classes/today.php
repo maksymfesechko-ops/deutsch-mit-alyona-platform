@@ -199,6 +199,30 @@ class today {
     }
 
     /**
+     * Groups where somebody waits although a seat is free.
+     *
+     * @return array[]
+     */
+    private static function free_seats(): array {
+        global $DB;
+        if (!has_capability('local/nika:managemoney', \context_system::instance())) {
+            return [];
+        }
+        $items = [];
+        $groups = $DB->get_records_sql(
+            "SELECT g.id, g.name, c.seats, MIN(o.id) AS orderid
+               FROM {local_nika_order} o JOIN {groups} g ON g.id = o.groupid JOIN {local_nika_cohort} c ON c.groupid = o.groupid
+              WHERE o.status = 'waiting' GROUP BY g.id, g.name, c.seats ORDER BY g.name",
+        );
+        foreach ($groups as $group) {
+            if (orders::taken((int) $group->id) < $group->seats) {
+                $items[] = self::item('seat', format_string($group->name), new \core\url('/local/nika/money.php', ['order' => $group->orderid]));
+            }
+        }
+        return $items;
+    }
+
+    /**
      * What waits for the teacher: the school first, then every course with groups.
      *
      * @return array[]
@@ -212,7 +236,12 @@ class today {
             if ($new) {
                 $items[] = self::item('requests', (string) $new, new \core\url('/local/nika/requests.php'));
             }
+            $attended = $DB->get_fieldset('local_nika_request', 'name', ['status' => 'attended']);
+            if ($attended) {
+                $items[] = self::item('offer', implode(', ', $attended), new \core\url('/local/nika/requests.php'));
+            }
         }
+        $items = [...$items, ...self::free_seats()];
         foreach ($DB->get_records('local_nika_order', ['status' => 'finished', 'report' => 0], 'id') as $order) {
             if ($order->userid && service::data()) {
                 $items[] = self::item('writereport', fullname(\core_user::get_user($order->userid)), new \core\url('/local/nika/report.php', ['order' => $order->id]));
@@ -320,7 +349,7 @@ class today {
         }
         set_config('customusermenuitems', "profile,moodle|/user/profile.php\ngrades,grades|/grade/report/mygrades.php");
         set_config('supportpage', (new \core\url('/local/nika/page.php', ['p' => 'contacts']))->out(false));
-        set_config('langlist', 'ru,uk,de,en');
+        set_config('langlist', implode(',', array_keys(site::LANGUAGES)));
         set_config('showdataretentionsummary', 0, 'tool_dataprivacy');
     }
 }

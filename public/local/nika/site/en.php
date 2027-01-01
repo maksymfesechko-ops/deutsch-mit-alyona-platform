@@ -68,7 +68,7 @@ return [
             ['Can I start from zero?', 'START is for people who know the basics: you can introduce yourself and understand simple questions. A course from zero is still in preparation.'],
             ['Do I need Zoom?', 'No. The lesson opens in your browser, in your own student area. There is nothing to install.'],
             ['What do I need for lessons?', 'A computer, tablet or phone with a camera and microphone, internet and a quiet hour.'],
-            ['Which language are explanations in?', 'Russian. We speak as much German as possible. The website and student area are also in Ukrainian.'],
+            ['Which language are explanations in?', 'Russian. We speak as much German as possible. The written explanations in the lessons are in Russian and Ukrainian. The website and student area are in eight languages.'],
         ]],
         ['During the course', [
             ['How much time do I need between lessons?', 'Plan 30 to 40 minutes after each one for the test, words and homework.'],

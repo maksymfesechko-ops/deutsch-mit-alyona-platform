@@ -80,7 +80,7 @@ class demo {
         if ($problem) {
             throw new moodle_exception("schedule_$problem", 'local_nika', '', schedule::when($time));
         }
-        $id = $DB->insert_record('local_nika_demo', (object) ['timestart' => $time, 'seats' => $seats, 'teacherid' => $teacherid, 'timecreated' => time()]);
+        $id = $DB->insert_record('local_nika_demo', (object) ['timestart' => $time, 'seats' => $seats, 'teacherid' => $teacherid, 'test' => (int) ledger::is_test(), 'timecreated' => time()]);
         audit::log('demo', $id, '', output_page::time($time));
         return $id;
     }

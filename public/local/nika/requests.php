@@ -49,13 +49,14 @@ if ($do && data_submitted()) {
     });
 }
 if ($id && data_submitted()) {
-    local_nika\output_page::act(fn() => request::update(
-        $DB->get_record('local_nika_request', ['id' => $id], '*', MUST_EXIST),
-        required_param('status', PARAM_ALPHA),
-        required_param('demo', PARAM_INT),
-        optional_param('group', 0, PARAM_INT),
-        optional_param('reason', '', PARAM_TEXT),
-    ), new core\url($PAGE->url, null, "request-$id"));
+    local_nika\output_page::act(function () use ($DB, $id) {
+        $request = $DB->get_record('local_nika_request', ['id' => $id], '*', MUST_EXIST);
+        $status = required_param('status', PARAM_ALPHA);
+        request::update($request, $status, required_param('demo', PARAM_INT), optional_param('group', 0, PARAM_INT), optional_param('reason', '', PARAM_TEXT));
+        if ($status === 'student' && !request::order($request)) {
+            \core\notification::warning(get_string('request_nogroup', 'local_nika'));
+        }
+    }, new core\url($PAGE->url, null, "request-$id"));
 }
 
 $options = fn(string $prefix, array $keys, string $current): array => array_map(
@@ -89,7 +90,7 @@ foreach ($DB->get_records('local_nika_request', null, 'timecreated DESC') as $re
             'selected' => $demo->id == $request->demoid,
         ], array_filter($planned, fn($demo) => $demo->free || $demo->id == $request->demoid))),
         'pastdemo' => $request->demoid && !isset($planned[$request->demoid]) ? $request->demoid : 0,
-        'closed' => in_array($request->status, request::CLOSED, true) && !$message,
+        'closed' => in_array($request->status, ['student', 'declined', 'noanswer'], true) && !$message,
         'groups' => $order ? [] : array_values(array_map(fn($group) => [
             'id' => $group->id,
             'name' => format_string($group->name) . ', ' . get_string(

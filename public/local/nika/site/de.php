@@ -68,7 +68,7 @@ return [
             ['Kann ich bei null anfangen?', 'START ist für Menschen mit Grundkenntnissen, die sich vorstellen können und einfache Fragen verstehen. Einen Kurs ab null bereiten wir noch vor.'],
             ['Brauche ich Zoom?', 'Nein. Der Unterricht öffnet sich im Browser, in Ihrem persönlichen Bereich. Sie müssen nichts installieren.'],
             ['Was brauche ich für den Unterricht?', 'Computer, Tablet oder Handy mit Kamera und Mikrofon, Internet und eine Stunde Ruhe.'],
-            ['In welcher Sprache wird erklärt?', 'Auf Russisch. Gesprochen wird so viel Deutsch wie möglich. Website und Lernbereich gibt es auch auf Ukrainisch.'],
+            ['In welcher Sprache wird erklärt?', 'Auf Russisch. Gesprochen wird so viel Deutsch wie möglich. Die schriftlichen Erklärungen in den Lektionen gibt es auf Russisch und Ukrainisch. Website und Lernbereich gibt es in acht Sprachen.'],
         ]],
         ['Während des Kurses', [
             ['Wie viel Zeit brauche ich zwischen den Terminen?', 'Rechnen Sie jeweils mit 30 bis 40 Minuten für Test, Wörter und Hausaufgabe.'],

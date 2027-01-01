@@ -76,6 +76,11 @@ rm -rf "$root/school.old"
 mv "$root/school" "$root/school.old"
 mv "$folder/code" "$root/school"
 bash "$root/school/server/install.sh"
-bash "$root/school/tests/e2e/fill.sh"
+# Файл /root/.school-people значит, что здесь занимаются живые люди: код обновляется, люди и их работы остаются.
+if [ -e /root/.school-people ]; then
+    echo 'Школа с живыми людьми, заново не наполняю.'
+else
+    bash "$root/school/tests/e2e/fill.sh"
+fi
 tell ready
 date

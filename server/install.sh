@@ -71,6 +71,18 @@ install_languagetool() {
     fi
 }
 
+# Языки сайта и кабинета. Ставит только те, которых ещё нет.
+install_languages() {
+    local lang
+    for lang in ru uk de pl tr ar ro; do
+        [ ! -d "$DATA/lang/$lang" ] || continue
+        curl -fsSL --retry 3 -o "/tmp/$lang.zip" "https://download.moodle.org/download.php/direct/langpack/5.3/$lang.zip"
+        unzip -q "/tmp/$lang.zip" -d "$DATA/lang"
+        rm "/tmp/$lang.zip"
+        chown -R www-data:www-data "$DATA/lang/$lang"
+    done
+}
+
 # ИИ-собеседник тоже не останавливает установку.
 install_talk() { bash "$here/talk.sh" update || echo "Собеседник не установлен, остальное работает." >&2; }
 
@@ -79,6 +91,7 @@ if [ -f /root/.school-installed ]; then
     /usr/local/sbin/school-backup
     moodle admin/cli/maintenance.php --enable
     copy_plugins
+    install_languages
     moodle admin/cli/upgrade.php --non-interactive
     moodle admin/cli/purge_caches.php
     systemctl reload php*-fpm
@@ -132,12 +145,7 @@ git -c advice.detachedHead=false clone -q --depth 1 -b "$MOODLE_TAG" https://git
 COMPOSER_ALLOW_SUPERUSER=1 composer install -q --no-dev --no-interaction --working-dir="$CODE"
 copy_plugins
 install -d -o www-data -g www-data -m 750 "$DATA" "$DATA/lang"
-for lang in ru uk de; do
-    curl -fsSL -o "/tmp/$lang.zip" "https://download.moodle.org/download.php/direct/langpack/5.3/$lang.zip"
-    unzip -q "/tmp/$lang.zip" -d "$DATA/lang"
-    rm "/tmp/$lang.zip"
-done
-chown -R www-data:www-data "$DATA/lang"
+install_languages
 
 say "База данных и сайт"
 secret() { openssl rand -hex "$1"; }

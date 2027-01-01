@@ -30,7 +30,7 @@ const W = [
         console.log(...a);
     };
     await Promise.all(
-        ['ru', 'uk', 'de', 'en'].map(async (l) => {
+        (process.env.LANGS || 'ru,uk,de,en,pl,tr,ar,ro').split(',').map(async (l) => {
             const c = await b.newContext();
             const p = await c.newPage();
             let where = '';
@@ -96,7 +96,7 @@ const W = [
                     }
                     return s + document.title;
                 });
-                if ((l === 'de' || l === 'en') && /[а-яё]/i.test(t)) say(where, 'cyrillic', t.match(/.{0,20}[а-яё]+/i)[0]);
+                if (!['ru', 'uk'].includes(l) && /[а-яё]/i.test(t)) say(where, 'cyrillic', t.match(/.{0,20}[а-яё]+/i)[0]);
                 if (l === 'uk' && /[ыэъё]/i.test(t)) say(where, 'russian letters', t.match(/.{0,20}[ыэъё].{0,20}/i)[0]);
                 if (l === 'ru' && /[іїєґ]/i.test(t)) say(where, 'ukrainian', t.match(/.{0,20}[іїєґ].{0,20}/i)[0]);
                 if (/112|129|139|09\.02|февраля 2027|\{[a-z]+\}|\[\[/.test(t))

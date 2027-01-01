@@ -33,10 +33,13 @@ class request {
     public const SOURCES = ['social', 'friend', 'svit', 'umzaro', 'content', 'search', 'ads', 'other'];
 
     /** @var string[] Languages of the website and of the ready answers. */
-    public const LANGS = ['ru', 'uk', 'de', 'en'];
+    public const LANGS = ['ru', 'uk', 'de', 'en', 'pl', 'tr', 'ar', 'ro'];
 
     /** @var string[] Statuses after which the request is deleted when its time is up. */
-    public const CLOSED = ['student', 'declined', 'noanswer'];
+    public const CLOSED = ['student', 'declined', 'noanswer', 'attended', 'offered'];
+
+    /** @var string[] Statuses of people who do not come. */
+    private const GONE = ['declined', 'noanswer'];
 
     /** @var int How long before the trial lesson the room opens, in seconds. */
     private const OPENS = 30 * MINSECS;
@@ -88,6 +91,7 @@ class request {
             'lang' => in_array(current_language(), self::LANGS, true) ? current_language() : self::LANGS[0],
             'status' => 'new',
             'accesskey' => random_string(32),
+            'test' => (int) ledger::is_test(),
             'timecreated' => time(),
             'timemodified' => time(),
         ]);
@@ -118,7 +122,7 @@ class request {
             return null;
         }
         $request = $DB->get_record('local_nika_request', ['accesskey' => $key]);
-        return $request && !in_array($request->status, ['declined', 'noanswer'], true) ? $request : null;
+        return $request && !in_array($request->status, self::GONE, true) ? $request : null;
     }
 
     /**
@@ -154,11 +158,19 @@ class request {
         if ($status === 'offered' && $request->status !== 'offered' && !ledger::is_test() && !offer::is_approved()) {
             throw new \core\exception\moodle_exception('offer_notapproved', 'local_nika');
         }
+        if (in_array($status, self::GONE, true) && $DB->record_exists('local_nika_demo', ['id' => $demoid, 'status' => 'planned'])) {
+            // The seat in the demonstration is free for somebody else.
+            $demoid = 0;
+        }
         $change = ['id' => $request->id, 'status' => $status, 'demoid' => $demoid, 'timemodified' => time()];
-        if ($status === 'student' && $request->status !== 'student') {
+        if ($status === 'student' && ($request->status !== 'student' || (!$request->userid && $request->timeinvited + self::INVITATION <= time()))) {
+            // Saving an old request once more renews the link.
             $change['timeinvited'] = time();
         }
         $transaction = $DB->start_delegated_transaction();
+        if ($status !== 'student' && $request->status === 'student') {
+            self::drop_order($request, $reason ?: get_string("status_$status", 'local_nika'));
+        }
         if ($demoid != $request->demoid) {
             $change['trialtime'] = 0;
             if ($demoid) {
@@ -172,10 +184,28 @@ class request {
         }
         $DB->update_record('local_nika_request', (object) $change);
         audit::log('request', $request->id, $request->status, $status, $reason);
-        if ($status === 'student' && $groupid && !$request->userid) {
-            orders::place($groupid, ['requestid' => $request->id]);
+        if ($status === 'student' && $groupid && !self::order($request)) {
+            orders::place($groupid, ['requestid' => $request->id, 'userid' => (int) $request->userid]);
         }
         $transaction->allow_commit();
+    }
+
+    /**
+     * Somebody who was a student already does not come after all: the seat is free again.
+     * Where money or lessons are involved, a person decides about them first.
+     *
+     * @param stdClass $request
+     * @param string $reason
+     */
+    private static function drop_order(stdClass $request, string $reason): void {
+        $order = self::order($request);
+        if (!$order || $order->status === 'finished') {
+            return;
+        }
+        if (orders::given($order) || orders::summary($order)['net'] !== 0) {
+            throw new \core\exception\moodle_exception('request_hasorder', 'local_nika', '', $order->number);
+        }
+        orders::cancel($order, $order->lessons - orders::cancelled($order), $reason);
     }
 
     /**

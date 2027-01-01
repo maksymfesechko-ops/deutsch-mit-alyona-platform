@@ -1,14 +1,15 @@
-// The same font as on the website.
-@each $subset, $range in (
-    "cyrillic": "U+0301, U+0401-040C, U+040E-044F, U+0451-045C, U+045E-045F, U+0490-0491, U+2116",
-    "latin-ext": "U+0100-0130, U+0132-0151, U+0154-017F, U+1E9E, U+20BA-20BD",
-    "latin": "U+0000-00FF, U+0131, U+0152-0153, U+02C6, U+02DA, U+02DC, U+2009, U+2013-2014, U+2018-201E, U+2022, U+2026, U+20AC, U+2122, U+2191, U+2193, U+2212"
+// The same font as on the website. Arabic letters come from Noto Sans Arabic.
+@each $file, $range in (
+    "noto-sans-arabic-arabic": "U+0600-06FF, U+0750-077F, U+FB50-FDFF, U+FE70-FEFC, U+200C-200F",
+    "onest-cyrillic": "U+0301, U+0401-040C, U+040E-044F, U+0451-045C, U+045E-045F, U+0490-0491, U+2116",
+    "onest-latin-ext": "U+0100-0130, U+0132-0151, U+0154-017F, U+1E9E, U+20BA-20BD",
+    "onest-latin": "U+0000-00FF, U+0131, U+0152-0153, U+02C6, U+02DA, U+02DC, U+2009, U+2013-2014, U+2018-201E, U+2022, U+2026, U+20AC, U+2122, U+2191, U+2193, U+2212"
 ) {
     @font-face {
         font-family: "Onest";
         font-weight: 100 900;
         font-display: swap;
-        src: url("[[font:theme|onest-#{$subset}-wght-normal.woff2]]") format("woff2");
+        src: url("[[font:theme|#{$file}-wght-normal.woff2]]") format("woff2");
         unicode-range: unquote($range);
     }
 }
@@ -422,7 +423,7 @@ details > summary { color: $title; font-weight: 500; }
             b { font-weight: 600; font-size: 1.125rem; line-height: 1.35; color: $title; } span { color: $nk-muted; line-height: 1.4; } } }
     @media (min-width: 768px) { .today-next { grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); gap: 2.5rem; } .today-items li a { grid-template-columns: minmax(0, 1fr) minmax(0, 1.6fr); align-items: baseline; } }
 }
-[dir="rtl"] .nika-today .today-items i { transform: rotate(-135deg); }
+[dir="rtl"] .nika-today .today-items i { transform: rotate(-45deg); }
 
 // The lesson: a photograph of the theme, the situation, the phrases line by line.
 .path-mod-page #page { .page-header-image, .activity-header { display: none; } .breadcrumb { margin-bottom: .75rem; } }
@@ -502,3 +503,12 @@ body.pagelayout-login { .form-control { min-height: 3.25rem; } .btn-primary { mi
 .nika-class .cl-tile { border-radius: .25rem; .cl-initial { display: grid; place-items: center; width: clamp(3.5rem, 9vw, 8rem); height: clamp(3.5rem, 9vw, 8rem); border-radius: 50%; font-size: clamp(1.5rem, 4vw, 3.5rem); line-height: 1; font-weight: 600; background: #e9c46a; color: $night; }
     &:nth-child(2) .cl-initial { background: #e39b84; } &:nth-child(3) .cl-initial { background: #a9b8de; } &:nth-child(4) .cl-initial { background: #a3c9b3; } .cl-name { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } &.has-video .cl-initial { display: none; } }
 @media (max-width: 47.99rem) { .nika-class .cl-tile .cl-initial { width: 3rem; height: 3rem; font-size: 1.35rem; margin-bottom: 1.25rem; } }
+
+// Arabic: joined letters must not be spaced.
+body.dir-rtl, body.dir-rtl * { letter-spacing: 0 !important; }
+
+// Everything in an Arabic page that is not Arabic keeps its own direction: German phrases, lessons in Russian.
+body.dir-rtl { [lang="de"] { direction: ltr; unicode-bidi: isolate; }
+    :is(p, li, h1, h2, h3, h4, h5, td, th, dd, dt, a, strong, option, figcaption, summary) { unicode-bidi: plaintext; } }
+body.dir-rtl .nika-trainer { .tr-word { transform: translateX(50%) scale(.6); } .tr-nut.is-open .tr-word { transform: translateX(50%); } }
+body.dir-rtl .cl-wait { transform: translateX(50%); }
