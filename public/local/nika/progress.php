@@ -23,8 +23,8 @@ require(__DIR__ . '/../../config.php');
 
 require_login(null, false);
 $userid = optional_param('user', 0, PARAM_INT) ?: (int) $USER->id;
-$courseid = local_nika\classroom::courseid(0);
 $own = $userid === (int) $USER->id;
+$courseid = local_nika\classroom::courseid($own ? 0 : optional_param('course', 0, PARAM_INT));
 if (!$own) {
     require_capability('local/nika:teach', context_course::instance($courseid));
     if (!isset(local_nika\classroom::students(context_course::instance($courseid))[$userid])) {
@@ -32,7 +32,7 @@ if (!$own) {
     }
 }
 $user = core_user::get_user($userid, '*', MUST_EXIST);
-output_page::start('progress', $own ? [] : ['user' => $userid], $own ? '' : fullname($user));
+output_page::start('progress', $own ? [] : ['user' => $userid, 'course' => $courseid], $own ? '' : fullname($user));
 if (!$own) {
     $PAGE->set_primary_active_tab('local_nika_students');
 }

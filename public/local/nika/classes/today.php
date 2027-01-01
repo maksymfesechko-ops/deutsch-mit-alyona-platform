@@ -50,7 +50,7 @@ class today {
             'face' => $teacher ? null : teacher::face(array_keys(get_users_by_capability($context, 'local/nika:teach', 'u.id'))),
             'classroomurl' => classroom::url($courseid, $next ? (int) $next->groupid : 0, $next ? (int) $next->studentid : 0)->out(false),
             'scheduleurl' => (new \core\url('/local/nika/schedule.php'))->out(false),
-            'items' => $teacher ? [...self::plan($courseid, $next), ...self::teacher_items($courseid)] : self::student_items($courseid, $context),
+            'items' => $teacher ? [...self::plan($courseid, $next), ...self::teacher_items()] : self::student_items($courseid, $context),
         ];
     }
 
@@ -73,6 +73,7 @@ class today {
                 self::item('panel', get_string('panel', 'local_nika'), $page('panel')),
                 self::item('requests', (string) $new, $page('requests')),
                 self::item('refunds', (string) $refunds, $page('money')),
+                ...self::orders_to_make(),
                 self::item('gates', ($status['pass'] ?? 0) . ' / ' . count(gates::GATES), $page('gates')),
             ],
         ];
@@ -182,14 +183,29 @@ class today {
     }
 
     /**
-     * What waits for the teacher: new requests and homework to check.
+     * Students who said yes to the next package and may go on. Somebody has to make the order.
      *
-     * @param int $courseid
      * @return array[]
      */
-    private static function teacher_items(int $courseid): array {
+    private static function orders_to_make(): array {
+        if (!has_capability('local/nika:managemoney', \context_system::instance())) {
+            return [];
+        }
+        return array_map(
+            fn($order) => self::item('makeorder', fullname(\core_user::get_user($order->userid)), new \core\url('/local/nika/money.php', ['order' => $order->id])),
+            renewal::waiting()['order'],
+        );
+    }
+
+    /**
+     * What waits for the teacher: the school first, then every course with groups.
+     *
+     * @return array[]
+     */
+    private static function teacher_items(): array {
         global $DB;
         $items = [];
+        $courses = classroom::teaching();
         if (has_capability('local/nika:managerequests', \context_system::instance())) {
             $new = $DB->count_records('local_nika_request', ['status' => 'new']);
             if ($new) {
@@ -201,13 +217,44 @@ class today {
                 $items[] = self::item('writereport', fullname(\core_user::get_user($order->userid)), new \core\url('/local/nika/report.php', ['order' => $order->id]));
             }
         }
+        foreach (renewal::waiting()['decide'] as $order) {
+            if (isset($courses[$order->courseid])) {
+                $url = new \core\url('/local/nika/journal.php', ['course' => $order->courseid, 'group' => $order->groupid]);
+                $items[] = self::item('admission', fullname(\core_user::get_user($order->userid)), $url);
+            }
+        }
+        $items = [...$items, ...self::orders_to_make()];
+        foreach ($courses as $courseid => $name) {
+            $own = self::course_items($courseid);
+            if (count($courses) > 1) {
+                $own = array_map(fn($item) => ['text' => format_string($name) . ": $item[text]"] + $item, $own);
+            }
+            $items = [...$items, ...$own];
+        }
+        return $items;
+    }
+
+    /**
+     * What waits for the teacher in one course: groups without lessons, records, materials, homework.
+     *
+     * @param int $courseid
+     * @return array[]
+     */
+    private static function course_items(int $courseid): array {
+        global $DB;
+        $items = [];
+        foreach (cohort::all($courseid) as $group) {
+            if ($group->taken && !$DB->record_exists('local_nika_lesson', ['groupid' => $group->id, 'status' => 'planned'])) {
+                $items[] = self::item('planlessons', format_string($group->name), new \core\url('/local/nika/schedule.php', ['id' => $courseid], 'add'));
+            }
+        }
         $open = $DB->count_records_select(
             'local_nika_lesson',
             "courseid = ? AND status = 'planned' AND timestart < ?",
             [$courseid, time() - HOURSECS],
         );
         if ($open) {
-            $items[] = self::item('record', (string) $open, new \core\url('/local/nika/students.php'));
+            $items[] = self::item('record', (string) $open, new \core\url('/local/nika/students.php', ['course' => $courseid]));
         }
         $drafts = $DB->count_records_select(
             'local_nika_material',
@@ -215,7 +262,7 @@ class today {
             [$courseid],
         );
         if ($drafts) {
-            $items[] = self::item('materials', (string) $drafts, new \core\url('/local/nika/materials.php'));
+            $items[] = self::item('materials', (string) $drafts, new \core\url('/local/nika/materials.php', ['course' => $courseid]));
         }
         $reports = $DB->count_records_sql(
             'SELECT COUNT(*) FROM {block_spacedeck_flags} f JOIN {block_spacedeck_cards} c ON c.id = f.cardid WHERE c.courseid = ? AND f.resolved = 0',

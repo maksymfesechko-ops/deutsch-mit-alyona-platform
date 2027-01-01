@@ -472,7 +472,7 @@ class service {
             'diag' => $answers === '' ? [] : self::diagnose($answers)['topics'],
             'jetzt' => self::latest(self::attempts($courseid, $userid), self::day(time())),
             'wort' => (string) $order->teacherword,
-            'naechstes_frei' => renewal::next_ready(),
+            'naechstes_frei' => renewal::next_ready((int) $order->groupid),
         ];
     }
 

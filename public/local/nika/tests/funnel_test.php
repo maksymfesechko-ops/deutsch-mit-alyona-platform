@@ -97,6 +97,7 @@ final class funnel_test extends \advanced_testcase {
         $this->assertFalse(offer::is_approved(), 'A new price waits for a new confirmation');
         $this->assertEquals(135, economy::params()['price_new']);
         $this->assertEquals(12900, orders::get($order->id)->amount, 'An order keeps its price');
+        $this->getDataGenerator()->create_course(['shortname' => course_pack::COURSE . ' 2']);
         admission::decide((int) $this->course->id, (int) $student->id, 'yes', '');
         $this->assertEquals(13900, orders::place($this->groupid, ['userid' => $student->id], ['previousid' => $order->id])->amount);
         $this->assertSame('product_wrong', $this->refusal(fn() => product::save(product::START, ['price' => -1])));

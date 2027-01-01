@@ -37,7 +37,7 @@ if (data_submitted()) {
 $journal = admission::journal($courseid, $groupid);
 foreach ($journal['students'] as $userid => &$row) {
     $latest = admission::latest($courseid, $userid);
-    $row['url'] = (new core\url('/local/nika/progress.php', ['user' => $userid]))->out(false);
+    $row['url'] = (new core\url('/local/nika/progress.php', ['user' => $userid, 'course' => $courseid]))->out(false);
     $row['checks'] = array_map(fn($check) => $check + [
         'name' => get_string("admission_$check[key]", 'local_nika'),
         'bad' => $check['good'] === false,

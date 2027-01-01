@@ -278,7 +278,7 @@ class desk {
             $topics = service::data() ? service::recommend(service::attempts((int) $lesson->courseid, $userid), intdiv(time(), DAYSECS)) : [];
             $rows[] = [
                 'name' => $name,
-                'url' => (new \core\url('/local/nika/progress.php', ['user' => $userid]))->out(false),
+                'url' => (new \core\url('/local/nika/progress.php', ['user' => $userid, 'course' => $lesson->courseid]))->out(false),
                 'hard' => array_values($hard),
                 'note' => $marks[$userid]->note ?? '',
                 'homework' => $previous ? self::homework((int) $lesson->courseid, (int) $previous->number, $userid) : null,

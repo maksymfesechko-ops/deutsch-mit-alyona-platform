@@ -147,25 +147,102 @@ final class orders_test extends \advanced_testcase {
     }
 
     /**
-     * A renewal keeps the seat in a full group and can be made only once.
+     * A renewal leads into the next module: the group there, the course, the lessons of the new package.
      */
     public function test_renewal(): void {
+        global $DB;
+        set_config('requirepayment', 1, 'local_nika');
         foreach (array_slice($this->students, 0, 4) as $student) {
             $orders[] = orders::place($this->groupid, ['userid' => $student->id]);
         }
-        $renew = fn() => orders::place($this->groupid, ['userid' => $this->students[0]->id], ['previousid' => $orders[0]->id]);
-        try {
-            $renew();
-            $this->fail('Nobody goes on without the decision of the teacher');
-        } catch (moodle_exception $problem) {
-            $this->assertSame('order_noadmission', $problem->errorcode);
+        $renew = fn(int $i) => orders::place($this->groupid, ['userid' => $this->students[$i]->id], ['previousid' => $orders[$i]->id]);
+        $refusal = function (int $i) use ($renew): string {
+            try {
+                $renew($i);
+            } catch (moodle_exception $problem) {
+                return $problem->errorcode;
+            }
+            return '';
+        };
+        $this->assertSame('order_noadmission', $refusal(0), 'Nobody goes on without the decision of the teacher');
+        foreach ([0, 1] as $i) {
+            admission::decide((int) $this->course->id, (int) $this->students[$i]->id, 'yes', '');
         }
-        admission::decide((int) $this->course->id, (int) $this->students[0]->id, 'yes', '');
-        $new = $renew();
+        $this->assertSame('order_nonext', $refusal(0), 'No package without lessons is sold');
+        $next = $this->getDataGenerator()->create_course(['shortname' => course_pack::COURSE . ' 2']);
+        $new = $renew(0);
         $this->assertSame('accepted', $new->status);
-        $this->assertSame(4, orders::taken($this->groupid));
-        $this->expectExceptionMessage(get_string('order_renewed', 'local_nika'));
-        orders::place($this->groupid, ['userid' => $this->students[0]->id], ['previousid' => $orders[0]->id]);
+        $this->assertSame('order_renewed', $refusal(0));
+        $this->assertSame($new->groupid, $renew(1)->groupid, 'Classmates stay together');
+        $group = cohort::all($next->id)[$new->groupid];
+        $this->assertSame('START 2 (START 1)', $group->name);
+        $this->assertEquals([4, 2], [$group->seats, $group->taken]);
+        $this->assertSame(4, orders::taken($this->groupid), 'The old package goes on to its end');
+        $student = (int) $this->students[0]->id;
+        $context = \context_course::instance($next->id);
+        $this->assertTrue(classroom::can_enter($context, (int) $new->groupid, 0, $student));
+        $this->assertFalse(orders::may_attend($student, (int) $new->groupid));
+        orders::pay($new, (int) $new->amount, 'NEXT');
+        $this->assertTrue(orders::may_attend($student, (int) $new->groupid));
+        $lesson = (object) ['courseid' => $next->id, 'studentid' => 0, 'groupid' => $new->groupid, 'number' => 9, 'timestart' => time() - HOURSECS, 'status' => 'planned'];
+        $lesson->id = $DB->insert_record('local_nika_lesson', $lesson);
+        lesson::record($lesson, 'delivered', [$student => 'present'], '');
+        $this->assertCount(1, orders::given($new));
+        $this->assertCount(0, orders::given($orders[0]));
+        $this->assertSame((int) round($new->amount / 8), orders::summary($new)['income']);
+    }
+
+    /**
+     * A group the teacher has prepared is used before a new one is made, and a later module keeps the first name.
+     */
+    public function test_following(): void {
+        global $DB;
+        $second = $this->getDataGenerator()->create_course(['shortname' => course_pack::COURSE . ' 2']);
+        $third = $this->getDataGenerator()->create_course(['shortname' => course_pack::COURSE . ' 3']);
+        $this->assertSame([(int) $second->id, (int) $third->id, 0], array_map(course_pack::next(...), [(int) $this->course->id, (int) $second->id, (int) $third->id]));
+        $old = fn(int $id) => $DB->get_record('local_nika_cohort', ['groupid' => $id]);
+        $made = cohort::following($old($this->groupid), $second->id);
+        $this->assertSame($made, cohort::following($old($this->groupid), $second->id));
+        $this->assertSame('START 3 (START 1)', groups_get_group_name(cohort::following($old($made), $third->id)));
+    }
+
+    /**
+     * Where the teacher and the student are after a renewal.
+     */
+    public function test_two_courses(): void {
+        global $DB;
+        $next = $this->getDataGenerator()->create_course(['shortname' => course_pack::COURSE . ' 2']);
+        $this->getDataGenerator()->enrol_user($this->teacher->id, $next->id, 'editingteacher');
+        $student = $this->students[0];
+        $order = orders::place($this->groupid, ['userid' => $student->id]);
+        for ($number = 1; $number <= renewal::AFTER; $number++) {
+            lesson::record($this->lesson($number), 'delivered', [$student->id => 'present'], '');
+        }
+        $this->assertCount(1, renewal::waiting()['decide']);
+        $DB->set_field('local_nika_order', 'answer', 'yes', ['id' => $order->id]);
+        admission::decide((int) $this->course->id, (int) $student->id, 'repeat', 'Numbers');
+        $this->assertSame([[], [$order->id]], array_map(fn($orders) => array_column($orders, 'id'), array_values(renewal::waiting())));
+        $new = orders::place($this->groupid, ['userid' => $student->id], ['previousid' => $order->id]);
+        $this->assertSame([[], []], array_values(renewal::waiting()));
+        $plan = fn(int $courseid, int $groupid, int $days) => $DB->insert_record('local_nika_lesson', (object) [
+            'courseid' => $courseid, 'groupid' => $groupid, 'number' => 7, 'timestart' => time() + $days * DAYSECS,
+        ]);
+        $this->setUser($student);
+        $this->assertSame((int) $next->id, classroom::my_course());
+        $last = $plan($this->course->id, $this->groupid, 1);
+        $this->setUser($this->teacher);
+        $texts = array_column(today::export()['items'], 'text');
+        $this->assertContains('START 2: START 2 (START 1)', $texts, 'The new group has no lessons yet');
+        $plan($next->id, (int) $new->groupid, 3);
+        foreach ([$this->teacher, $student] as $user) {
+            $this->setUser($user);
+            $this->assertSame((int) $this->course->id, classroom::my_course(), 'The old package ends first');
+        }
+        $DB->delete_records('local_nika_lesson', ['id' => $last]);
+        foreach ([$this->teacher, $student] as $user) {
+            $this->setUser($user);
+            $this->assertSame((int) $next->id, classroom::my_course());
+        }
     }
 
     /**

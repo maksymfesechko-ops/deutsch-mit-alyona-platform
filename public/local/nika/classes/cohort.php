@@ -40,6 +40,31 @@ class cohort {
     }
 
     /**
+     * The group of the next module for somebody who goes on: where classmates already went, else a group without people,
+     * else a new one.
+     *
+     * @param stdClass $old the group of the package that ends, a row of local_nika_cohort, locked by the caller
+     * @param int $courseid the next course
+     * @return int id of the course group
+     */
+    public static function following(stdClass $old, int $courseid): int {
+        global $DB;
+        $groups = array_filter(self::all($courseid), fn($group) => $group->taken < $group->seats && $group->test == $old->test);
+        $classmates = $DB->get_fieldset_sql(
+            'SELECT DISTINCT n.groupid FROM {local_nika_order} n JOIN {local_nika_order} o ON o.id = n.previousid WHERE o.groupid = ?',
+            [$old->groupid],
+        );
+        $chosen = array_intersect_key($groups, array_flip($classmates)) ?: array_filter($groups, fn($group) => !$group->taken && !$group->waiting);
+        if ($chosen) {
+            return (int) array_key_first($chosen);
+        }
+        // START 2 (START 1): the module and the group it began with.
+        $name = (string) $DB->get_field('groups', 'name', ['id' => $old->groupid], MUST_EXIST);
+        $root = preg_match('/\((.+)\)$/', $name, $match) ? $match[1] : $name;
+        return self::create($courseid, $DB->get_field('course', 'shortname', ['id' => $courseid]) . " ($root)", (int) $old->seats);
+    }
+
+    /**
      * Groups of a course, newest last.
      *
      * @param int $courseid
