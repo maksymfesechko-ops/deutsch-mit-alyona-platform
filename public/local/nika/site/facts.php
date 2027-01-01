@@ -26,6 +26,6 @@ $facts = (is_readable($file) ? json_decode(file_get_contents($file), true) : [])
     'address' => '[Straße, Postleitzahl]',
 ];
 $language = local_nika\site::language();
-$facts = array_map(fn($fact) => is_array($fact) ? $fact[$language] : $fact, $facts);
+$facts = array_map(fn($fact) => is_array($fact) ? ($fact[$language] ?? $fact['en']) : $fact, $facts);
 $facts['phonelink'] = 'https://wa.me/' . preg_replace('/\D/', '', $facts['phone']);
 return $facts;

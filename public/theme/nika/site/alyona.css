@@ -69,3 +69,8 @@ a:hover, .more:hover { color: var(--nk-navy); }
 @media (min-width: 60rem) { .goals article { grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr); } .goals dl div { grid-template-columns: 8.5rem minmax(0, 1fr); } }
 .route-long li { grid-template-columns: 4.5rem 9rem minmax(0, 1fr); } @media (max-width: 47.99rem) { .route-long li { grid-template-columns: 4.5rem minmax(0, 1fr); } .route-long p { grid-column: 1 / -1; } }
 @media (max-width: 23rem) { h1, .page-head h1 { font-size: 1.8125rem; } } h1, h2 { overflow-wrap: break-word; }
+
+/* Arabic: joined letters must not be spaced, and the script needs more height. */
+[dir="rtl"] body, [dir="rtl"] body * { letter-spacing: 0 !important; }
+[dir="rtl"] h1, [dir="rtl"] h2, [dir="rtl"] h3 { line-height: 1.35; }
+[dir="rtl"] [lang="de"], [dir="rtl"] [lang="en"] { direction: ltr; unicode-bidi: isolate; text-align: right; }

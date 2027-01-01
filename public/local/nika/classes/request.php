@@ -33,7 +33,7 @@ class request {
     public const SOURCES = ['social', 'friend', 'svit', 'umzaro', 'content', 'search', 'ads', 'other'];
 
     /** @var string[] Languages of the website and of the ready answers. */
-    public const LANGS = ['ru', 'uk', 'de', 'en'];
+    public const LANGS = ['ru', 'uk', 'de', 'en', 'pl', 'tr', 'ar', 'ro'];
 
     /** @var string[] Statuses after which the request is deleted when its time is up. */
     public const CLOSED = ['student', 'declined', 'noanswer'];

@@ -273,7 +273,7 @@ class today {
         }
         set_config('customusermenuitems', "profile,moodle|/user/profile.php\ngrades,grades|/grade/report/mygrades.php");
         set_config('supportpage', (new \core\url('/local/nika/page.php', ['p' => 'contacts']))->out(false));
-        set_config('langlist', 'ru,uk,de,en');
+        set_config('langlist', implode(',', array_keys(site::LANGUAGES)));
         set_config('showdataretentionsummary', 0, 'tool_dataprivacy');
     }
 }

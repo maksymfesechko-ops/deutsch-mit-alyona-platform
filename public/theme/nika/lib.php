@@ -75,7 +75,7 @@ function theme_nika_site_context(): array {
         'name' => $name,
         'url' => $inlanguage($code),
         'active' => $code === $site::language(),
-    ], array_keys($site::LANGUAGES), $site::LANGUAGES);
+    ], array_keys($site::languages()), $site::languages());
     $loggedin = isloggedin() && !isguestuser();
     return [
         ...$site::about_page($current),

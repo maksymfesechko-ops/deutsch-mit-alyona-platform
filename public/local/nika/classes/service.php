@@ -76,15 +76,25 @@ class service {
     }
 
     /**
-     * A text in the language of the person. The texts for students exist in Russian and Ukrainian only.
+     * A text in the language of the person. The hints and reports for students exist in Russian and Ukrainian only,
+     * the level check in every language of the website.
      *
      * @param array $texts by language
      * @param string|null $lang
      * @return string|array
      */
     public static function text(array $texts, ?string $lang = null): string|array {
+        static $level = null;
         $lang ??= current_language();
-        return $texts[$lang] ?? $texts[$lang === 'uk' ? 'uk' : 'ru'];
+        if (isset($texts[$lang])) {
+            return $texts[$lang];
+        }
+        if (!isset($texts['en'])) {
+            return $texts['ru'];
+        }
+        $level ??= require(__DIR__ . '/../site/level.php');
+        $translate = fn($text) => $level[$text][$lang] ?? $text;
+        return is_array($texts['en']) ? array_map($translate, $texts['en']) : $translate($texts['en']);
     }
 
     /**

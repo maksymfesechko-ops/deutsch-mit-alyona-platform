@@ -10,7 +10,7 @@ for folder in content sample; do
     [ ! -d "$here/$folder" ] || cp -r "$here/$folder" "$MOODLE/"
 done
 mkdir -p "$DATA/lang" "$DATA-phpunit"
-for lang in ru uk de; do
+for lang in ru uk de pl tr ar ro; do
     curl -fsSL -o "/tmp/$lang.zip" "https://download.moodle.org/download.php/direct/langpack/5.3/$lang.zip"
     unzip -q "/tmp/$lang.zip" -d "$DATA/lang"
 done

@@ -128,7 +128,7 @@ final class launch_test extends \advanced_testcase {
     }
 
     public function test_nothing_about_a_teacher_is_public_by_itself(): void {
-        $texts = array_fill_keys(teacher::TEXTS, array_fill_keys(array_keys(site::LANGUAGES), 'Text'));
+        $texts = array_fill_keys(teacher::TEXTS, array_fill_keys(array_keys(teacher::LANGUAGES), 'Text'));
         $save = fn(array $public, array $change = [], string $consent = '', string $proof = '') => fn() => teacher::save(teacher::get(), $change + $texts, $public, $consent, $proof);
         $this->assertSame('', $this->refusal($save([])));
         $this->assertTrue(site::teachers()['brand']);

@@ -220,5 +220,10 @@ function xmldb_local_nika_upgrade($oldversion) {
         upgrade_plugin_savepoint(true, 2027010200, 'local', 'nika');
     }
 
+    if ($oldversion < 2027010230) {
+        set_config('langlist', implode(',', array_keys(\local_nika\site::LANGUAGES)));
+        upgrade_plugin_savepoint(true, 2027010230, 'local', 'nika');
+    }
+
     return true;
 }
