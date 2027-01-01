@@ -70,6 +70,15 @@
 
 Ошибки ищет [LanguageTool 6.8](https://github.com/languagetool-org/languagetool), лицензия LGPL-2.1, на том же сервере: он слушает только 127.0.0.1 и наружу не соединяется. Порядок слов, дательный падеж после предлогов, sein в прошедшем времени и формы вроде geholfen добавлены своими правилами в `server/languagetool/rules`. Каждое правило проверяют предложения из `tests/languagetool/cases.txt`.
 
+## ИИ-собеседник
+
+Страница «Собеседник», два вида разговора:
+
+- **Диалог из урока.** Программа играет одного героя, ученик вслух читает другого. Всё работает на сервере школы и ничего не стоит, голос никуда не уходит. Ставится вместе со школой.
+- **Свободный разговор.** Ученик говорит на выбранную тему, отвечает Claude Haiku 5.5. В Anthropic уходит только текст, голос остаётся на сервере. Выключен, пока на сервере нет ключа Claude API: `bash server/talk.sh claude`.
+
+Из чего собрано: [LiveKit Agents](https://github.com/livekit/agents) (Apache 2.0); речь распознаёт модель NVIDIA [stt_de_fastconformer_hybrid_large_pc](https://huggingface.co/nvidia/stt_de_fastconformer_hybrid_large_pc) (CC-BY-4.0, сжатая версия из [sherpa-onnx](https://github.com/k2-fsa/sherpa-onnx), Apache 2.0); говорит [Piper](https://github.com/OHF-Voice/piper1-gpl) (GPL-3.0) голосом Thorsten (CC0). Как следить за расходом и выключить: [docs/RUNBOOK.md](docs/RUNBOOK.md).
+
 ## Запуск на своём компьютере
 
 Нужны PHP 8.3 или новее с `max_input_vars=6000` и PostgreSQL 17 или новее.

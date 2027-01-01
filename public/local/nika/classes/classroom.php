@@ -113,9 +113,11 @@ class classroom {
      * @return bool whether the person was there
      */
     public static function remove(string $room, string $identity): bool {
+        global $CFG;
         if (!self::is_ready()) {
             return false;
         }
+        require_once($CFG->libdir . '/filelib.php');
         $config = get_config('local_nika');
         $pass = JWT::encode([
             'iss' => $config->videokey,
@@ -248,14 +250,15 @@ class classroom {
      * @param string $identity unique in the room
      * @param string $name shown to the others
      * @param bool $teacher
+     * @param array $more claims that are added or replace the usual ones
      * @return string empty when the video server is not configured
      */
-    public static function pass(string $room, string $identity, string $name, bool $teacher): string {
+    public static function pass(string $room, string $identity, string $name, bool $teacher, array $more = []): string {
         if (!self::is_ready()) {
             return '';
         }
         $config = get_config('local_nika');
-        return JWT::encode([
+        return JWT::encode(array_replace_recursive([
             'iss' => $config->videokey,
             'sub' => $identity,
             'name' => $name,
@@ -270,6 +273,6 @@ class classroom {
                 'canSubscribe' => true,
                 'canUpdateOwnMetadata' => false,
             ],
-        ], $config->videosecret, 'HS256');
+        ], $more), $config->videosecret, 'HS256');
     }
 }

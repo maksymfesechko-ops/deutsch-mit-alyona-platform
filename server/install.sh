@@ -71,6 +71,9 @@ install_languagetool() {
     fi
 }
 
+# ИИ-собеседник тоже не останавливает установку.
+install_talk() { bash "$here/talk.sh" update || echo "Собеседник не установлен, остальное работает." >&2; }
+
 if [ -f /root/.school-installed ]; then
     say "Обновляю дополнения школы"
     /usr/local/sbin/school-backup
@@ -82,6 +85,7 @@ if [ -f /root/.school-installed ]; then
     moodle admin/cli/maintenance.php --disable
     install_languagetool
     pronunciation
+    install_talk
     exit
 fi
 
@@ -196,6 +200,7 @@ systemctl daemon-reload
 systemctl enable -q --now livekit
 
 install_languagetool
+install_talk
 
 say "Веб-сервер, расписание задач, копии"
 sed -e "s/@SITE@/$SITE/" -e "s/@PHP@/$php/" "$here/Caddyfile" > /etc/caddy/Caddyfile
