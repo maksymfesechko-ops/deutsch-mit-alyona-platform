@@ -56,7 +56,12 @@ export const init = () => {
             });
         const good = await saving;
         saving = null;
-        region('saved').textContent = good ? desk.dataset.saved : desk.dataset.failed;
+        // While something newer waits, nothing is called saved.
+        if (!good) {
+            region('saved').textContent = desk.dataset.failed;
+        } else if (!waiting.size) {
+            region('saved').textContent = desk.dataset.saved;
+        }
         return good;
     };
 
