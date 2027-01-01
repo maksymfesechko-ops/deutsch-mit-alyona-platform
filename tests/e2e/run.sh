@@ -49,7 +49,8 @@ sleep 5
 
 cd "$here"
 npm ci --no-audit --no-fund
-curl -s -o /dev/null --retry 30 --retry-delay 1 --retry-connrefused http://127.0.0.1:8081/v2/languages
+# The first check loads the dictionaries and can take longer than the 9 seconds LanguageTool allows, so warm it up as its service does.
+curl -fsS -o /dev/null --retry 30 --retry-delay 1 --retry-all-errors -d language=de-DE -d 'text=Heute ich gehe in die Schule.' http://127.0.0.1:8081/v2/check
 python3 ../languagetool/check.py http://127.0.0.1:8081
 node journey.js
 node expel.js
