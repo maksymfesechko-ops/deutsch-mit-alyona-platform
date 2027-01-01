@@ -155,8 +155,8 @@ return [
         ['type' => 'text', 'title' => 'Między lekcjami', 'html' => '<p>Na koncie są zwroty i dialog z lekcji, test do samodzielnego sprawdzenia i zadanie domowe, na które odpowiada Alona. Słówek uczysz się w „Orzeszkach”: wybierasz der, die lub das, a orzech pęka.</p><p>Zajmuje to 30–40 minut po każdej lekcji.</p>'],
     ],
     'about' => [
-        ['type' => 'teacher', 'title' => '{teacher}, nauczycielka', 'html' => '<p>Alona prowadzi wszystkie lekcje szkoły: pokazowe, w grupie i omówienie zadań domowych. Sprawdza też każdą lekcję, zanim trafi do kursu.</p><p>Objaśnia po rosyjsku i dba o to, żeby na lekcji najwięcej mówili uczniowie.</p>'],
-        ['type' => 'ideas', 'tone' => 'mist', 'title' => 'Jak pracujemy', 'items' => [['Uczciwie mówimy o poziomie', 'Po lekcji pokazowej wiesz, co już wychodzi i czy grupa pasuje.'], ['Mała grupa', 'Do czterech osób, więc każdy ma czas mówić.'], ['Bez wielkich obietnic', 'Nie gwarantujemy egzaminu ani poziomu. Pokazujemy, czego udało się nauczyć.'], ['Twoje dane są chronione', 'Lekcji nie nagrywamy, a wideo działa na własnym serwerze szkoły.']]],
+        ['type' => 'teacher', 'title' => '{teacher}, nauczycielka', 'html' => '<p>Alona prowadzi wszystkie lekcje szkoły: pokazowe, w grupie i omówienie zadań domowych. Sprawdza też każdą lekcję, zanim trafi do kursu.</p><p>Na lekcji dba o to, żeby najwięcej mówili uczniowie.</p>'],
+        ['type' => 'ideas', 'tone' => 'mist', 'title' => 'Jak pracuje Alona', 'items' => [['Uczciwie mówimy o poziomie', 'Po lekcji pokazowej wiesz, co już wychodzi i czy grupa pasuje.'], ['Mała grupa', 'Do czterech osób, więc każdy ma czas mówić.'], ['Bez wielkich obietnic', 'Nie gwarantujemy egzaminu ani poziomu. Pokazujemy, czego udało się nauczyć.'], ['Twoje dane są chronione', 'Lekcji nie nagrywamy, a wideo działa na własnym serwerze szkoły.']]],
         ['type' => 'text', 'title' => 'Kto za tym stoi', 'html' => '<p>Deutsch mit Alyona założyli {teacher} i {cofounder}. Alona odpowiada za nauczanie, Maksym za platformę i organizację.</p><p>Między lekcjami na koncie podpowiada wiewiórka Nika.</p>'],
     ],
     'saturday' => [
@@ -169,7 +169,7 @@ return [
         ['type' => 'text', 'tone' => 'mist', 'title' => 'Płatność i rezygnacja', 'html' => '<p>Płatności na stronie jeszcze nie ma. Sposób płatności oraz zasady zmiany terminu i rezygnacji dostaniesz na piśmie, zanim cokolwiek zapłacisz.</p>'],
     ],
     'faq' => [['type' => 'head', 'title' => 'Pytania i odpowiedzi', 'text' => 'Nie ma Twojego pytania? Napisz do nas.'], ['type' => 'faq']],
-    'contacts' => [['type' => 'contacts', 'title' => 'Napisz do nas', 'text' => 'Napisz krótko, jaki masz poziom i gdzie najbardziej potrzebujesz niemieckiego. Odpowiada Alona.', 'items' => [['WhatsApp', '{phone}', '{phonelink}'], ['E-mail', '{email}', 'mailto:{email}'], ['Gdzie jesteśmy', 'Hamburg, lekcje online', '']]]],
+    'contacts' => [['type' => 'contacts', 'title' => 'Napisz do Alony', 'text' => 'Napisz krótko, jaki masz poziom i gdzie najbardziej potrzebujesz niemieckiego. Odpowiada Alona.', 'items' => [['WhatsApp', '{phone}', '{phonelink}'], ['E-mail', '{email}', 'mailto:{email}'], ['Gdzie jesteśmy', 'Hamburg, lekcje online', '']]]],
     'trial' => ['title' => 'Lekcja pokazowa', 'text' => '30 minut w grupie do czterech osób: próbujesz lekcji i klasy wideo. Napisz kilka słów o sobie, a zaproponujemy termin.', 'text_closed' => 'To test formularza. Podaj zmyślone imię i kontakt: prawdziwych zgłoszeń jeszcze nie przyjmujemy.',
         'name' => 'Jak się do Ciebie zwracać?', 'contact' => 'Telefon, WhatsApp lub e-mail', 'contact_hint' => 'Napiszemy tam, gdzie Ci wygodnie.', 'level' => 'Twój niemiecki teraz', 'goal' => 'Po co Ci niemiecki?', 'goal_hint' => 'Nieobowiązkowe. Pomoże dobrać lekcje.',
         'levels' => ['zero' => 'Zaczynam od zera', 'a1' => 'Znam podstawy, mówię z trudem', 'a2' => 'Radzę sobie w codziennych sprawach', 'unsure' => 'Nie wiem'],
