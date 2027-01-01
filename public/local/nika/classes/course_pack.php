@@ -118,6 +118,7 @@ class course_pack {
             course_update_section($this->course, $section, ['visible' => 0]);
         }
         rebuild_course_cache($this->course->id, true);
+        cards::add($this->course->id);
         return $this->course;
     }
 
@@ -223,7 +224,7 @@ class course_pack {
                 'itemid' => 0,
             ],
         ]);
-        $this->quiz($section->section, "{$lesson->id}_hoeren", ['Слушаем на уроке', 'Слухаємо на уроці'], [
+        $this->quiz($section->section, "{$lesson->id}_hoeren", cards::LISTENING, [
             // Help with the words before listening. The text of the recording is for the teacher only.
             'introduction' => is_file("$this->dir/ru/{$lesson->id}_hoeren.html") ? $this->text("{$lesson->id}_hoeren.html") : '',
         ]);

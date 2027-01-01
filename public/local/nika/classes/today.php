@@ -79,7 +79,7 @@ class today {
     }
 
     /**
-     * What waits for a student: checked homework, the next step in the course, words, a message to the teacher.
+     * What waits for a student: checked homework, the next step in the course, words, cards, a message to the teacher.
      *
      * @param int $courseid
      * @param \context_course $context
@@ -144,6 +144,9 @@ class today {
             $url = new \core\url('/local/nika/trainer.php', ['deck' => array_key_first($due)]);
             $items[] = self::item('words', get_string('today_wordcount', 'local_nika', array_sum(array_column($due, 'words'))), $url);
         }
+        if ($cards = cards::waiting($courseid, (int) $USER->id)) {
+            $items[] = self::item('cards', get_string('today_cardcount', 'local_nika', $cards), new \core\url('/local/nika/cards.php'));
+        }
 
         $items[] = self::item('course', get_string('today_coursetext', 'local_nika'), new \core\url('/course/view.php', ['id' => $courseid]));
 
@@ -193,6 +196,13 @@ class today {
         );
         if ($drafts) {
             $items[] = self::item('materials', (string) $drafts, new \core\url('/local/nika/materials.php'));
+        }
+        $reports = $DB->count_records_sql(
+            'SELECT COUNT(*) FROM {block_spacedeck_flags} f JOIN {block_spacedeck_cards} c ON c.id = f.cardid WHERE c.courseid = ? AND f.resolved = 0',
+            [$courseid],
+        );
+        if ($reports) {
+            $items[] = self::item('cardreports', (string) $reports, new \core\url('/blocks/spacedeck/manage_deck.php', ['courseid' => $courseid, 'tab' => 'reports']));
         }
         $modinfo = get_fast_modinfo($courseid);
         $names = \core_user\fields::for_name()->get_sql('u', true);
