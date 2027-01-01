@@ -1,0 +1,23 @@
+{{!
+    @template local_nika/cards
+
+    Cards from the student's own mistakes. The player belongs to the block SpaceDeck.
+
+    Example context (json):
+    {"hascards": true, "rootid": "nk-cards", "player": {"courseid": 2, "limit": 100, "keyboard": false, "showcourse": false, "idprefix": "nk"}, "backurl": "#"}
+}}
+{{#hascards}}
+<p>{{#str}} cards_intro, local_nika {{/str}}</p>
+<div class="nk-cards" id="{{rootid}}">
+    <button type="button" data-action="start-inline" hidden></button>
+    <div data-region="inline-player" hidden>{{#player}}{{> block_spacedeck/player }}{{/player}}</div>
+</div>
+{{#js}}
+    require(['block_spacedeck/deck_player'], function(player) {
+        player.init('{{rootid}}');
+        document.querySelector('#{{rootid}} [data-action="start-inline"]').click();
+    });
+{{/js}}
+{{/hascards}}
+{{^hascards}}<p>{{#str}} cards_empty, local_nika {{/str}}</p>{{/hascards}}
+<p><a href="{{{backurl}}}">{{#str}} progress_mistakes, local_nika {{/str}}</a></p>

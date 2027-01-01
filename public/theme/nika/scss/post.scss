@@ -323,6 +323,13 @@ details { > summary { cursor: pointer; font-weight: 600; color: $nk-blue; min-he
 @media (max-width: 760px) { #region-main .nk-table { thead { position: absolute; clip-path: inset(50%); height: 1px; overflow: hidden; } tr, th, td { display: block; border: 0; padding: .2rem 0; } tr { border-top: 1px solid $nk-line; padding: .75rem 0; }
     td { display: flex; justify-content: space-between; gap: 1rem; text-align: right; &:empty { display: none; } &::before { content: attr(data-name); color: $nk-muted; text-align: left; } } } }
 .nk-mistake { border-left: 0; padding: .9rem 0; border-top: 1px solid $nk-line; max-width: 46rem; p { margin: 0 0 .25rem; } .was { color: $nk-red; } .right { color: #205c25; font-weight: 500; } a { display: inline-block; padding: .4rem 0; } }
+.nk-cards {
+    max-width: 46rem; margin-bottom: 1.5rem;
+    .block-spacedeck-face { padding: 1.25rem; font-size: 1.125rem; > :last-child { margin-bottom: 0; } ul { margin: .75rem 0 0; padding-left: 1.25rem; } }
+    .block-spacedeck-rightanswer { font-size: 1.25rem; font-weight: 600; color: $nk-navy; margin-bottom: .75rem; ul { margin: 0; font-size: 1.125rem; font-weight: 500; } }
+    .block-spacedeck-feedback p { margin: 0 0 .25rem; }
+    @media (min-width: 768px) { .block-spacedeck-ratings { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+}
 .nk-advice { display: flex; align-items: center; gap: 1rem; background: $nk-sky; border-radius: .875rem; padding: .75rem 1.25rem; max-width: 46rem; img { flex: none; object-fit: contain; } }
 .nk-bars { list-style: none; margin: 0; padding: 0; max-width: 40rem; li { display: grid; grid-template-columns: minmax(8rem, 14rem) 1fr 2rem; align-items: center; gap: 1rem; padding: .35rem 0; } i { height: .75rem; border-radius: .4rem; background: $nk-blue; } b { text-align: right; } }
 .nk-text { max-width: 46rem; }
