@@ -115,6 +115,18 @@ body.pagelayout-login .login-input-wrapper .input-group { flex-wrap: nowrap; #pa
     }
     .tr-done img { width: 12.5rem; height: auto; margin-bottom: 1rem; }
 }
+// Reading aloud.
+.nika-reading {
+    .rd-translation { margin: .5rem 0 0; }
+    .rd-word { border: 0; background: none; padding: .1rem .2rem; font: inherit; color: $nk-navy; border-bottom: 4px solid $nk-green;
+        &.is-fair { border-bottom-style: dashed; border-color: $nk-orange; }
+        &.is-again, &.is-missed { border-color: $nk-red; color: $nk-red; }
+        &.is-missed { border-bottom-style: dotted; }
+    }
+    .rd-result { ul { list-style: none; margin: 0; padding: 0; text-align: start; } li { margin-top: .5rem; } p { margin: 0; } }
+    .tr-btn.is-recording { background: $nk-red; border-color: $nk-red; }
+    .rd-note { margin: 1rem 0 0; font-size: .9rem; }
+}
 @keyframes nika-shake { 25% { transform: rotate(-9deg); } 50% { transform: rotate(8deg); } 75% { transform: rotate(-5deg); } }
 @media (prefers-reduced-motion: reduce) {
     .nika-nut *, .tr-word { transition: none !important; animation: none !important; }

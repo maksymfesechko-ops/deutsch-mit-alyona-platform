@@ -47,6 +47,14 @@ if ($video !== '') {
         $problems[] = 'the video server does not answer';
     }
 }
+$pronunciation = (string) get_config('local_nika', 'pronunciationurl');
+if ($pronunciation !== '') {
+    $curl = new curl(['ignoresecurity' => true]);
+    $curl->get(rtrim($pronunciation, '/') . '/health', [], ['CURLOPT_TIMEOUT' => 5]);
+    if (($curl->get_info()['http_code'] ?? 0) !== 200) {
+        $problems[] = 'the pronunciation check does not answer';
+    }
+}
 $total = disk_total_space($CFG->dataroot);
 if ($total && disk_free_space($CFG->dataroot) / $total < 0.1) {
     $problems[] = 'less than 10% of the disk is free';

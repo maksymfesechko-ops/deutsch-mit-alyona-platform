@@ -1,0 +1,49 @@
+{{!
+    @template local_nika/pronunciation
+
+    Read a sentence aloud: listen, record, see which words to repeat.
+
+    Example context (json):
+    {
+        "deckname": "Lesson 1", "severaldecks": false, "decks": [], "hassentences": true,
+        "sentences": "[]", "pageurl": "#", "coursesurl": "#"
+    }
+}}
+<div class="nika-trainer nika-reading" data-region="nika-reading" data-sentences="{{sentences}}">
+    <div class="tr-top">
+        {{#severaldecks}}
+        <form action="{{{pageurl}}}" method="get">
+            <label class="visually-hidden" for="nika-deck">{{#str}} deck, local_nika {{/str}}</label>
+            <select id="nika-deck" name="deck" class="form-select" onchange="this.form.submit()">
+                {{#decks}}<option value="{{id}}" {{#selected}}selected{{/selected}}>{{name}}</option>{{/decks}}
+            </select>
+        </form>
+        {{/severaldecks}}
+        {{^severaldecks}}<strong>{{deckname}}</strong>{{/severaldecks}}
+        <span data-region="count"></span>
+    </div>
+    {{#hassentences}}
+    <div class="tr-stage">
+        <div>
+            <p class="tr-prompt" lang="de" data-region="sentence"></p>
+            <p class="rd-translation" data-region="translation"></p>
+        </div>
+        <div class="rd-result" data-region="result" aria-live="polite">
+            <p data-region="message">{{#str}} pronunciation_start, local_nika {{/str}}</p>
+            <ul data-region="hints"></ul>
+        </div>
+        <div class="tr-actions">
+            <button type="button" class="tr-btn" data-action="listen">{{#str}} listen, local_nika {{/str}}</button>
+            <button type="button" class="tr-btn solid" data-action="record">{{#str}} pronunciation_record, local_nika {{/str}}</button>
+            <button type="button" class="tr-btn" data-action="next">{{#str}} pronunciation_next, local_nika {{/str}}</button>
+        </div>
+    </div>
+    {{/hassentences}}
+    {{^hassentences}}
+    <div class="tr-stage tr-done">
+        <p class="tr-prompt">{{#str}} pronunciation_empty, local_nika {{/str}}</p>
+        <a class="tr-btn solid" href="{{{coursesurl}}}">{{#str}} tocourses, local_nika {{/str}}</a>
+    </div>
+    {{/hassentences}}
+    <p class="rd-note">{{#str}} pronunciation_note, local_nika {{/str}}</p>
+</div>

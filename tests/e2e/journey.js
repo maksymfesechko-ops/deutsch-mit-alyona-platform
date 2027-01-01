@@ -254,6 +254,16 @@ const U = process.env.SITE || 'http://localhost:8080',
         assert(await done.count());
         return n + ' нажатий';
     });
+    await step('15а чтение вслух: запись проверена, слово с ошибкой красное, есть подсказка', async () => {
+        await g.goto('/local/nika/pronunciation.php', {waitUntil: 'networkidle'});
+        await g.click('[data-action=record]');
+        await g.waitForSelector('[data-action=record].is-recording');
+        await g.waitForTimeout(2000);
+        await g.click('[data-action=record]');
+        await g.waitForSelector('.rd-word');
+        assert.equal(await g.locator('.rd-word.is-again').count(), 1);
+        assert.match(await g.innerText('[data-region=hints]'), /хитрый/);
+    });
     await step('16 преподаватель отмечает прошедший урок', async () => {
         await a.goto('/local/nika/students.php');
         const l = a.locator('.nk-todo a').first();

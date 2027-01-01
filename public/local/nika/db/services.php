@@ -31,6 +31,15 @@ $functions = [
         'ajax' => true,
         'loginrequired' => true,
     ],
+    'local_nika_check_reading' => [
+        'classname' => \local_nika\external\check_reading::class,
+        'description' => 'Which words of a sentence read aloud to repeat. Stores neither the voice nor the result.',
+        'type' => 'read',
+        'ajax' => true,
+        'loginrequired' => true,
+        // Other pages of the learner do not wait for the check.
+        'readonlysession' => true,
+    ],
     'local_nika_get_pass' => [
         'classname' => \local_nika\external\get_pass::class,
         'description' => 'A pass for the live classroom, made at the moment somebody enters.',
