@@ -15,6 +15,7 @@
 
 require(__DIR__ . '/../../config.php');
 
+use local_nika\audio;
 use local_nika\trainer;
 
 require_login(null, false);
@@ -43,6 +44,7 @@ $cards = array_map(fn($word) => [
     'translation' => format_string($word->translation),
     'example' => $word->example,
     'exampletranslation' => format_string($word->exampletranslation),
+    'sound' => audio::url(audio::word($word->article, $word->word)),
 ], $words);
 
 $PAGE->requires->js_call_amd('local_nika/trainer', 'init');

@@ -33,13 +33,13 @@ copy_plugins() {
         cp -r "$here/../public/$plugin" "$CODE/public/$plugin"
     done
     # Тексты уроков лежат вне папки, которую видит веб-сервер.
-    # content есть только у самой школы, в открытом репозитории вместо него sample с учебным примером.
-    for folder in content sample; do
+    # content и звук audio есть только у самой школы, в открытом репозитории вместо них sample с учебным примером.
+    for folder in content sample audio; do
         rm -rf "${CODE:?}/$folder"
         mkdir "$CODE/$folder"
         [ ! -d "$here/../$folder" ] || cp -r "$here/../$folder/." "$CODE/$folder"
     done
-    local ours=("$CODE/public/theme/nika" "$CODE/public/local/nika" "$CODE/public/mod/assign/feedback/nika" "$CODE/content" "$CODE/sample")
+    local ours=("$CODE/public/theme/nika" "$CODE/public/local/nika" "$CODE/public/mod/assign/feedback/nika" "$CODE/content" "$CODE/sample" "$CODE/audio")
     chown -R root:root "${ours[@]}"
     chmod -R u=rwX,go=rX "${ours[@]}"
     install -m 700 "$here/school-backup" "$here/school-restore" /usr/local/sbin/

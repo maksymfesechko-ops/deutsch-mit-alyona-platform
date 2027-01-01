@@ -198,7 +198,7 @@ class course_pack {
         }
 
         $view = ['completion' => COMPLETION_TRACKING_AUTOMATIC, 'completionview' => 1];
-        $text = $this->text("$lesson->id.html");
+        $text = $this->text("$lesson->id.html", '', "{$lesson->id}_dialog");
         $this->module('page', $section->section, $view + [
             'name' => self::both('Ситуация, фразы и диалог', 'Ситуація, фрази та діалог'),
             'page' => ['text' => $text, 'format' => FORMAT_HTML, 'itemid' => 0],
@@ -225,7 +225,8 @@ class course_pack {
         ]);
         $this->quiz($section->section, "{$lesson->id}_hoeren", ['Слушаем на уроке', 'Слухаємо на уроці'], [
             // Help with the words before listening. The text of the recording is for the teacher only.
-            'introduction' => is_file("$this->dir/ru/{$lesson->id}_hoeren.html") ? $this->text("{$lesson->id}_hoeren.html") : '',
+            'introduction' => is_file("$this->dir/ru/{$lesson->id}_hoeren.html") ?
+                $this->text("{$lesson->id}_hoeren.html", '', "{$lesson->id}_hoeren") : $this->text([], '', "{$lesson->id}_hoeren"),
         ]);
         $this->homework($section->section, self::both('Домашнее задание', 'Домашнє завдання'), $this->text("{$lesson->id}_homework.html"));
     }
@@ -238,7 +239,7 @@ class course_pack {
      */
     private function finals(int $section, string $form): void {
         $code = "final$form";
-        $this->exam($section, "{$code}_hoeren", ['Слушание', 'Слухання']);
+        $this->exam($section, "{$code}_hoeren", ['Слушание', 'Слухання'], 0, $this->text([], '', "{$code}_hoeren"));
         $this->exam($section, "{$code}_lesen", ['Чтение', 'Читання'], 0, $this->text("{$code}_lesen.html", 'pruefung/'));
         $this->exam($section, "{$code}_sprache", ['Слова и грамматика', 'Слова та граматика']);
         $this->homework($section, self::both('Письмо', 'Письмо'), $this->text("{$code}_schreiben.html", 'pruefung/'));
@@ -378,11 +379,18 @@ class course_pack {
      *
      * @param string|string[] $names
      * @param string $folder
-     * @return string
+     * @param string $audio name of a sound: it stands above the dialogue, or below the text when there is no dialogue
+     * @return string empty when there is neither text nor sound
      */
-    private function text(string|array $names, string $folder = ''): string {
-        $read = fn(string $lang) => implode("\n", array_map(fn($name) => $this->file("$folder$lang/$name", true), (array) $names));
-        return self::both($read('ru'), $read('uk'));
+    private function text(string|array $names, string $folder = '', string $audio = ''): string {
+        $read = function (string $lang) use ($names, $folder, $audio): string {
+            $text = implode("\n", array_map(fn($name) => $this->file("$folder$lang/$name", true), (array) $names));
+            $player = $audio === '' ? '' : audio::player(basename($this->dir) . "/$audio.mp3", $lang);
+            $dialog = strpos($text, '<ul class="dma-dialog"');
+            return $dialog === false ? $text . $player : substr_replace($text, $player, $dialog, 0);
+        };
+        [$ru, $uk] = [$read('ru'), $read('uk')];
+        return $ru . $uk === '' ? '' : self::both($ru, $uk);
     }
 
     /**
