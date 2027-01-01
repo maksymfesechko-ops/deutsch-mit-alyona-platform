@@ -42,6 +42,7 @@ class today {
         $next = $lessons ? reset($lessons) : null;
         return [
             'hello' => get_string('today_hello', 'local_nika', $USER->firstname),
+            'photo' => photo::of($next ? material::lesson_names($courseid)[$next->number] ?? '' : '', $next->number ?? 0),
             'next' => $next ? [
                 'when' => schedule::when((int) $next->timestart),
                 'name' => $next->number . '. ' . (material::lesson_names($courseid)[$next->number] ?? ''),
@@ -306,7 +307,8 @@ class today {
      * @return array
      */
     private static function item(string $kind, string $text, \core\url $url): array {
-        return ['label' => get_string("today_$kind", 'local_nika'), 'text' => $text, 'url' => $url->out(false)];
+        return ['key' => $kind,
+            'label' => get_string("today_$kind", 'local_nika'), 'text' => $text, 'url' => $url->out(false)];
     }
 
     /**

@@ -74,6 +74,10 @@ echo $OUTPUT->render_from_template('local_nika/trial', [
     'privacyurl' => site::url('datenschutz')->out(false),
     'problem' => $errors['session'] ?? ($errors ? $texts['error'] : null),
     'values' => $values,
+    'goals' => array_map(
+        fn($name) => ['name' => $name, 'selected' => $name === $values['goal']],
+        array_unique(array_filter([$values['goal'], ...array_column(site::goals()['items'], 'name')])),
+    ),
     'errors' => $errors,
     'levels' => array_map(fn($key, $name) => [
         'key' => $key,

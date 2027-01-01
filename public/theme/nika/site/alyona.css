@@ -1,0 +1,71 @@
+/* The look of the brand: white paper, real photographs, plain type, thin lines. Loaded after site.css.
+   Directions are logical (start, end), so that a language written from right to left needs no styles of its own. */
+:root { --nk-line: #dcdcdc; --nk-ink: #1b1b1b; --nk-muted: #5a5a5a; --nk-mist: #f5f5f3; --nk-sand: #f5f5f3; --nk-sky: #eef0f6; --nk-radius: .25rem; --nk-radius-s: .25rem; --nk-shadow: none; --nk-wide: 78rem; --nk-section: clamp(2.75rem, 1.8rem + 3.4vw, 5rem); --nk-head: 4.25rem; }
+h1, h2, h3, .de, .route b, .talk header b, .steps .says { color: var(--nk-ink); }
+h1, h2, h3 { font-weight: 600; letter-spacing: -.022em; }
+h1 { font-size: clamp(2.375rem, 1.5rem + 3.6vw, 4.5rem); line-height: 1.06; }
+h2 { font-size: clamp(1.625rem, 1.3rem + 1.3vw, 2.25rem); line-height: 1.18; }
+.lead { color: var(--nk-ink); font-size: clamp(1.0625rem, 1rem + .3vw, 1.25rem); line-height: 1.5; }
+a, .more, .link { color: var(--nk-ink); font-weight: inherit; text-decoration: underline; text-underline-offset: .25em; text-decoration-thickness: 1px; }
+a:hover, .more:hover { color: var(--nk-navy); }
+.btn { min-height: 3.25rem; padding-inline: 1.5rem; background: var(--nk-navy); color: #fff; font-weight: 500; text-decoration: none; } .btn:hover { background: #151a5e; color: #fff; }
+.btn-line { background: none; border-color: var(--nk-ink); color: var(--nk-ink); } .btn-line:hover { background: var(--nk-ink); color: #fff; }
+.status { color: var(--nk-muted); font-weight: 400; } .status::before { display: none; }
+.band-mist, .band-sand, .page-head { background: none; }
+.band + .band > .wrap::before { content: ""; display: block; grid-column: 1 / -1; border-top: 1px solid var(--nk-line); margin-bottom: calc(var(--nk-section) - 1rem); }
+.band + .band { padding-top: 0; }
+
+.head { border: 0; } .head .wrap { max-width: none; } .head .nav a, .head .login { color: var(--nk-ink); font-weight: 400; } .head .nav a { padding-inline: .7rem; white-space: nowrap; } .head .nav a:hover, .head .login:hover, .menu summary:hover { background: none; text-decoration: underline; } .head .nav a[aria-current] { color: var(--nk-ink); font-weight: 400; text-decoration: underline; text-underline-offset: .4em; }
+.menu-pop a { text-decoration: none; } .menu-lang .menu-pop { max-height: 75dvh; overflow: auto; } .menu-pop a[aria-current] { color: var(--nk-ink); }
+.burger .menu-pop .btn { color: #fff; } .burger i, .burger i::after { border-color: var(--nk-ink); }
+
+/* First screen: Alyona. Without her photo the city stands here. */
+.first-screen .wrap { display: grid; gap: 1.25rem 2rem; align-items: center; padding-block: .5rem clamp(2rem, 4vw, 3rem); }
+.first-screen h1 span { display: block; } .first-screen .lead { max-width: 29em; margin-top: 1.5rem; } .first-screen .act { margin-top: 2rem; gap: .75rem 1.75rem; } .first-screen .act-note { max-width: 29em; }
+.first-screen img { width: 100%; } .first-screen .city { aspect-ratio: 5 / 4; object-fit: cover; }
+@media (min-width: 60rem) { .first-screen .wrap { grid-template-columns: minmax(0, 1fr) minmax(0, 1.08fr); } .first-screen h1 { font-size: clamp(3.5rem, 5.1vw, 5rem); } }
+@media (max-width: 59.99rem) { .first-screen .photo { order: -1; max-width: 36rem; } .first-screen .city { aspect-ratio: 3 / 2; } .first-screen .lead { margin-top: 1rem; } .first-screen .act { margin-top: 1.5rem; } }
+
+/* Conversations of every week */
+.moments { display: grid; gap: 2rem 1.25rem; margin-top: 1.75rem; align-items: start; }
+.moments figure { margin: 0; } .moments img { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; }
+.moments figcaption { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: .125rem .875rem; align-items: center; margin-top: .875rem; line-height: 1.4; } .moments b { font-weight: 600; font-size: 1.125rem; } .moments span { grid-column: 2; color: var(--nk-muted); }
+.moments + .act-note { margin-top: 1.5rem; }
+@media (min-width: 48rem) { .moments { grid-template-columns: 3fr 4fr 5fr; } .moments figure:nth-child(1) img { aspect-ratio: 3 / 4; } .moments figure:nth-child(2) img { aspect-ratio: 1; } .moments figure:nth-child(3) img { aspect-ratio: 4 / 3; } }
+.play { display: grid; place-items: center; width: 2.75rem; height: 2.75rem; padding: 0; border: 1.5px solid currentColor; border-radius: 50%; background: none; color: var(--nk-ink); }
+.play::before { content: ""; width: .75rem; height: .875rem; margin-inline-start: .15rem; background: currentColor; clip-path: polygon(0 0, 100% 50%, 0 100%); } .play:hover { background: var(--nk-ink); color: #fff; }
+.play.is-playing { background: var(--nk-navy); border-color: var(--nk-navy); color: #fff; } .play.is-playing::before { margin: 0; clip-path: polygon(0 0, 35% 0, 35% 100%, 65% 100%, 65% 0, 100% 0, 100% 100%, 0 100%); }
+
+/* In the bakery: the photo and the talk */
+.shop { display: grid; gap: 1.5rem 3rem; align-items: center; } .shop > img { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; object-position: 50% 42%; }
+@media (min-width: 60rem) { .shop { grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr); } .shop > img { aspect-ratio: 4 / 5; max-height: 40rem; } }
+.talk { border-color: var(--nk-ink); border-radius: .25rem; } .talk-log li, .talk-log li.me { border-radius: .25rem; } .talk-log li { background: #f0f0ee; } .talk-log li.me { background: var(--nk-navy); } .chip { border-color: #8a8a8a; }
+
+.her-text h2 + p { margin-top: 1rem; } .her-text p + p { margin-top: .875rem; } .her-text .more { margin-top: .75rem; } .her .wrap { display: grid; gap: 2.5rem clamp(2rem, 6vw, 6rem); align-items: start; }
+.offer { padding: 0; border: 0; } .offer h2 { font-size: clamp(1.5rem, 1.3rem + .8vw, 1.875rem); margin-top: 0; } .offer .status { margin-bottom: .25rem; }
+@media (min-width: 60rem) { .her .wrap { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); } }
+.tour-tabs { background: none; gap: 1.5rem; padding: 0; border-bottom: 1px solid var(--nk-line); max-width: none !important; border-radius: 0; } .tour-tabs button { flex: none; padding: .5rem 0; font-size: 1.0625rem; font-weight: 400; color: var(--nk-muted); border-radius: 0; } .tour-tabs button[aria-selected="true"] { background: none; box-shadow: inset 0 -2px 0 var(--nk-ink); color: var(--nk-ink); font-weight: 600; }
+.steps li { padding-inline: 2.75rem 0; } .steps li::before { left: auto; inset-inline-start: 0; width: auto; height: auto; border: 0; background: none; color: var(--nk-muted); font-weight: 400; font-size: 1.25rem; line-height: 1.6; } .steps li:not(:last-child)::after { display: none; } .steps .says { font-weight: 400; color: var(--nk-muted); }
+.route:not(.route-long) li, .route:not(.route-long) .is-now { border-top: 1px solid var(--nk-line); } .route .is-now span { color: var(--nk-ink); } .route:not(.route-long) .is-now { border-top: 2px solid var(--nk-ink); } .route b { font-weight: 600; }
+.faq summary, .classes summary h3 { color: var(--nk-ink); font-weight: 500; } .faq summary::after, .classes summary::after { border-color: var(--nk-ink); border-width: 0 1.5px 1.5px 0; } .classes summary::before { color: var(--nk-muted); font-weight: 400; } .marks li::before { border-color: var(--nk-ink); border-width: 0 0 1.5px 1.5px; } .marks.no li::before { border-width: 0 0 1.5px; }
+.final { background: none; } .final .face { display: none; }
+
+/* Inner pages */
+.page-head { padding-block: clamp(1.5rem, 4vw, 3.5rem) 0; } .page-head + .band { padding-top: clamp(2.25rem, 4vw, 4rem); } .page-head + .band > .wrap::before { display: none; } .page-head h1 { font-size: clamp(2.25rem, 1.5rem + 3vw, 4rem); max-width: 15em; } .page-head .lead { max-width: 36em; }
+.page-photo { width: 100%; height: clamp(15rem, 34vw, 29rem); object-fit: cover; margin-top: 1rem; }
+.about { display: grid; gap: 2rem clamp(2rem, 6vw, 5rem); align-items: start; } .about h1 { margin-bottom: 1.25rem; } .about .teacher-photo, .about .city { width: 100%; margin: 0; mix-blend-mode: normal; } .about .city { aspect-ratio: 4 / 5; object-fit: cover; } .about:has(.people) .city { display: none; }
+@media (min-width: 60rem) { .about { grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr); } } @media (max-width: 59.99rem) { .about .city { aspect-ratio: 3 / 2; } }
+.ideas > div { border-top: 1px solid var(--nk-line); padding-top: 1rem; }
+.question { border-width: 1px 0 0; border-radius: 0; padding-inline: 0; } .note { border: 0; border-inline-start: 2px solid var(--nk-ink); background: none; border-radius: 0; padding-block: .25rem; } .note-bad { border-color: var(--nk-red); } .note-ok { border-color: var(--nk-green); }
+
+.foot { background: none; color: var(--nk-ink); border-top: 1px solid var(--nk-line); } .foot a, .foot h2, .foot p, .foot .link { color: var(--nk-ink) !important; } .foot h2 { font-weight: 600; } .foot-note, .foot-note p { color: var(--nk-muted) !important; border-color: var(--nk-line) !important; } .foot li a { text-decoration: none; } .foot li a:hover { text-decoration: underline; }
+
+/* Why people learn German */
+.goal-list { border-bottom: 1px solid var(--nk-line); } .goal-list li { border-top: 1px solid var(--nk-line); }
+.goal-list a { display: grid; gap: .1rem 1.5rem; padding-block: .95rem; text-decoration: none; } .goal-list b { font-weight: 600; font-size: 1.125rem; } .goal-list a:hover b { text-decoration: underline; text-underline-offset: .25em; } .goal-list small { color: var(--nk-muted); font-size: .9375rem; }
+@media (min-width: 48rem) { .goal-list a { grid-template-columns: minmax(0, 1fr) minmax(0, 1.5fr) 8.5rem; align-items: baseline; } .goal-list small { text-align: end; } }
+.goals { display: grid; gap: var(--nk-section); } .goals article { display: grid; gap: 1.5rem clamp(2rem, 6vw, 5rem); align-items: start; scroll-margin-top: 6rem; } .goals img { width: 100%; aspect-ratio: 3 / 2; object-fit: cover; }
+.goals .lead { margin-top: .5rem; } .goals dl { margin: 1.25rem 0 1.5rem; } .goals dl div { display: grid; gap: .1rem 1.5rem; padding-block: .625rem; border-top: 1px solid var(--nk-line); } .goals dt { color: var(--nk-muted); } .goals dd { margin: 0; }
+@media (min-width: 60rem) { .goals article { grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr); } .goals dl div { grid-template-columns: 8.5rem minmax(0, 1fr); } }
+.route-long li { grid-template-columns: 4.5rem 9rem minmax(0, 1fr); } @media (max-width: 47.99rem) { .route-long li { grid-template-columns: 4.5rem minmax(0, 1fr); } .route-long p { grid-column: 1 / -1; } }
+@media (max-width: 23rem) { h1, .page-head h1 { font-size: 1.8125rem; } } h1, h2 { overflow-wrap: break-word; }

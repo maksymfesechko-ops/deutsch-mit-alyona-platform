@@ -6,7 +6,7 @@ const P = [
     '/?redirect=0',
     '/local/nika/diagnose.php?x=1',
     '/local/nika/trial.php?x=1',
-    ...['courses', 'program', 'method', 'about', 'saturday', 'prices', 'faq', 'contacts', 'impressum', 'datenschutz'].map(
+    ...['goals', 'courses', 'program', 'method', 'about', 'saturday', 'prices', 'faq', 'contacts', 'impressum', 'datenschutz'].map(
         (p) => '/local/nika/page.php?p=' + p,
     ),
 ];
