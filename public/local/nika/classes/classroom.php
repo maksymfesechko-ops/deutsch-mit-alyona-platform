@@ -201,14 +201,17 @@ class classroom {
     /**
      * Print the whole live lesson page.
      *
-     * @param array $lesson title, backurl and room; optional teacher, courseid, groupid, studentid, next, rooms, and visit: the key of a trial lesson
+     * @param array $lesson title, backurl and room; optional teacher, courseid, groupid, studentid, next, rooms, desk: data of the teacher's desk, and visit: the key of a trial lesson
      */
     public static function show(array $lesson): void {
         global $CFG, $OUTPUT, $PAGE;
-        $lesson += ['teacher' => false, 'courseid' => 0, 'groupid' => 0, 'studentid' => 0, 'next' => '', 'rooms' => [], 'visit' => ''];
+        $lesson += ['teacher' => false, 'courseid' => 0, 'groupid' => 0, 'studentid' => 0, 'next' => '', 'rooms' => [], 'visit' => '', 'desk' => null];
         $ready = self::is_ready();
         if ($ready) {
             $PAGE->requires->js_call_amd('local_nika/classroom', 'init');
+            if ($lesson['desk']) {
+                $PAGE->requires->js_call_amd('local_nika/desk', 'init');
+            }
         }
         $strings = [];
         foreach (self::STRINGS as $key) {
@@ -219,6 +222,7 @@ class classroom {
         echo $OUTPUT->render_from_template('local_nika/classroom', [
             'ready' => $ready,
             'teacher' => $lesson['teacher'],
+            'desk' => $lesson['desk'],
             'courseurl' => $lesson['backurl']->out(false),
             'brandurl' => "$CFG->wwwroot/theme/nika/site/img/brand.svg",
             'face' => $lesson['teacher'] ? null : teacher::face(),

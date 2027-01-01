@@ -114,7 +114,7 @@ class schedule {
             throw new moodle_exception('money_reason', 'local_nika');
         }
         self::check((int) $lesson->teacherid, $time, $force, $id);
-        $DB->update_record('local_nika_lesson', (object) ['id' => $id, 'timestart' => $time, 'timereminded' => 0]);
+        $DB->update_record('local_nika_lesson', (object) ['id' => $id, 'timestart' => $time, 'timereminded' => 0, 'timebegun' => 0, 'step' => 0]);
         audit::log('lesson', $id, output_page::time((int) $lesson->timestart), output_page::time($time), $reason);
         $lesson->timestart = $time;
         self::tell($lesson, 'moved');

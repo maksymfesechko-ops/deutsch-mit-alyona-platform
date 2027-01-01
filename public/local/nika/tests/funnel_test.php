@@ -97,6 +97,7 @@ final class funnel_test extends \advanced_testcase {
         $this->assertFalse(offer::is_approved(), 'A new price waits for a new confirmation');
         $this->assertEquals(135, economy::params()['price_new']);
         $this->assertEquals(12900, orders::get($order->id)->amount, 'An order keeps its price');
+        admission::decide((int) $this->course->id, (int) $student->id, 'yes', '');
         $this->assertEquals(13900, orders::place($this->groupid, ['userid' => $student->id], ['previousid' => $order->id])->amount);
         $this->assertSame('product_wrong', $this->refusal(fn() => product::save(product::START, ['price' => -1])));
         $this->assertSame('product_wrong', $this->refusal(fn() => product::save(product::START, ['startdate' => '2027-02-31'])));
@@ -188,6 +189,7 @@ final class funnel_test extends \advanced_testcase {
         $this->assertSame('finished', orders::get($order->id)->status);
         $facts = plan::facts();
         $this->assertEquals([12900, 1, 0, 1], [$facts['income'], $facts['finished'], $facts['retention'], $facts['cycles']]);
+        admission::decide((int) $this->course->id, (int) $student->id, 'repeat', 'Numbers');
         orders::place($this->groupid, ['userid' => $student->id], ['previousid' => $order->id]);
         $this->assertFalse(renewal::is_asked(orders::get($order->id)));
         $this->assertEquals(1, plan::facts()['retention']);

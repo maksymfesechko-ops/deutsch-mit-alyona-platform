@@ -77,6 +77,8 @@
         <FIELD NAME="status" TYPE="char" LENGTH="20" NOTNULL="true" DEFAULT="planned" SEQUENCE="false" COMMENT="planned, delivered, teacheroff, failure or moved"/>
         <FIELD NAME="note" TYPE="text" NOTNULL="false" SEQUENCE="false" COMMENT="Notes of the teacher"/>
         <FIELD NAME="timereminded" TYPE="int" LENGTH="10" NOTNULL="true" DEFAULT="0" SEQUENCE="false"/>
+        <FIELD NAME="timebegun" TYPE="int" LENGTH="10" NOTNULL="true" DEFAULT="0" SEQUENCE="false" COMMENT="When the teacher started the plan, 0 before"/>
+        <FIELD NAME="step" TYPE="int" LENGTH="3" NOTNULL="true" DEFAULT="0" SEQUENCE="false" COMMENT="Step of the plan, 1 is the first"/>
       </FIELDS>
       <KEYS>
         <KEY NAME="primary" TYPE="primary" FIELDS="id"/>
@@ -346,6 +348,34 @@
         <INDEX NAME="userid-timecreated" UNIQUE="false" FIELDS="userid, timecreated"/>
         <INDEX NAME="timecreated" UNIQUE="false" FIELDS="timecreated"/>
       </INDEXES>
+    </TABLE>
+    <TABLE NAME="local_nika_mark" COMMENT="What the teacher noted about a student in a live lesson">
+      <FIELDS>
+        <FIELD NAME="id" TYPE="int" LENGTH="10" NOTNULL="true" SEQUENCE="true"/>
+        <FIELD NAME="lessonid" TYPE="int" LENGTH="10" NOTNULL="true" SEQUENCE="false"/>
+        <FIELD NAME="userid" TYPE="int" LENGTH="10" NOTNULL="true" SEQUENCE="false"/>
+        <FIELD NAME="points" TYPE="char" LENGTH="10" NOTNULL="true" SEQUENCE="false" COMMENT="One character a criterion: 2 alone, 1 with help, 0 not yet, - not looked at"/>
+        <FIELD NAME="note" TYPE="text" NOTNULL="false" SEQUENCE="false" COMMENT="For the teacher only"/>
+        <FIELD NAME="nextstep" TYPE="char" LENGTH="255" NOTNULL="true" SEQUENCE="false" COMMENT="What to do next, the student reads it"/>
+        <FIELD NAME="present" TYPE="int" LENGTH="1" NOTNULL="true" DEFAULT="0" SEQUENCE="false" COMMENT="Was in the room while the lesson went on"/>
+        <FIELD NAME="usermodified" TYPE="int" LENGTH="10" NOTNULL="true" SEQUENCE="false"/>
+        <FIELD NAME="timemodified" TYPE="int" LENGTH="10" NOTNULL="true" SEQUENCE="false"/>
+      </FIELDS>
+      <KEYS><KEY NAME="primary" TYPE="primary" FIELDS="id"/></KEYS>
+      <INDEXES><INDEX NAME="lessonuser" UNIQUE="true" FIELDS="lessonid, userid"/><INDEX NAME="userid" UNIQUE="false" FIELDS="userid"/></INDEXES>
+    </TABLE>
+    <TABLE NAME="local_nika_admission" COMMENT="Who goes on to the next module. Every decision is a new row, the last one counts">
+      <FIELDS>
+        <FIELD NAME="id" TYPE="int" LENGTH="10" NOTNULL="true" SEQUENCE="true"/>
+        <FIELD NAME="courseid" TYPE="int" LENGTH="10" NOTNULL="true" SEQUENCE="false"/>
+        <FIELD NAME="userid" TYPE="int" LENGTH="10" NOTNULL="true" SEQUENCE="false"/>
+        <FIELD NAME="decision" TYPE="char" LENGTH="10" NOTNULL="true" SEQUENCE="false" COMMENT="yes, repeat or no"/>
+        <FIELD NAME="word" TYPE="text" NOTNULL="false" SEQUENCE="false" COMMENT="What to repeat or why not yet, the student reads it"/>
+        <FIELD NAME="decidedby" TYPE="int" LENGTH="10" NOTNULL="true" SEQUENCE="false"/>
+        <FIELD NAME="timecreated" TYPE="int" LENGTH="10" NOTNULL="true" SEQUENCE="false"/>
+      </FIELDS>
+      <KEYS><KEY NAME="primary" TYPE="primary" FIELDS="id"/></KEYS>
+      <INDEXES><INDEX NAME="courseuser" UNIQUE="false" FIELDS="courseid, userid"/></INDEXES>
     </TABLE>
   </TABLES>
 </XMLDB>

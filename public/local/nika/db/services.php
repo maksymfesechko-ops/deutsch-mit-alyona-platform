@@ -31,6 +31,14 @@ $functions = [
         'ajax' => true,
         'loginrequired' => true,
     ],
+    'local_nika_save_desk' => [
+        'classname' => \local_nika\external\save_desk::class,
+        'description' => 'Save what the teacher notes during a live lesson.',
+        'type' => 'write',
+        'ajax' => true,
+        'loginrequired' => true,
+        'capabilities' => 'local/nika:teach',
+    ],
     'local_nika_check_reading' => [
         'classname' => \local_nika\external\check_reading::class,
         'description' => 'Which words of a sentence read aloud to repeat. Stores neither the voice nor the result.',
