@@ -180,6 +180,19 @@ function xmldb_local_nika_upgrade($oldversion) {
         upgrade_plugin_savepoint(true, 2026123000, 'local', 'nika');
     }
 
+    if ($oldversion < 2027010120) {
+        // Cards from mistakes, also from the tests students have already finished.
+        foreach ($DB->get_fieldset_sql('SELECT DISTINCT courseid FROM {local_nika_material}') as $courseid) {
+            \local_nika\cards::add((int) $courseid);
+            $attempts = $DB->get_fieldset_sql(
+                "SELECT t.id FROM {quiz_attempts} t JOIN {quiz} q ON q.id = t.quiz WHERE q.course = ? AND t.state = 'finished' AND t.preview = 0 ORDER BY t.id",
+                [$courseid],
+            );
+            array_map(fn($id) => \block_spacedeck\task\extract_attempt::queue((int) $id), $attempts);
+        }
+        upgrade_plugin_savepoint(true, 2027010120, 'local', 'nika');
+    }
+
     if ($oldversion < 2027010150) {
         foreach (['local_nika_consent', 'local_nika_talk'] as $name) {
             if (!$dbman->table_exists($name)) {

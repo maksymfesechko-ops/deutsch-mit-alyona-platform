@@ -28,7 +28,7 @@ moodle() { runuser -u www-data -- php "$CODE/$@"; }
 [ -d "$here/../public/local/nika" ] || fail "рядом нет папки public. Распакуйте архив целиком."
 
 copy_plugins() {
-    for plugin in theme/nika local/nika; do
+    for plugin in theme/nika local/nika blocks/spacedeck; do
         rm -rf "${CODE:?}/public/$plugin"
         cp -r "$here/../public/$plugin" "$CODE/public/$plugin"
     done
@@ -39,8 +39,8 @@ copy_plugins() {
         mkdir "$CODE/$folder"
         [ ! -d "$here/../$folder" ] || cp -r "$here/../$folder/." "$CODE/$folder"
     done
-    chown -R root:root "$CODE/public/theme/nika" "$CODE/public/local/nika" "$CODE/content" "$CODE/sample" "$CODE/audio"
-    chmod -R u=rwX,go=rX "$CODE/public/theme/nika" "$CODE/public/local/nika" "$CODE/content" "$CODE/sample" "$CODE/audio"
+    chown -R root:root "$CODE/public/theme/nika" "$CODE/public/local/nika" "$CODE/public/blocks/spacedeck" "$CODE/content" "$CODE/sample" "$CODE/audio"
+    chmod -R u=rwX,go=rX "$CODE/public/theme/nika" "$CODE/public/local/nika" "$CODE/public/blocks/spacedeck" "$CODE/content" "$CODE/sample" "$CODE/audio"
     install -m 700 "$here/school-backup" "$here/school-restore" /usr/local/sbin/
     # Есть только на сервере проверки, см. google-test-server.sh follow.
     [ ! -f /usr/local/sbin/school-follow ] || install -m 700 "$here/school-follow" /usr/local/sbin/

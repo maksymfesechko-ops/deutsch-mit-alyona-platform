@@ -12,6 +12,7 @@
     {{#own}}<form method="post" action="{{{action}}}" class="nk-form"><input type="hidden" name="sesskey" value="{{sesskey}}"><label class="wide">{{#str}} goal_ask, local_nika {{/str}}<input class="form-control" name="goal" maxlength="255" value="{{goal}}" list="nk-goals"></label><datalist id="nk-goals">{{#goals}}<option value="{{name}}"></option>{{/goals}}</datalist><button class="btn btn-secondary">{{#str}} save, core {{/str}}</button></form>{{/own}}</section>
 {{#trainings.0}}<section class="nk-part"><h2>{{#str}} trainings, local_nika {{/str}}</h2>{{#trainings}}<div class="nk-box"><h3>{{name}}</h3><p>{{look}}</p>{{#url}}<p><a class="btn btn-primary" href="{{{url}}}">{{#str}} training_start, local_nika {{/str}}</a></p>{{/url}}</div>{{/trainings}}</section>{{/trainings.0}}
 <section class="nk-part"><h2>{{#str}} progress_mistakes, local_nika {{/str}}</h2>
+    {{#cardsurl}}<p><a class="btn btn-primary" href="{{{cardsurl}}}">{{#str}} progress_cards, local_nika {{/str}}</a></p>{{/cardsurl}}
     {{#mistakes}}<div class="nk-mistake"><p><b>{{question}}</b></p><p class="was">{{#str}} progress_was, local_nika {{/str}}: {{answer}}</p><p class="right">{{#str}} progress_right, local_nika {{/str}}: {{right}}</p><a href="{{{url}}}">{{#str}} progress_retry, local_nika {{/str}}</a></div>{{/mistakes}}
     {{^mistakes}}<p>{{#str}} progress_nomistakes, local_nika {{/str}}</p>{{/mistakes}}
 </section>

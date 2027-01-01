@@ -20,3 +20,4 @@ $plugin->requires = 2026100200;
 $plugin->component = 'local_nika';
 $plugin->maturity = MATURITY_RC;
 $plugin->release = '1.0.0-rc1';
+$plugin->dependencies = ['block_spacedeck' => 2027010101];

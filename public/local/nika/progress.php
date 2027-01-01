@@ -88,6 +88,7 @@ output_page::show('progress', [
     'tests' => array_values(array_filter($figures->tests, fn($test) => $test['percent'] !== null)),
     'testsopen' => count(array_filter($figures->tests, fn($test) => $test['percent'] === null)),
     'mistakes' => $mistakes,
+    'cardsurl' => $own && local_nika\cards::waiting($courseid, $userid) ? (new core\url('/local/nika/cards.php'))->out(false) : '',
     'lessons' => array_values(array_map(fn($lesson) => [
         'name' => "$lesson->number. " . ($names[$lesson->number] ?? ''),
         'time' => output_page::time($lesson->timestart),

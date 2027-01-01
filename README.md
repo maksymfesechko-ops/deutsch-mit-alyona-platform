@@ -6,6 +6,7 @@
 
 - `public/theme/nika`: оформление и дизайн-система;
 - `public/local/nika`: сайт, заявки, группы, заказы, уроки, класс, «Орешки», допуски;
+- `public/blocks/spacedeck`: карточки из ошибок, готовый блок [SpaceDeck](https://github.com/Fliega/moodle-block_spacedeck) 1.1.0 с переводом, GPL-3.0;
 - `sample/start`: учебный пример курса с выдуманными упражнениями;
 - `server`: установка, копии, восстановление;
 - `tests/e2e`: проверки в Chrome.
