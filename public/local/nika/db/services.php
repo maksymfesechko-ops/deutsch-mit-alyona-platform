@@ -31,6 +31,13 @@ $functions = [
         'ajax' => true,
         'loginrequired' => true,
     ],
+    'local_nika_start_talk' => [
+        'classname' => \local_nika\external\start_talk::class,
+        'description' => 'Begin a talk with the artificial partner.',
+        'type' => 'write',
+        'ajax' => true,
+        'loginrequired' => true,
+    ],
     'local_nika_get_pass' => [
         'classname' => \local_nika\external\get_pass::class,
         'description' => 'A pass for the live classroom, made at the moment somebody enters.',

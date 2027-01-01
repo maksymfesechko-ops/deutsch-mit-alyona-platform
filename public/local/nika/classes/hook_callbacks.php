@@ -53,6 +53,7 @@ class hook_callbacks {
             'classroom' => (bool) $courseid,
             'schedule' => (bool) $courseid,
             'trainer' => $courseid && !$teacher,
+            'talk' => $courseid && talk::is_open(),
             'progress' => $courseid && !$teacher,
             'students' => $teacher,
             'materials' => $teacher,

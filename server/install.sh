@@ -55,6 +55,7 @@ if [ -f /root/.school-installed ]; then
     moodle admin/cli/purge_caches.php
     systemctl reload php*-fpm
     moodle admin/cli/maintenance.php --disable
+    bash "$here/talk.sh" update
     exit
 fi
 

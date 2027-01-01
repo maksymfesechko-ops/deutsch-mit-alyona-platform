@@ -46,3 +46,4 @@ npm ci --no-audit --no-fund
 node journey.js
 node expel.js
 php race.php
+VIDEO_SECRET=$secret bash talk.sh

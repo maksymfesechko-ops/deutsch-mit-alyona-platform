@@ -1,0 +1,20 @@
+[Unit]
+Description=Artificial speaking partner of the school
+After=network-online.target livekit.service
+Wants=network-online.target
+
+[Service]
+User=school-talk
+EnvironmentFile=/etc/school-talk.env
+ExecStart=/opt/school-talk/venv/bin/python /opt/school-talk/agent.py start
+WorkingDirectory=/opt/school-talk
+Restart=always
+RestartSec=5
+MemoryMax=1G
+NoNewPrivileges=true
+ProtectSystem=strict
+ProtectHome=true
+PrivateTmp=true
+
+[Install]
+WantedBy=multi-user.target

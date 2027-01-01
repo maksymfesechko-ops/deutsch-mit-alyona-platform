@@ -1,0 +1,43 @@
+{{!
+    @template local_nika/talk
+
+    Speaking with the artificial partner: consent first, then the choice of a situation and the talk itself.
+
+    Example context (json):
+    {
+        "consent": true, "ready": true, "left": "20 minutes left this week", "length": "One talk takes up to 10 minutes.", "config": "{}",
+        "topics": [{"key": "cafe", "name": "In a café", "checked": true}], "action": "#", "sesskey": "x"
+    }
+}}
+<div class="nika-talk" data-region="nika-talk" data-config="{{config}}" data-state="lobby">
+    <p class="nk-lead">{{#str}} talk_intro, local_nika {{/str}}</p>
+    {{^consent}}
+    <form method="post" action="{{{action}}}" class="nk-box"><input type="hidden" name="sesskey" value="{{sesskey}}">
+        <h2>{{#str}} talk_consent, local_nika {{/str}}</h2>
+        <ul><li>{{#str}} talk_consent_google, local_nika {{/str}}</li><li>{{#str}} talk_consent_school, local_nika {{/str}}</li><li>{{#str}} talk_consent_free, local_nika {{/str}}</li></ul>
+        <label><input type="checkbox" name="adult" value="1" required> {{#str}} talk_adult, local_nika {{/str}}</label>
+        <label><input type="checkbox" name="agree" value="1" required> {{#str}} talk_agree, local_nika {{/str}}</label>
+        <button class="btn btn-primary">{{#str}} talk_continue, local_nika {{/str}}</button>
+    </form>
+    {{/consent}}
+    {{#consent}}
+    <div data-region="lobby">
+        <p role="status" data-region="result" hidden></p>
+        {{#ready}}
+        <fieldset class="nk-box"><legend>{{#str}} talk_topic, local_nika {{/str}}</legend>
+            {{#topics}}<label><input type="radio" name="topic" value="{{key}}"{{#checked}} checked{{/checked}}> {{name}}</label>{{/topics}}
+        </fieldset>
+        <button type="button" class="btn btn-cta" data-action="start" disabled>{{#str}} talk_start, local_nika {{/str}}</button>
+        <p>{{length}} {{left}}</p>
+        {{/ready}}
+        {{^ready}}<p class="nk-box">{{#str}} talk_nominutes, local_nika {{/str}}</p>{{/ready}}
+        <form method="post" action="{{{action}}}"><input type="hidden" name="sesskey" value="{{sesskey}}"><input type="hidden" name="withdraw" value="1">
+            <button class="btn btn-link">{{#str}} talk_withdraw, local_nika {{/str}}</button></form>
+    </div>
+    <section class="tk-room" data-region="room" hidden>
+        <p class="tk-state"><b role="status" data-region="state"></b> <span data-region="clock" role="timer"></span></p>
+        <ul data-region="lines"></ul>
+        <button type="button" class="btn btn-primary" data-action="stop">{{#str}} talk_stop, local_nika {{/str}}</button>
+    </section>
+    {{/consent}}
+</div>
