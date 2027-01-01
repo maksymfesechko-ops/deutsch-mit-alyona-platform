@@ -18,6 +18,25 @@ const speak = text => {
     window.speechSynthesis.speak(utterance);
 };
 
+const player = new Audio();
+
+// The recorded word, or the voice of the browser while there is no recording.
+const say = card => {
+    const text = `${card.article} ${card.word}`;
+    window.speechSynthesis?.cancel();
+    if (!card.sound) {
+        speak(text);
+        return;
+    }
+    player.src = card.sound;
+    player.play().catch(error => {
+        // Another word has started or the browser does not allow sound yet: not a reason for a second voice.
+        if (!['AbortError', 'NotAllowedError'].includes(error.name)) {
+            speak(text);
+        }
+    });
+};
+
 export const init = () => {
     const root = document.querySelector('[data-region="nika-trainer"]');
     const cards = JSON.parse(root.dataset.cards);
@@ -72,7 +91,7 @@ export const init = () => {
         // After a wrong article the word can only be repeated.
         region('rate').querySelector('[data-known="1"]').hidden = card.missed;
         setActions('rate');
-        speak(`${card.article} ${card.word}`);
+        say(card);
     };
 
     const rate = async known => {
@@ -131,7 +150,7 @@ export const init = () => {
         } else if (button.dataset.action === 'crack') {
             open();
         } else if (button.dataset.action === 'listen') {
-            speak(`${queue[index].article} ${queue[index].word}`);
+            say(queue[index]);
         } else if (button.dataset.known) {
             rate(button.dataset.known === '1');
         }

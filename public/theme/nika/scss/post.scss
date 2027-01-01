@@ -74,6 +74,9 @@ body.pagelayout-login .login-input-wrapper .input-group { flex-wrap: nowrap; #pa
 .dma-phrases { display: grid; grid-template-columns: max-content 1fr; gap: .55rem 1.75rem; margin: 0 0 2rem;
     dt { font-weight: 600; color: $nk-navy; } dd { margin: 0; }
 }
+.dma-audio { margin: 0 0 1.25rem; max-width: 40rem; }
+.dma-audio audio { display: block; width: 100%; }
+.dma-audio figcaption { margin-top: .25rem; font-size: .875rem; color: $nk-muted; }
 .dma-dialog { list-style: none; margin: 0 0 2rem; padding: 0; max-width: 40rem;
     li { width: fit-content; max-width: 85%; margin: 0 0 .7rem; padding: .7rem 1rem; border-radius: .875rem; background: $nk-mist; }
     li:nth-child(even) { margin-left: auto; background: $nk-sky; }
