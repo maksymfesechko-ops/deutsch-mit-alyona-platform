@@ -516,3 +516,32 @@ body:not(.pagelayout-login):not(.pagelayout-embedded) { #region-main, #page.draw
 // The classroom.
 .nika-class { background: $warm; &[data-state="room"] { background: $night; > header { background: $night; h1, p { color: $milk; } img { background: $milk; border-radius: .875rem; padding: .35rem .6rem; } } } .cl-tile, .cl-bar button { background: #2a2950; } .cl-bar button:hover { background: #3a3968; } .cl-bar [aria-pressed="true"] { background: $milk; } .cl-bar [data-action="leave"] { background: $nk-red; } h1, h2, h3 { font-family: $big; font-weight: 800; letter-spacing: -.03em; color: $title; } .cl-initial { font-family: $big; font-weight: 800; } }
 .cl-lobby h2 { font-size: #{"clamp(2rem, 1.4rem + 2vw, 3rem)"}; line-height: 1.02; } .cl-preview { border-radius: 2rem; background: $night; .cl-table { width: 100%; height: 100%; object-fit: cover; object-position: 50% 78%; } } .cl-lobby select { border-radius: 1rem; }
+
+// The class room: a readable title, and a coloured circle with an initial while a camera is off.
+#page .nika-class > header { h1 { font-size: clamp(1.25rem, 2vw, 1.75rem); line-height: 1.1; margin: 0; } p { margin: 0; } }
+#page .nika-class[data-state="room"] > header h1 { color: $milk; }
+.nika-class .cl-tile { .cl-initial { display: grid; place-items: center; width: clamp(3.5rem, 9vw, 8rem); height: clamp(3.5rem, 9vw, 8rem); border-radius: 50%; font-size: clamp(1.5rem, 4vw, 3.5rem); line-height: 1; background: #ffc53d; color: $night; }
+    &:nth-child(2) .cl-initial { background: #ff8f6b; } &:nth-child(3) .cl-initial { background: #9db4ff; } &:nth-child(4) .cl-initial { background: #8fd6b4; } }
+.nika-class .cl-lobby .cl-table { object-position: 82% 50%; }
+.nika-class .cl-tile .cl-name { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+@media (max-width: 47.99rem) { .nika-class .cl-tile .cl-initial { width: 3rem; height: 3rem; font-size: 1.35rem; margin-bottom: 1.25rem; } }
+
+// The pages for running the school: a large title, links as buttons, and an icon of its own for every task.
+$i-people: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.9' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M9 4.500a3.500 3.500 0 1 0 0 7a3.500 3.500 0 0 0 0-7z'/%3E%3Cpath d='M2.500 20c0-4 3-6 6.500-6s6.500 2 6.500 6'/%3E%3Cpath d='M16 5a3.300 3.300 0 0 1 0 6.300'/%3E%3Cpath d='M18 14.500c2 .8 3.500 2.600 3.500 5.500'/%3E%3C/svg%3E");
+$i-inbox: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.9' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 5h16v14H4z'/%3E%3Cpath d='M4 13h4.500l1.500 2.500h4l1.500-2.500H20'/%3E%3C/svg%3E");
+$i-euro: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.9' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M18 6.500A7 7 0 1 0 18 17.500'/%3E%3Cpath d='M4 10.500h9'/%3E%3Cpath d='M4 13.500h9'/%3E%3C/svg%3E");
+$i-gate: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.9' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 3.500l7.500 3v5c0 4.500-3 7.500-7.500 9c-4.500-1.500-7.500-4.500-7.500-9v-5z'/%3E%3Cpath d='M9 12l2.200 2.200L15.200 10'/%3E%3C/svg%3E");
+.nika-page #page-header h1, .nika-page #page h1 { font-size: #{"clamp(2.25rem, 1.5rem + 3vw, 3.75rem)"}; line-height: 1; margin: .5rem 0 1rem; }
+.nika-page .nk-links { gap: .5rem; margin-bottom: 1.25rem; a { padding: .55rem 1.1rem; border-radius: 1rem; background: #fff; color: $nk-navy; font-weight: 550; text-decoration: none; &:hover { background: $nk-sky; } } }
+.nk-figures dd a { color: inherit; text-decoration: none; &:hover { text-decoration: underline; text-decoration-thickness: .1em; } }
+.nika-today .today-items { .is-requests i::before { mask-image: $i-inbox; } .is-panel i::before, .is-state i::before { mask-image: $i-chart; } .is-refunds i::before, .is-money i::before { mask-image: $i-euro; } .is-gates i::before { mask-image: $i-gate; } }
+.nika-tabs { [href*="students.php"] i { mask-image: $i-people; } [href*="materials.php"] i { mask-image: $i-book; } [href*="requests.php"] i { mask-image: $i-inbox; } [href*="panel.php"] i { mask-image: $i-chart; } [href*="money.php"] i { mask-image: $i-euro; }
+    a:nth-child(n+6) { display: none; } a:nth-child(-n+5 of :not([href*="/admin/"])) { display: grid; } a[href*="/admin/"] { display: none; } }
+@media (max-width: 47.99rem) { .nika-page .nk-links { flex-wrap: nowrap; overflow-x: auto; margin-inline: -1rem; padding-inline: 1rem; scrollbar-width: none; li { flex: none; } } }
+@media (max-width: 991px) { .nika-tabs a[href*="materials.php"] { white-space: normal; text-align: center; line-height: 1.05; } }
+.activityiconcontainer .activityicon:not(.nofilter), .activityiconcontainer.smaller .activityicon:not(.nofilter) { filter: brightness(0) saturate(100%) invert(15%) sepia(48%) saturate(3400%) hue-rotate(228deg) brightness(88%) !important; }
+#page-mod-quiz-view { [role="main"] { background: #fff; border-radius: 1.75rem; padding: clamp(1.25rem, 3vw, 2.25rem); max-width: 46rem; } }
+.activity-navigation, #page .activity-navigation { background: none; }
+@media (max-width: 47.99rem) { .course-content .activity-item { background: #fff; border-radius: 1.25rem; } }
+.course-section .section-item { background: none !important; }
+.single-section-page .activity-item, .path-course-view-section .activity-item { background: #fff !important; }
