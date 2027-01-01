@@ -153,6 +153,18 @@ body.pagelayout-login .login-input-wrapper .input-group { flex-wrap: nowrap; #pa
     @media (max-width: 760px) { li, .add { grid-template-columns: minmax(0, 1fr); justify-items: start; } .add > label { width: 100%; } }
 }
 
+// Speaking with the artificial partner.
+.nika-page .nika-talk { max-width: 46rem; label { display: block; margin: 0; padding: .35rem 0; } input[type="checkbox"], input[type="radio"] { margin-right: .5rem; } .btn-primary, .btn-cta { margin: .5rem 0; }
+    fieldset { min-width: 0; } fieldset legend { float: left; width: 100%; font-size: 1.125rem; margin: 0 0 .35rem; + * { clear: both; } } ul { padding-left: 1.25rem; }
+    [data-region="result"] { background: $nk-sand; padding: .75rem 1rem; border-radius: .625rem; } .btn-link { padding-inline: 0; }
+}
+.nika-talk .nk-box { margin-bottom: 1rem; h2 { margin-top: 0; } select { max-width: 100%; } }
+.tk-line { background: $nk-sand; border-radius: .875rem; padding: 1rem; margin: 0 0 1rem; text-align: left; b { font-size: .875rem; } p { margin: 0; font-size: 1.375rem; color: $nk-navy; overflow-wrap: anywhere; } }
+.tk-room { background: $nk-sky; border-radius: 1.25rem; padding: 1.25rem; text-align: center;
+    .tk-state { display: flex; justify-content: space-between; gap: 1rem; margin: 0 0 1rem; font-size: 1.25rem; color: $nk-navy; span { font-variant-numeric: tabular-nums; } }
+    ul { list-style: none; margin: 0 0 1rem; padding: 1rem; height: min(22rem, 50dvh); overflow: auto; background: #fff; border-radius: .875rem; text-align: left; } li { margin: 0 0 .75rem; overflow-wrap: anywhere; b { display: block; font-size: .875rem; color: $nk-blue; } &.is-own b { color: $nk-muted; } }
+}
+
 // Live classroom.
 body.path-local-nika.pagelayout-embedded:has(.nika-class) { #page, #page-content, #region-main, [role="main"] { padding: 0; margin: 0; border: 0; max-width: none; height: auto; } #page-footer, .activity-navigation { display: none; } }
 .nika-class {
