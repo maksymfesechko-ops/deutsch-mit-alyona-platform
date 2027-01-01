@@ -109,7 +109,7 @@ follow)
     [ "$lessons" != "$code" ] || { echo 'Укажите репозиторий с уроками.' >&2; exit 1; }
     tar -cf - -C "$here" follow-here.sh school-follow school-follow.service school-follow.timer |
         on 'sudo rm -rf /root/follow && sudo mkdir /root/follow && sudo tar -xf - --no-same-owner -C /root/follow'
-    on "sudo bash /root/follow/follow-here.sh $code $lessons ${4:-feature/r1-site}; sudo rm -r /root/follow"
+    on "sudo bash /root/follow/follow-here.sh $code $lessons ${4:-feature/r1-site} && sudo rm -r /root/follow"
     echo 'ГОТОВО. Дальше сервер обновляется сам, состояние: /school-version.txt на его сайте.'
     ;;
 status)
