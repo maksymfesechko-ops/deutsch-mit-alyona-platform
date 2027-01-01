@@ -15,7 +15,7 @@
 
 defined('MOODLE_INTERNAL') || die();
 
-$plugin->version = 2027010110;
+$plugin->version = 2027010121;
 $plugin->requires = 2026100200;
 $plugin->component = 'theme_nika';
 $plugin->maturity = MATURITY_RC;

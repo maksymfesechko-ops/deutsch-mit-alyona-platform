@@ -37,6 +37,10 @@ room:
 keys:
   ci: $secret
 YAML
+bash "$here/../../server/languagetool/fetch.sh" "${LANGUAGETOOL:-/tmp/school-languagetool/languagetool}"
+(cd "${LANGUAGETOOL:-/tmp/school-languagetool/languagetool}" &&
+    exec java -Xmx600m -XX:+UseSerialGC -cp 'rules:jars/*' org.languagetool.server.HTTPServer --port 8081 --config languagetool.properties) > "$logs/languagetool.log" 2>&1 &
+php admin/cli/cfg.php --component=assignfeedback_nika --name=url --set=http://127.0.0.1:8081
 /tmp/livekit-server --config /tmp/livekit.yaml > "$logs/livekit.log" 2>&1 &
 # The real model is too large for every run, .github/workflows/pronunciation.yml checks it.
 python3 "$here/../../server/pronunciation/fake.py" > "$logs/pronunciation.log" 2>&1 &
@@ -45,6 +49,8 @@ sleep 5
 
 cd "$here"
 npm ci --no-audit --no-fund
+curl -s -o /dev/null --retry 30 --retry-delay 1 --retry-connrefused http://127.0.0.1:8081/v2/languages
+python3 ../languagetool/check.py http://127.0.0.1:8081
 node journey.js
 node expel.js
 php race.php

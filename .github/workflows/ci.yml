@@ -42,7 +42,7 @@ jobs:
       - name: PHP and shell syntax
         run: |
           find public tests -name '*.php' -print0 | xargs -0 -n 1 -P 4 php -l > /dev/null
-          for script in server/install.sh server/school-backup server/school-restore server/school-follow server/google-test-server.sh server/pronunciation/install.sh tests/e2e/*.sh; do bash -n "$script"; done
+          for script in server/install.sh server/languagetool/fetch.sh server/school-backup server/school-restore server/school-follow server/google-test-server.sh server/pronunciation/install.sh tests/e2e/*.sh; do bash -n "$script"; done
       - name: amd/build comes from amd/src
         run: |
           cd tools
@@ -92,7 +92,12 @@ jobs:
           php public/admin/tool/phpunit/cli/util.php --install > /tmp/phpunit-install.log || { tail -40 /tmp/phpunit-install.log; exit 1; }
           php public/admin/tool/phpunit/cli/util.php --buildconfig
           vendor/bin/phpunit --testsuite local_nika_testsuite
+          vendor/bin/phpunit --testsuite assignfeedback_nika_testsuite
           vendor/bin/phpunit --filter 'nika|spacedeck' public/privacy/tests/privacy/provider_test.php
+      - uses: actions/cache@v4
+        with:
+          path: /tmp/school-languagetool
+          key: languagetool-${{ hashFiles('school/server/languagetool/**') }}
       - name: Journey of a guest, a student, the teacher and the owner
         run: bash school/tests/e2e/run.sh
       - name: Logs

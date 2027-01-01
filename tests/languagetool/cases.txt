@@ -1,0 +1,44 @@
+# RULE | sentence: the rule must see it. - | sentence: nothing may be marked.
+NIKA_V2_ADVERB | Heute ich gehe in die Schule.
+NIKA_V2_ADVERB | Dann wir trinken Kaffee.
+NIKA_V2_PRAEP | Am Montag ich arbeite bis acht.
+NIKA_V2_PRAEP | In Deutschland ich wohne seit zwei Jahren.
+NIKA_V2_PRAEP | Um acht Uhr ich stehe auf.
+NIKA_V2_PRAEP | Nach der Arbeit ich gehe einkaufen.
+NIKA_V2_PRAEP | Im nächsten Jahr wir fahren nach Italien.
+NIKA_V2_NACH_NEBENSATZ | Wenn ich Zeit habe, ich komme gern.
+NIKA_NEBENSATZ_KURZ | Ich bleibe zu Hause, weil ich bin krank.
+NIKA_NEBENSATZ_KURZ | Ich weiß, dass er hat keine Zeit.
+NIKA_NEBENSATZ_VERB | Ich lerne Deutsch, weil ich wohne in Hamburg.
+NIKA_PARTIZIP_ENDE | Ich habe gekauft ein Auto.
+NIKA_INFINITIV_ENDE | Ich möchte kaufen ein Brot.
+NIKA_NICHT_VERB | Ich nicht verstehe das.
+NIKA_DATIV_PRAEP | Ich gehe mit meine Mutter ins Kino.
+NIKA_DATIV_PRAEP | Ich fahre mit das Auto.
+NIKA_DATIV_PRAEP | Ich komme aus die Ukraine.
+NIKA_PERFEKT_SEIN | Ich habe gestern ins Kino gegangen.
+NIKA_PERFEKT_SEIN | Er hat um sieben aufgestanden.
+DE_SIMPLE_REPLACE_GEHOLFT | Ich habe meiner Mutter geholft.
+DE_AGREEMENT | Ich habe ein Tochter.
+DE_VERBAGREEMENT | Er gehen in die Schule.
+GERMAN_SPELLER_RULE | Ich trinke Kaffe.
+- | Heute gehe ich in die Schule.
+- | Am Montag arbeite ich bis acht, am Dienstag habe ich frei.
+- | Um acht Uhr stehe ich auf und dann frühstücke ich.
+- | Wenn ich Zeit habe, komme ich gern.
+- | Ich bleibe zu Hause, weil ich krank bin.
+- | Ich weiß, dass er keine Zeit hat.
+- | Er sagt, dass er verheiratet ist.
+- | Ich weiß nicht, ob sie essen wollen.
+- | Ich lerne Deutsch, weil ich in Hamburg wohne.
+- | Wir bleiben hier, weil wir arbeiten müssen.
+- | Ich habe ein Auto gekauft und möchte ein Brot kaufen.
+- | Ich verstehe das nicht.
+- | Ich fahre mit meiner Mutter und mit dem Auto in die Stadt.
+- | Ich komme mit ein paar Freunden aus der Ukraine.
+- | Ich bin gestern ins Kino gegangen und um sieben aufgestanden.
+- | Ich habe meiner Mutter geholfen und sie hat mir gedankt.
+- | Mein Mann heißt Peter, er kommt aus Polen und arbeitet als Koch.
+- | Liebe Anna, wie geht es dir? Ich wohne jetzt in Berlin.
+- | Nach der Arbeit gehe ich einkaufen, im Winter fahre ich nicht weg.
+- | Mit dem Geld, das ich verdiene, bezahle ich die Miete.

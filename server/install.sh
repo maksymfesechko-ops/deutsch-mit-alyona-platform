@@ -37,7 +37,7 @@ pronunciation() {
 [ -d "$here/../public/local/nika" ] || fail "рядом нет папки public. Распакуйте архив целиком."
 
 copy_plugins() {
-    for plugin in theme/nika local/nika blocks/spacedeck; do
+    for plugin in theme/nika local/nika mod/assign/feedback/nika blocks/spacedeck; do
         rm -rf "${CODE:?}/public/$plugin"
         cp -r "$here/../public/$plugin" "$CODE/public/$plugin"
     done
@@ -48,11 +48,27 @@ copy_plugins() {
         mkdir "$CODE/$folder"
         [ ! -d "$here/../$folder" ] || cp -r "$here/../$folder/." "$CODE/$folder"
     done
-    chown -R root:root "$CODE/public/theme/nika" "$CODE/public/local/nika" "$CODE/public/blocks/spacedeck" "$CODE/content" "$CODE/sample" "$CODE/audio"
-    chmod -R u=rwX,go=rX "$CODE/public/theme/nika" "$CODE/public/local/nika" "$CODE/public/blocks/spacedeck" "$CODE/content" "$CODE/sample" "$CODE/audio"
+    local ours=("$CODE/public/theme/nika" "$CODE/public/local/nika" "$CODE/public/mod/assign/feedback/nika" "$CODE/public/blocks/spacedeck" "$CODE/content" "$CODE/sample" "$CODE/audio")
+    chown -R root:root "${ours[@]}"
+    chmod -R u=rwX,go=rX "${ours[@]}"
     install -m 700 "$here/school-backup" "$here/school-restore" /usr/local/sbin/
     # Есть только на сервере проверки, см. google-test-server.sh follow.
     [ ! -f /usr/local/sbin/school-follow ] || install -m 700 "$here/school-follow" /usr/local/sbin/
+}
+
+# Проверка ошибок в домашних работах. Без неё школа работает, только подсказок преподавателю нет,
+# поэтому неудача здесь не останавливает установку. Следующий запуск попробует снова.
+install_languagetool() {
+    say "Проверка ошибок LanguageTool"
+    if command -v java > /dev/null || { apt-get update -q && DEBIAN_FRONTEND=noninteractive apt-get install -yq --no-install-recommends default-jre-headless; } &&
+        bash "$here/languagetool/fetch.sh" /opt/languagetool &&
+        install -m 644 "$here/languagetool/languagetool.service" /etc/systemd/system/ &&
+        systemctl daemon-reload && systemctl enable -q languagetool && systemctl restart languagetool
+    then
+        moodle admin/cli/cfg.php --component=assignfeedback_nika --name=url --set=http://127.0.0.1:8081
+    else
+        echo "Проверка ошибок не установлена, остальное работает." >&2
+    fi
 }
 
 if [ -f /root/.school-installed ]; then
@@ -64,6 +80,7 @@ if [ -f /root/.school-installed ]; then
     moodle admin/cli/purge_caches.php
     systemctl reload php*-fpm
     moodle admin/cli/maintenance.php --disable
+    install_languagetool
     pronunciation
     exit
 fi
@@ -177,6 +194,8 @@ sysctl -q -p /etc/sysctl.d/60-school-video.conf || true
 cp "$here/livekit.service" /etc/systemd/system/
 systemctl daemon-reload
 systemctl enable -q --now livekit
+
+install_languagetool
 
 say "Веб-сервер, расписание задач, копии"
 sed -e "s/@SITE@/$SITE/" -e "s/@PHP@/$php/" "$here/Caddyfile" > /etc/caddy/Caddyfile

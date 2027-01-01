@@ -1,0 +1,26 @@
+[Unit]
+Description=LanguageTool, mistakes in the homework of the school
+After=network.target
+
+[Service]
+# Слушает только 127.0.0.1 и никуда не соединяется: тексты учеников не покидают сервер.
+DynamicUser=yes
+WorkingDirectory=/opt/languagetool
+ExecStart=/usr/bin/java -Xmx600m -XX:+UseSerialGC -cp rules:jars/* org.languagetool.server.HTTPServer --port 8081 --config languagetool.properties
+# Первая проверка загружает словари и длится несколько секунд. Пусть это будет не работа ученика.
+ExecStartPost=-/usr/bin/curl -s -o /dev/null -m 60 --retry 30 --retry-delay 1 --retry-connrefused -d language=de-DE -d "text=Heute ich gehe in die Schule." http://127.0.0.1:8081/v2/check
+TimeoutStartSec=120
+SuccessExitStatus=143
+Restart=always
+RestartSec=5
+MemoryMax=1G
+CPUWeight=50
+IPAddressDeny=any
+IPAddressAllow=localhost
+NoNewPrivileges=true
+ProtectSystem=strict
+ProtectHome=true
+PrivateTmp=true
+
+[Install]
+WantedBy=multi-user.target
