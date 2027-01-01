@@ -71,7 +71,7 @@
 {{/istext}}
 {{#isteacher}}
 <section class="band"><div class="wrap about">
-    <div class="prose"><h1>{{film.sign}}</h1>{{{html}}}<p>{{speaks}}</p></div>
+    <div class="prose"><h1>{{film.sign}}</h1>{{{html}}}<p>{{more}}</p><p>{{speaks}}</p></div>
     {{#teachers}}{{^brand}}{{> local_nika/teachers }}{{/brand}}{{/teachers}}
     <img class="city" src="{{{base}}}/photo/kanal.webp" alt="">
 </div></section>
@@ -83,7 +83,7 @@
 {{/isfaq}}
 {{#iscontacts}}
 <section class="band"><div class="wrap lesson contact">
-    <div><h1>{{title}}</h1><p class="lead">{{text}}</p></div>
+    <div>{{#face}}<img class="face" src="{{{photo}}}" width="176" height="176" alt="{{name}}">{{/face}}<h1>{{title}}</h1><p class="lead">{{text}}</p></div>
     <dl>{{#items}}<div><dt>{{name}}</dt><dd>{{#url}}<a href="{{{url}}}">{{text}}</a>{{/url}}{{^url}}{{text}}{{/url}}</dd></div>{{/items}}</dl>
 </div></section>
 {{/iscontacts}}

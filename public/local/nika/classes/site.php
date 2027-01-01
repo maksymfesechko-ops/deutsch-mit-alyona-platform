@@ -236,6 +236,7 @@ class site {
             'scene' => ['courses' => 'freundinnen', 'program' => 'u3', 'method' => 'heft', 'prices' => 'alster', 'faq' => 'tee'][$name] ?? null,
             'film' => self::texts('home')['film'],
             'speaks' => self::texts('home')['teacher']['speaks'],
+            'more' => self::texts('home')['teacher']['more'],
             'showfinal' => !$legal,
             ...self::call(),
         ];

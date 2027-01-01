@@ -126,6 +126,23 @@ class teacher {
     }
 
     /**
+     * Take the name, the photo and the note about the consent from the folder with the lessons. It is not a part of the open code.
+     *
+     * @param stdClass $teacher
+     * @param string $folder with teacher.json and teacher.jpg
+     * @return bool whether there was something to take
+     */
+    public static function load(stdClass $teacher, string $folder): bool {
+        if (!is_readable("$folder/teacher.json") || !is_readable("$folder/teacher.jpg")) {
+            return false;
+        }
+        $about = json_decode(file_get_contents("$folder/teacher.json"), true, 8, JSON_THROW_ON_ERROR);
+        self::set_photo($teacher->id, "$folder/teacher.jpg");
+        self::save($teacher, ['name' => $about['name']], ['name', 'photo'], $about['consent'], '');
+        return true;
+    }
+
+    /**
      * Give a teacher the account of a person who teaches the course.
      *
      * @param stdClass $teacher

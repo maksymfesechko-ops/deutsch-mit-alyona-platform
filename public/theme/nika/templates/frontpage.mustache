@@ -25,16 +25,6 @@
     <p class="act-note">{{film.voice}}</p>
 </div></section>
 
-{{#goals}}<section class="band" id="goals"><div class="wrap ask">
-    <div><h2>{{title}}</h2><p class="lead">{{text}}</p><a class="more" href="{{{goalsurl}}}">{{link}}</a></div>
-    <ul class="goal-list">{{#items}}<li><a href="{{{goalsurl}}}#{{id}}"><b>{{name}}</b><span>{{promise}}</span><small>{{status}}</small></a></li>{{/items}}</ul>
-</div></section>{{/goals}}
-
-<section class="band"><div class="wrap shop">
-    <img src="{{{base}}}/photo/baeckerei.webp" loading="lazy" alt="">
-    {{> theme_nika/talk }}
-</div></section>
-
 <section class="band her" id="start"><div class="wrap">
     <div class="her-text">
         <h2>{{teacher.title}}</h2>
@@ -43,6 +33,16 @@
         <a class="more" href="{{{pageurl.about}}}">{{teacher.link}}</a>
     </div>
     {{#offer}}{{> local_nika/offer }}{{/offer}}
+</div></section>
+
+{{#goals}}<section class="band" id="goals"><div class="wrap ask">
+    <div><h2>{{title}}</h2><p class="lead">{{text}}</p><a class="more" href="{{{goalsurl}}}">{{link}}</a></div>
+    <ul class="goal-list">{{#items}}<li><a href="{{{goalsurl}}}#{{id}}"><b>{{name}}</b><span>{{promise}}</span><small>{{status}}</small></a></li>{{/items}}</ul>
+</div></section>{{/goals}}
+
+<section class="band"><div class="wrap shop">
+    <img src="{{{base}}}/photo/baeckerei.webp" loading="lazy" alt="">
+    {{> theme_nika/talk }}
 </div></section>
 
 <section class="band" id="platform"><div class="wrap">
