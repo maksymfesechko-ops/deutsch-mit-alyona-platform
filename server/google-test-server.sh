@@ -107,31 +107,9 @@ follow)
     code=$(git -C "$here" remote get-url origin | sed -E 's#^(https://github.com/|git@github.com:)##; s#\.git$##')
     lessons=${3:-${code%-platform}}
     [ "$lessons" != "$code" ] || { echo 'Укажите репозиторий с уроками.' >&2; exit 1; }
-    folder=$(mktemp -d)
-    trap 'rm -rf "$folder"' EXIT
-    cp "$here/school-follow" "$here/school-follow.service" "$here/school-follow.timer" "$folder"
-    cat > "$folder/school-follow.conf" <<CONF
-CODE_URL=https://github.com/$code.git
-CODE_BRANCH=main
-CHECKS_URL=https://api.github.com/repos/$code/commits
-LESSONS_URL=git@github.com:$lessons.git
-LESSONS_BRANCH=${4:-feature/r1-site}
-CONF
-    tar -cf - -C "$folder" . | on 'sudo rm -rf /root/follow && sudo mkdir /root/follow && sudo tar -xf - --no-same-owner -C /root/follow'
-    on 'sudo bash -s' <<'SH'
-set -e
-cd /root/follow
-mkdir -p -m 700 /root/.ssh
-[ -f /root/.ssh/lessons ] || ssh-keygen -q -t ed25519 -N '' -C school-lessons -f /root/.ssh/lessons
-install -m 644 school-follow.conf /etc/school-follow.conf
-install -m 700 school-follow /usr/local/sbin/school-follow
-install -m 644 school-follow.service school-follow.timer /etc/systemd/system/
-rm -r /root/follow
-systemctl daemon-reload
-systemctl enable -q school-follow.timer
-systemctl restart school-follow.timer
-cat /root/.ssh/lessons.pub
-SH
+    tar -cf - -C "$here" follow-here.sh school-follow school-follow.service school-follow.timer |
+        on 'sudo rm -rf /root/follow && sudo mkdir /root/follow && sudo tar -xf - --no-same-owner -C /root/follow'
+    on "sudo bash /root/follow/follow-here.sh $code $lessons ${4:-feature/r1-site} && sudo rm -r /root/follow"
     echo 'ГОТОВО. Дальше сервер обновляется сам, состояние: /school-version.txt на его сайте.'
     ;;
 status)
