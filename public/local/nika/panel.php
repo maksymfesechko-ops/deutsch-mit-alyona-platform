@@ -73,7 +73,7 @@ output_page::show('panel', [
         'name' => format_string($group->name),
         'seats' => get_string('group_seats', 'local_nika', ['taken' => $group->taken, 'seats' => $group->seats, 'waiting' => $group->waiting]),
     ], $groups)),
-    'pages' => array_map(fn($name) => ['name' => get_string($name, 'local_nika'), 'url' => (new core\url("/local/nika/$name.php"))->out(false)], ['launch', 'configure', 'products', 'economy', 'control', 'plan', 'availability', 'teacher', 'gates']),
+    'pages' => array_map(fn($name) => ['name' => get_string($name, 'local_nika'), 'url' => (new core\url("/local/nika/$name.php"))->out(false)], [...(local_nika\system_map::is_installed() ? ['map'] : []), 'launch', 'configure', 'products', 'economy', 'control', 'plan', 'availability', 'teacher', 'gates']),
     'gates' => array_map(fn($key) => ['state' => $key, 'name' => get_string("gate_$key", 'local_nika'), 'count' => $status[$key] ?? 0], gates::STATUSES),
     'go' => gates::is_go(),
     'gatesurl' => (new core\url('/local/nika/gates.php'))->out(false),

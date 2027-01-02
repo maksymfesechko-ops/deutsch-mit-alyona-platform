@@ -1,0 +1,350 @@
+{
+ "title": "Map",
+ "lanes": [
+  {
+   "id": "school",
+   "title": "School"
+  }
+ ],
+ "groups": [
+  [
+   "all",
+   "All"
+  ]
+ ],
+ "blocks": [
+  {
+   "id": "plain",
+   "group": "all",
+   "title": "plain",
+   "who": "School",
+   "state": "work",
+   "text": "Text",
+   "modules": [
+    "requests",
+    "demo",
+    "schedule",
+    "classroom",
+    "today",
+    "duties",
+    "ownduties",
+    "service",
+    "trainer",
+    "cards",
+    "homework",
+    "admission",
+    "pronunciation",
+    "talk",
+    "renewal",
+    "money",
+    "plan",
+    "site"
+   ],
+   "pages": [
+    "home",
+    "today",
+    "diagnose",
+    "teacher",
+    "launch",
+    "schedule",
+    "availability",
+    "materials",
+    "classroom",
+    "students",
+    "journal",
+    "pronunciation",
+    "requests",
+    "money",
+    "plan",
+    "economy",
+    "products",
+    "control",
+    "gates"
+   ]
+  },
+  {
+   "id": "later",
+   "group": "all",
+   "title": "later",
+   "who": "School",
+   "state": "later",
+   "text": "Text",
+   "modules": [],
+   "pages": [],
+   "why": "Not yet.",
+   "needs": {
+    "open": "Closed."
+   }
+  },
+  {
+   "id": "need-open",
+   "group": "all",
+   "title": "need-open",
+   "who": "School",
+   "state": "work",
+   "text": "Text",
+   "modules": [],
+   "pages": [],
+   "needs": {
+    "open": "No open"
+   }
+  },
+  {
+   "id": "need-mail",
+   "group": "all",
+   "title": "need-mail",
+   "who": "School",
+   "state": "work",
+   "text": "Text",
+   "modules": [],
+   "pages": [],
+   "needs": {
+    "mail": "No mail"
+   }
+  },
+  {
+   "id": "need-video",
+   "group": "all",
+   "title": "need-video",
+   "who": "School",
+   "state": "work",
+   "text": "Text",
+   "modules": [],
+   "pages": [],
+   "needs": {
+    "video": "No video"
+   }
+  },
+  {
+   "id": "need-pay",
+   "group": "all",
+   "title": "need-pay",
+   "who": "School",
+   "state": "work",
+   "text": "Text",
+   "modules": [],
+   "pages": [],
+   "needs": {
+    "pay": "No pay"
+   }
+  },
+  {
+   "id": "need-homework",
+   "group": "all",
+   "title": "need-homework",
+   "who": "School",
+   "state": "work",
+   "text": "Text",
+   "modules": [],
+   "pages": [],
+   "needs": {
+    "homework": "No homework"
+   }
+  },
+  {
+   "id": "need-cards",
+   "group": "all",
+   "title": "need-cards",
+   "who": "School",
+   "state": "work",
+   "text": "Text",
+   "modules": [],
+   "pages": [],
+   "needs": {
+    "cards": "No cards"
+   }
+  },
+  {
+   "id": "need-pronunciation",
+   "group": "all",
+   "title": "need-pronunciation",
+   "who": "School",
+   "state": "work",
+   "text": "Text",
+   "modules": [],
+   "pages": [],
+   "needs": {
+    "pronunciation": "No pronunciation"
+   }
+  },
+  {
+   "id": "need-talk",
+   "group": "all",
+   "title": "need-talk",
+   "who": "School",
+   "state": "work",
+   "text": "Text",
+   "modules": [],
+   "pages": [],
+   "needs": {
+    "talk": "No talk"
+   }
+  },
+  {
+   "id": "need-renewal",
+   "group": "all",
+   "title": "need-renewal",
+   "who": "School",
+   "state": "work",
+   "text": "Text",
+   "modules": [],
+   "pages": [],
+   "needs": {
+    "renewal": "No renewal"
+   }
+  },
+  {
+   "id": "need-price",
+   "group": "all",
+   "title": "need-price",
+   "who": "School",
+   "state": "work",
+   "text": "Text",
+   "modules": [],
+   "pages": [],
+   "needs": {
+    "price": "No price"
+   }
+  }
+ ],
+ "nodes": [
+  {
+   "id": "plain",
+   "lane": "school",
+   "row": 0
+  },
+  {
+   "id": "count-requests",
+   "go": "plain",
+   "text": "requests",
+   "lane": "school",
+   "row": 1,
+   "count": [
+    "requests",
+    "requests"
+   ]
+  },
+  {
+   "id": "count-demos",
+   "go": "plain",
+   "text": "demos",
+   "lane": "school",
+   "row": 2,
+   "count": [
+    "demos",
+    "demos"
+   ]
+  },
+  {
+   "id": "count-waiting",
+   "go": "plain",
+   "text": "waiting",
+   "lane": "school",
+   "row": 3,
+   "count": [
+    "waiting",
+    "waiting"
+   ]
+  },
+  {
+   "id": "count-debts",
+   "go": "plain",
+   "text": "debts",
+   "lane": "school",
+   "row": 4,
+   "count": [
+    "debts",
+    "debts"
+   ]
+  },
+  {
+   "id": "count-refunds",
+   "go": "plain",
+   "text": "refunds",
+   "lane": "school",
+   "row": 5,
+   "count": [
+    "refunds",
+    "refunds"
+   ]
+  },
+  {
+   "id": "count-lessons",
+   "go": "plain",
+   "text": "lessons",
+   "lane": "school",
+   "row": 6,
+   "count": [
+    "lessons",
+    "lessons"
+   ]
+  },
+  {
+   "id": "count-records",
+   "go": "plain",
+   "text": "records",
+   "lane": "school",
+   "row": 7,
+   "count": [
+    "records",
+    "records"
+   ]
+  },
+  {
+   "id": "count-drafts",
+   "go": "plain",
+   "text": "drafts",
+   "lane": "school",
+   "row": 8,
+   "count": [
+    "drafts",
+    "drafts"
+   ]
+  },
+  {
+   "id": "count-homework",
+   "go": "plain",
+   "text": "homework",
+   "lane": "school",
+   "row": 9,
+   "count": [
+    "homework",
+    "homework"
+   ]
+  },
+  {
+   "id": "count-decide",
+   "go": "plain",
+   "text": "decide",
+   "lane": "school",
+   "row": 10,
+   "count": [
+    "decide",
+    "decide"
+   ]
+  },
+  {
+   "id": "count-renew",
+   "go": "plain",
+   "text": "renew",
+   "lane": "school",
+   "row": 11,
+   "count": [
+    "renew",
+    "renew"
+   ]
+  },
+  {
+   "id": "count-reports",
+   "go": "plain",
+   "text": "reports",
+   "lane": "school",
+   "row": 12,
+   "count": [
+    "reports",
+    "reports"
+   ]
+  }
+ ],
+ "links": []
+}
