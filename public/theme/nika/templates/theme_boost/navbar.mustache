@@ -101,6 +101,7 @@
             {{{ . }}}
                 <div class="divider border-start h-75 align-self-center mx-1"></div>
             {{/output.navbar_plugin_output}}
+            {{#output.report_url}}<a class="nk-report" href="{{{.}}}" target="_blank" title="{{#str}} ticket_open, local_nika {{/str}}"><svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path d="M4 5h16v11H10l-4 4v-4H4zM12 8v4M12 13.900v.1"/></svg><span>{{#str}} ticket_open, local_nika {{/str}}</span></a>{{/output.report_url}}
             {{#usermenu}}
                 <div class="d-flex align-items-stretch usermenu-container" data-region="usermenu">
                     {{> core/user_menu }}

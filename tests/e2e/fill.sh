@@ -9,11 +9,12 @@ NIKA_PASSWORD=$(sed -n 's/^Тестовые люди.*пароль //p' "${ACCES
 export NIKA_PASSWORD
 folder=$(mktemp -d)
 trap 'rm -rf "$folder"' EXIT
-cp "$here/reset.php" "$here/demo.php" "$folder"
+cp "$here/reset.php" "$here/demo.php" "$here/authors.php" "$folder"
 chmod -R go=rX "$folder"
 cd /tmp
 as() { runuser -u www-data -- "$@"; }
 as php "$folder/reset.php"
 as php "$MOODLE/public/local/nika/cli/setup.php" --demo | tail -3
 as php "$folder/demo.php" > /dev/null
+as php "$folder/authors.php"
 touch "${FILLED:-/root/.school-demo}"

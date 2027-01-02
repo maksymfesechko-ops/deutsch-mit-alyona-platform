@@ -237,5 +237,12 @@ function xmldb_local_nika_upgrade($oldversion) {
         upgrade_plugin_savepoint(true, 2027010240, 'local', 'nika');
     }
 
+    if ($oldversion < 2027010270) {
+        if (!$dbman->table_exists('local_nika_ticket')) {
+            $dbman->install_one_table_from_xmldb_file(__DIR__ . '/install.xml', 'local_nika_ticket');
+        }
+        upgrade_plugin_savepoint(true, 2027010270, 'local', 'nika');
+    }
+
     return true;
 }

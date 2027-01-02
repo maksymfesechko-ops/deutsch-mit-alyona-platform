@@ -20,16 +20,20 @@ core\cron::setup_user(get_admin());
 foreach ($DB->get_fieldset_select('course', 'id', 'id <> ?', [SITEID]) as $id) {
     delete_course($id, false);
 }
+// Real reports were written here by people who try the school. They outlive the invented people and find the new account of the same name.
+$authors = $DB->get_records_sql_menu('SELECT DISTINCT u.id, u.username FROM {user} u JOIN {local_nika_ticket} t ON t.userid = u.id');
+set_config('ticketauthors', json_encode((object) $authors), 'local_nika');
 foreach ($DB->get_records_select('user', "deleted = 0 AND username NOT IN ('admin', 'guest')") as $user) {
     delete_user($user);
 }
 foreach ($DB->get_tables(false) as $table) {
-    if (str_starts_with($table, 'local_nika_')) {
+    if (str_starts_with($table, 'local_nika_') && !in_array($table, ['local_nika_ticket', 'local_nika_change'], true)) {
         $DB->delete_records($table);
     }
 }
 // What the installation has set stays: the video server and the test mode. So does what the school has set in its modules.
-$keep = ['version', 'preview', 'videourl', 'videokey', 'videosecret', 'lastbackup'];
+$DB->delete_records_select('local_nika_change', "item <> 'ticket'");
+$keep = ['ticketauthors', 'version', 'preview', 'videourl', 'videokey', 'videosecret', 'lastbackup'];
 $keep = array_merge($keep, ...array_map(array_keys(...), array_values(local_nika\setting::MODULES)));
 foreach (array_keys((array) get_config('local_nika')) as $name) {
     if (!in_array($name, $keep, true)) {

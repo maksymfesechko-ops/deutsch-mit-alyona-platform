@@ -246,6 +246,23 @@ export const init = async() => {
         item.scrollIntoView({block: 'nearest'});
     };
 
+    // A sticker travels as a name. Only the pictures of the school can be shown.
+    const addSticker = (name, sticker, own) => {
+        const text = Object.hasOwn(config.stickers, sticker) ? config.stickers[sticker] : '';
+        if (!text) {
+            return;
+        }
+        addMessage(name, text, own);
+        const item = region('messages').lastElementChild;
+        const picture = make('img', 'cl-sticker');
+        picture.src = `${config.stickerurl}${sticker}.webp`;
+        picture.alt = '';
+        picture.width = picture.height = 112;
+        item.querySelector('span').lang = 'de';
+        item.querySelector('span').before(picture);
+        item.scrollIntoView({block: 'nearest'});
+    };
+
     const setHand = (identity, up) => {
         hands[up ? 'add' : 'delete'](identity);
         const participant = room.getParticipantByIdentity(identity);
@@ -276,7 +293,11 @@ export const init = async() => {
             }
             showLesson(Number(data.number));
         } else if (topic === 'chat' && region('chatform')) {
-            addMessage(participant.name, String(data.text).slice(0, 500), false);
+            if (data.sticker) {
+                addSticker(participant.name, String(data.sticker), false);
+            } else {
+                addMessage(participant.name, String(data.text).slice(0, 500), false);
+            }
             markNews('chat');
         } else if (topic === 'hand') {
             setHand(participant.identity, data.up === true);
@@ -420,6 +441,14 @@ export const init = async() => {
             send('chat', {text});
             addMessage(room.localParticipant.name, text, true);
             input.value = '';
+        }
+    });
+    region('stickers')?.addEventListener('click', event => {
+        const sticker = event.target.closest('[data-sticker]')?.dataset.sticker;
+        if (sticker) {
+            send('chat', {sticker});
+            addSticker(room.localParticipant.name, sticker, true);
+            region('stickers').open = false;
         }
     });
     if (config.teacher) {

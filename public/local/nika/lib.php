@@ -14,7 +14,8 @@
  */
 
 /**
- * Send the photo of a teacher: to everybody when it is public, otherwise only to the staff.
+ * Send the photo of a teacher: to everybody when it is public, otherwise only to the staff. Files of a report go to its author and to
+ * those who take care of it.
  *
  * @param stdClass $course
  * @param stdClass|null $cm
@@ -26,8 +27,17 @@
  * @return bool false when there is no such file
  */
 function local_nika_pluginfile($course, $cm, $context, $filearea, $args, $forcedownload, array $options = []) {
-    global $DB;
+    global $DB, $USER;
     $id = (int) array_shift($args);
+    if ($context->contextlevel == CONTEXT_SYSTEM && $filearea === 'ticket') {
+        require_login(null, false);
+        $ticket = $DB->get_record('local_nika_ticket', ['id' => $id]);
+        $file = get_file_storage()->get_file($context->id, 'local_nika', 'ticket', $id, '/', end($args));
+        if (!$ticket || !$file || (int) $ticket->userid !== (int) $USER->id && !local_nika\ticket::may_handle($ticket)) {
+            return false;
+        }
+        send_stored_file($file, 0, 0, $forcedownload, ['cacheability' => 'private'] + $options);
+    }
     if ($context->contextlevel != CONTEXT_SYSTEM || !in_array($filearea, ['teacher', 'teacherplace'], true) || !$DB->record_exists('local_nika_teacher', ['id' => $id])) {
         return false;
     }
@@ -39,4 +49,28 @@ function local_nika_pluginfile($course, $cm, $context, $filearea, $args, $forced
         return false;
     }
     send_stored_file($photo, $public ? DAYSECS : 0, 0, false, ['cacheability' => $public ? 'public' : 'private'] + $options);
+}
+
+/**
+ * Points and awards on the profile of a person. They see their own, the staff sees everybody's.
+ *
+ * @param core_user\output\myprofile\tree $tree
+ * @param stdClass $user
+ * @param bool $iscurrentuser
+ * @param stdClass|null $course
+ */
+function local_nika_myprofile_navigation(core_user\output\myprofile\tree $tree, $user, $iscurrentuser, $course) {
+    global $OUTPUT;
+    if (!local_nika\setting::get('tickets_rewards') || isguestuser($user) || !$iscurrentuser && local_nika\ticket::role() === 'student') {
+        return;
+    }
+    $tree->add_category(new core_user\output\myprofile\category('local_nika_awards', get_string('awards', 'local_nika'), 'contact'));
+    $tree->add_node(new core_user\output\myprofile\node(
+        'local_nika_awards',
+        'awards',
+        '',
+        null,
+        null,
+        $OUTPUT->render_from_template('local_nika/awards', ['rewards' => local_nika\ticket::rewards((int) $user->id)]),
+    ));
 }

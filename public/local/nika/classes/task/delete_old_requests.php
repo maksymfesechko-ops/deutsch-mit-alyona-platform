@@ -16,7 +16,7 @@
 namespace local_nika\task;
 
 /**
- * Deletes closed trial lesson requests when the school no longer needs them.
+ * Deletes closed trial lesson requests and the files of finished reports when the school no longer needs them.
  */
 class delete_old_requests extends \core\task\scheduled_task {
     #[\Override]
@@ -27,5 +27,6 @@ class delete_old_requests extends \core\task\scheduled_task {
     #[\Override]
     public function execute() {
         \local_nika\request::delete_old();
+        \local_nika\ticket::clean();
     }
 }

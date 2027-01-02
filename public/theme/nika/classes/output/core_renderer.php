@@ -28,6 +28,15 @@ class core_renderer extends \theme_boost\output\core_renderer {
         return class_exists(\local_nika\teacher::class) ? \local_nika\teacher::face() : null;
     }
 
+    /**
+     * Address of the page where people tell the team what does not work. It stands in the bar at the top of every page.
+     *
+     * @return string empty when reports are switched off
+     */
+    public function report_url(): string {
+        return class_exists(\local_nika\ticket::class) && \local_nika\ticket::is_open() ? (new \core\url('/local/nika/ticket.php'))->out(false) : '';
+    }
+
     #[\Override]
     public function full_header() {
         $note = '';

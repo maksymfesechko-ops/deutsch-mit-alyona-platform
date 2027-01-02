@@ -45,7 +45,7 @@ class today {
             'face' => $teacher ? null : teacher::face(array_keys(get_users_by_capability($context, 'local/nika:teach', 'u.id'))),
             'classroomurl' => classroom::url($courseid, $next ? (int) $next->groupid : 0, $next ? (int) $next->studentid : 0)->out(false),
             'scheduleurl' => (new \core\url('/local/nika/schedule.php'))->out(false),
-            'items' => $teacher ? [...self::plan($courseid, $next), ...self::teacher_items()] : self::student_items($courseid, $context),
+            'items' => [...self::ticket_news(), ...($teacher ? [...self::plan($courseid, $next), ...self::teacher_items()] : self::student_items($courseid, $context))],
             'duties' => duty::export(duty::modules()),
             'sesskey' => sesskey(),
             'dutyurl' => (new \core\url('/local/nika/duty.php'))->out(false),
@@ -72,6 +72,8 @@ class today {
                 self::item('launch', count(array_filter(launch::STEPS, launch::is_done(...))) . ' / ' . count(launch::STEPS), $page('launch')),
                 self::item('panel', get_string('panel', 'local_nika'), $page('panel')),
                 self::item('requests', self::new_requests() ?: '0', $page('requests')),
+                ...self::ticket_news(),
+                ...self::tickets(),
                 self::item('refunds', (string) $refunds, $page('money')),
                 ...self::orders_to_make(),
                 ...self::debts(),
@@ -212,6 +214,30 @@ class today {
     }
 
     /**
+     * Answers to the own reports that were not seen yet.
+     *
+     * @return array[]
+     */
+    private static function ticket_news(): array {
+        global $USER;
+        return array_values(array_map(
+            fn($ticket) => self::item('ticketnews', "№ $ticket->id: " . get_string("ticket_$ticket->status", 'local_nika'), new \core\url('/local/nika/ticket.php', null, "ticket-$ticket->id")),
+            ticket::news((int) $USER->id),
+        ));
+    }
+
+    /**
+     * Reports that wait for the school.
+     *
+     * @return array[]
+     */
+    private static function tickets(): array {
+        [$waiting, $late] = ticket::role() === 'student' ? [0, 0] : ticket::waiting();
+        $text = $waiting . ($late ? '. ' . get_string('today_late', 'local_nika', ['count' => $late, 'hours' => setting::get('tickets_hours')]) : '');
+        return $waiting ? [self::item('tickets', $text, new \core\url('/local/nika/tickets.php'))] : [];
+    }
+
+    /**
      * Orders that are still not paid some days after they were made.
      *
      * @return array[]
@@ -279,7 +305,7 @@ class today {
                 $items[] = self::item('offer', implode(', ', $attended), new \core\url('/local/nika/requests.php'));
             }
         }
-        $items = [...$items, ...self::free_seats()];
+        $items = [...$items, ...self::tickets(), ...self::free_seats()];
         foreach ($DB->get_records('local_nika_order', ['status' => 'finished', 'report' => 0], 'id') as $order) {
             if ($order->userid && service::data()) {
                 $items[] = self::item('writereport', fullname(\core_user::get_user($order->userid)), new \core\url('/local/nika/report.php', ['order' => $order->id]));

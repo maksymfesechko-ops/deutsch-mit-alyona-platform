@@ -14,6 +14,7 @@
         <a href="{{{courseurl}}}"><img src="{{{brandurl}}}" width="854" height="136" alt="Deutsch mit Alyona"></a>
         <h1>{{roomname}}</h1>
         <p data-region="status" role="status"></p>
+        {{#ticketurl}}<a class="cl-report" href="{{{ticketurl}}}" target="_blank">{{#str}} ticket_open, local_nika {{/str}}</a>{{/ticketurl}}
     </header>
 
     <section class="cl-lobby" data-region="lobby">
@@ -58,6 +59,7 @@
             </div>
             {{#chat}}<div data-panel="chat" role="tabpanel" hidden>
                 <ul data-region="messages" aria-live="polite"></ul>
+                {{#stickers.0}}<details class="cl-stickers" data-region="stickers"><summary>{{#str}} stickers, local_nika {{/str}}</summary><div>{{#stickers}}<button type="button" data-sticker="{{key}}" aria-label="{{text}}" title="{{text}}"><img src="{{{url}}}" alt="" width="56" height="56"></button>{{/stickers}}</div></details>{{/stickers.0}}
                 <form data-region="chatform"><input type="text" id="cl-text" maxlength="500" autocomplete="off" aria-label="{{#str}} classroom_message, local_nika {{/str}}" placeholder="{{#str}} classroom_message, local_nika {{/str}}"><button>{{#str}} classroom_send, local_nika {{/str}}</button></form>
             </div>{{/chat}}
         </aside>

@@ -15,7 +15,7 @@ class audit {
     /**
      * Record a change.
      *
-     * @param string $item request, material, order, lesson, price or gate
+     * @param string $item request, material, order, lesson, price, gate or ticket
      * @param int $itemid
      * @param string $old
      * @param string $new

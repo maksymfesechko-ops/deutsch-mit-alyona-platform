@@ -1,0 +1,12 @@
+{{!
+    @template local_nika/awards
+
+    Points, awards and stickers for reports that helped.
+
+    Example context (json):
+    {"rewards": {"points": 10, "awards": [{"key": "first", "name": "First signal", "text": "One report is done", "has": true, "count": "1 / 1", "sticker": {"url": "#", "text": "Ganz ruhig!"}}], "stickers": [{"key": "hallo", "text": "Hallo!", "url": "#"}]}}
+}}
+<div class="tk-rewards"><p class="tk-total"><b>{{rewards.points}}</b> {{#str}} awards_points, local_nika {{/str}}</p>
+    <ul class="tk-awards">{{#rewards.awards}}<li class="{{#has}}is-mine{{/has}}"><i aria-hidden="true"></i><div><b>{{name}}</b><span>{{text}}</span><small>{{#has}}{{#str}} award_got, local_nika {{/str}}{{/has}}{{^has}}{{count}}{{/has}}{{#sticker}}. {{#str}} award_sticker, local_nika {{/str}}: {{text}}{{/sticker}}</small></div></li>{{/rewards.awards}}</ul>
+    <h3>{{#str}} stickers, local_nika {{/str}}</h3><p class="tk-small">{{#str}} stickers_text, local_nika {{/str}}</p>
+    <ul class="tk-stickers">{{#rewards.stickers}}<li><img src="{{{url}}}" alt="" width="96" height="96"><span lang="de">{{text}}</span></li>{{/rewards.stickers}}</ul></div>

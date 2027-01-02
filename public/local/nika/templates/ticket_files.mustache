@@ -1,0 +1,9 @@
+{{!
+    @template local_nika/ticket_files
+
+    Pictures and videos of a report.
+
+    Example context (json):
+    {"files": [{"url": "#", "name": "1-1.png", "video": false}]}
+}}
+{{#files.0}}<div class="tk-media">{{#files}}{{#video}}<video controls preload="metadata" playsinline src="{{{url}}}" aria-label="{{name}}"></video>{{/video}}{{^video}}<a href="{{{url}}}" target="_blank"><img src="{{{url}}}" alt="{{name}}" loading="lazy"></a>{{/video}}{{/files}}</div>{{/files.0}}

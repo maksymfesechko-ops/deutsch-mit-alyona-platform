@@ -1,0 +1,43 @@
+{{!
+    @template local_nika/ticket
+
+    A report to the team, the own reports with answers, the awards.
+
+    Example context (json):
+    {"action": "#", "sesskey": "x", "kinds": [{"key": "bug", "name": "Something does not work", "text": "", "first": true}], "from": "/my/", "length": 4000, "files": 3, "size": 50, "seconds": 60,
+     "accept": "image/png", "claude": true, "hours": 48, "tickets": [{"id": 1, "kind": "Something does not work", "text": "No sound", "status": "done", "statusname": "Repaired", "done": true, "answer": "Please try again", "points": 10, "time": "02.01.2027", "files": []}],
+     "rewards": {"points": 10, "awards": [], "stickers": []}, "staffurl": "", "video": false}
+}}
+<p class="nk-lead">{{#str}} ticket_intro, local_nika {{/str}}</p>
+{{#staffurl}}<ul class="nk-links"><li><a href="{{{staffurl}}}">{{#str}} tickets, local_nika {{/str}}</a></li></ul>{{/staffurl}}
+<form method="post" action="{{{action}}}" enctype="multipart/form-data" class="nk-ticket-form" data-region="ticket" data-files="{{files}}" data-size="{{size}}" data-seconds="{{seconds}}">
+    <input type="hidden" name="sesskey" value="{{sesskey}}"><input type="hidden" name="from" value="{{from}}"><input type="hidden" name="screen" value="">
+    <fieldset class="tk-kinds"><legend>{{#str}} ticket_what, local_nika {{/str}}</legend>{{#kinds}}<label><input type="radio" name="kind" value="{{key}}"{{#first}} checked{{/first}}><span><b>{{name}}</b>{{text}}</span></label>{{/kinds}}</fieldset>
+    <label class="tk-text" for="tk-text">{{#str}} ticket_text, local_nika {{/str}}</label>
+    <textarea class="form-control" id="tk-text" name="text" rows="6" minlength="5" maxlength="{{length}}" required aria-describedby="tk-tip"></textarea>
+    <p id="tk-tip" class="tk-small">{{#str}} ticket_tip, local_nika {{/str}}</p>
+    {{#files}}<div class="tk-files"><label for="tk-files">{{#str}} ticket_files, local_nika {{/str}}</label>
+        <input class="form-control" type="file" id="tk-files" name="files[]" multiple accept="{{accept}}" aria-describedby="tk-limits">
+        <p class="tk-capture" hidden><button type="button" class="btn btn-secondary" data-action="shot">{{#str}} ticket_shot, local_nika {{/str}}</button> <button type="button" class="btn btn-secondary" data-action="record" data-stop="{{#str}} ticket_stop, local_nika {{/str}}">{{#str}} ticket_record, local_nika {{/str}}</button></p>
+        <ul data-region="chosen" data-remove="{{#str}} remove, core {{/str}}"></ul>
+        <p class="tk-problem" role="alert" data-region="problem" data-large="{{#str}} ticket_large, local_nika, {{size}} {{/str}}" data-toomany="{{#str}} ticket_toomany, local_nika, {{files}} {{/str}}"></p>
+        <p id="tk-limits" class="tk-small">{{#str}} ticket_limits, local_nika, { "files": {{files}}, "size": {{size}} } {{/str}}</p></div>{{/files}}
+    <p class="tk-small">{{#str}} ticket_who, local_nika {{/str}}{{#claude}} {{#str}} ticket_whoclaude, local_nika {{/str}}{{/claude}}</p>
+    <button class="btn btn-primary">{{#str}} ticket_send, local_nika {{/str}}</button>
+</form>
+{{#tickets.0}}<section class="nk-part" id="mine"><h2>{{#str}} ticket_mine, local_nika {{/str}}</h2>
+    {{#tickets}}<article class="tk-one is-{{status}}" id="ticket-{{id}}"><header><i aria-hidden="true"></i><h3>№ {{id}}. {{statusname}}</h3><p>{{kind}}, {{time}}{{#points}}<b class="tk-points">+{{points}}</b>{{/points}}</p></header>
+        <p class="tk-said">{{text}}</p>
+        {{> local_nika/ticket_files }}
+        {{#answer}}<div class="tk-answer"><b>{{#str}} ticket_answer, local_nika {{/str}}</b><p>{{answer}}</p></div>{{/answer}}
+        {{#mayconfirm}}<form method="post" action="{{{action}}}"><input type="hidden" name="sesskey" value="{{sesskey}}"><input type="hidden" name="id" value="{{id}}"><button class="btn btn-secondary" name="works" value="1">{{#str}} ticket_works, local_nika {{/str}}</button></form>{{/mayconfirm}}
+        {{#confirmed}}<p class="tk-small">{{#str}} ticket_confirmed, local_nika {{/str}}</p>{{/confirmed}}
+        {{#mayreply}}<details><summary>{{#done}}{{#str}} ticket_again, local_nika {{/str}}{{/done}}{{^done}}{{#str}} ticket_more, local_nika {{/str}}{{/done}}</summary><form method="post" action="{{{action}}}" enctype="multipart/form-data"><input type="hidden" name="sesskey" value="{{sesskey}}"><input type="hidden" name="id" value="{{id}}">
+            <label for="more-{{id}}">{{#str}} ticket_text, local_nika {{/str}}</label><textarea class="form-control" id="more-{{id}}" name="text" rows="3" maxlength="{{length}}" required></textarea>
+            {{#mayfiles}}<label for="file-{{id}}">{{#str}} ticket_files, local_nika {{/str}}</label><input class="form-control" type="file" id="file-{{id}}" name="files[]" multiple accept="{{accept}}">{{/mayfiles}}
+            <button class="btn btn-secondary">{{#str}} ticket_send, local_nika {{/str}}</button></form></details>{{/mayreply}}
+    </article>{{/tickets}}</section>{{/tickets.0}}
+{{#rewards}}<section class="nk-part" id="awards"><h2>{{#str}} awards, local_nika {{/str}}</h2><p class="nk-text">{{#str}} awards_text, local_nika {{/str}}</p>{{> local_nika/awards }}</section>{{/rewards}}
+<section class="nk-part" id="how"><h2>{{#str}} ticket_how, local_nika {{/str}}</h2>
+    {{#video}}<video class="tk-video" controls preload="none" playsinline width="1280" height="720" poster="{{{config.wwwroot}}}/local/nika/help/ticket.jpg"><source src="{{{config.wwwroot}}}/local/nika/help/ticket.mp4" type="video/mp4"><track kind="captions" srclang="ru" label="Русский" src="{{{config.wwwroot}}}/local/nika/help/ticket.vtt"></video>{{/video}}
+    <ol class="tk-steps"><li>{{#str}} ticket_how1, local_nika {{/str}}</li><li>{{#str}} ticket_how2, local_nika {{/str}}</li><li>{{#str}} ticket_how3, local_nika {{/str}}</li><li>{{#str}} ticket_how4, local_nika {{/str}}</li></ol></section>

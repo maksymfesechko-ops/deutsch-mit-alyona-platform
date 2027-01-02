@@ -260,7 +260,7 @@ class classroom {
      * @param array $lesson title, backurl and room; optional teacher, courseid, groupid, studentid, next, rooms, desk: data of the teacher's desk, and visit: the key of a trial lesson
      */
     public static function show(array $lesson): void {
-        global $CFG, $OUTPUT, $PAGE;
+        global $CFG, $OUTPUT, $PAGE, $USER;
         $lesson += ['teacher' => false, 'courseid' => 0, 'groupid' => 0, 'studentid' => 0, 'next' => '', 'rooms' => [], 'visit' => '', 'desk' => null];
         $ready = self::is_ready();
         if ($ready) {
@@ -282,6 +282,8 @@ class classroom {
             'courseurl' => $lesson['backurl']->out(false),
             'brandurl' => "$CFG->wwwroot/theme/nika/site/img/brand.svg",
             'chat' => (bool) setting::get('class_chat'),
+            'stickers' => $lesson['visit'] ? [] : ticket::stickers((int) $USER->id),
+            'ticketurl' => !$lesson['visit'] && ticket::is_open() ? (new \core\url('/local/nika/ticket.php'))->out(false) : '',
             'screen' => $lesson['teacher'] || setting::get('class_screen'),
             'face' => $lesson['teacher'] ? null : teacher::face(),
             'nikaurl' => $OUTPUT->image_url('nika-wave', 'theme')->out(false),
@@ -302,6 +304,8 @@ class classroom {
                 'microphone' => $lesson['teacher'] || setting::get('class_mic'),
                 'camera' => $lesson['teacher'] || setting::get('class_cam'),
                 'strings' => $strings,
+                'stickers' => ticket::STICKERS,
+                'stickerurl' => "$CFG->wwwroot/theme/nika/site/img/sticker-",
             ], JSON_UNESCAPED_UNICODE) : '',
         ]);
         echo $OUTPUT->footer();

@@ -1,0 +1,26 @@
+{{!
+    @template local_nika/tickets
+
+    All reports for the staff.
+
+    Example context (json):
+    {"action": "#", "sesskey": "x", "filters": [{"name": "Waiting", "count": 1, "url": "#", "current": true}], "tickets": [], "claude": true, "hours": 48, "settingsurl": "", "writeurl": "#"}
+}}
+<p class="nk-lead">{{#str}} tickets_intro, local_nika {{/str}}</p>
+<ul class="nk-links">{{#writeurl}}<li><a href="{{{writeurl}}}">{{#str}} ticket, local_nika {{/str}}</a></li>{{/writeurl}}{{#settingsurl}}<li><a href="{{{settingsurl}}}">{{#str}} configure, local_nika {{/str}}</a></li>{{/settingsurl}}<li><a href="#rules">{{#str}} tickets_rules, local_nika {{/str}}</a></li></ul>
+<nav class="nk-tabs tk-filter" aria-label="{{#str}} col_status, local_nika {{/str}}">{{#filters}}<a href="{{{url}}}"{{#current}} aria-current="page"{{/current}}>{{name}} {{count}}</a>{{/filters}}</nav>
+{{#tickets}}<article class="tk-one is-{{status}}" id="ticket-{{id}}"><header><i aria-hidden="true"></i><h2>№ {{id}}. {{kind}}</h2><p>{{statusname}}. {{assigneename}}{{#late}} <span class="nk-state is-fail">{{#str}} ticket_late, local_nika {{/str}}</span>{{/late}}</p></header>
+    <p class="tk-small">{{who}}, {{role}}, {{time}}{{#page}}. <a href="{{{pageurl}}}">{{page}}</a>{{/page}}{{#device}}<br>{{device}}{{/device}}</p>
+    <p class="tk-said">{{text}}</p>
+    {{> local_nika/ticket_files }}
+    {{#done}}<p class="tk-small">{{#str}} ticket_doneat, local_nika, {{timedone}} {{/str}}{{#confirmed}} {{#str}} ticket_confirmed, local_nika {{/str}}{{/confirmed}}</p>{{/done}}
+    <form method="post" action="{{{action}}}" class="tk-edit"><input type="hidden" name="sesskey" value="{{sesskey}}"><input type="hidden" name="id" value="{{id}}">
+        <label>{{#str}} col_status, local_nika {{/str}}<select class="form-select" name="status">{{#statuses}}<option value="{{key}}"{{#selected}} selected{{/selected}}>{{name}}</option>{{/statuses}}</select></label>
+        <label>{{#str}} ticket_assignee, local_nika {{/str}}<select class="form-select" name="assignee">{{#assignees}}<option value="{{key}}"{{#selected}} selected{{/selected}}>{{name}}</option>{{/assignees}}</select></label>
+        <label class="wide">{{#str}} ticket_answer, local_nika {{/str}}<textarea class="form-control" name="answer" rows="2" maxlength="4000">{{answer}}</textarea></label>
+        <button class="btn btn-primary">{{#str}} save, core {{/str}}</button></form>
+    <details><summary>{{#str}} ticket_history, local_nika {{/str}}</summary><ul class="nk-rows">{{#history}}<li><span>{{time}}. {{text}}</span><span>{{who}}</span></li>{{/history}}</ul></details>
+</article>{{/tickets}}
+{{^tickets}}<p>{{#str}} tickets_empty, local_nika {{/str}}</p>{{/tickets}}
+<section class="nk-part" id="rules"><h2>{{#str}} tickets_rules, local_nika {{/str}}</h2>
+    <ol class="tk-steps"><li>{{#str}} tickets_rule1, local_nika {{/str}}</li>{{#claude}}<li>{{#str}} tickets_rule2, local_nika {{/str}}</li>{{/claude}}<li>{{#str}} tickets_rule3, local_nika {{/str}}</li><li>{{#str}} tickets_rule4, local_nika {{/str}}</li><li>{{#str}} tickets_rule5, local_nika {{/str}}</li>{{#hours}}<li>{{#str}} tickets_rule6, local_nika, {{hours}} {{/str}}</li>{{/hours}}</ol></section>

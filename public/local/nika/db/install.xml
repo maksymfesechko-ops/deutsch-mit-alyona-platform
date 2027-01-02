@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="UTF-8" ?>
-<XMLDB PATH="local/nika/db" VERSION="20270101" COMMENT="Trainer, requests, lessons, materials and money of the school" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="../../../lib/xmldb/xmldb.xsd">
+<XMLDB PATH="local/nika/db" VERSION="2027010270" COMMENT="Trainer, requests, lessons, materials and money of the school" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="../../../lib/xmldb/xmldb.xsd">
   <TABLES>
     <TABLE NAME="local_nika_deck" COMMENT="Word decks">
       <FIELDS>
@@ -378,6 +378,28 @@
       </FIELDS>
       <KEYS><KEY NAME="primary" TYPE="primary" FIELDS="id"/></KEYS>
       <INDEXES><INDEX NAME="courseuser" UNIQUE="false" FIELDS="courseid, userid"/></INDEXES>
+    </TABLE>
+    <TABLE NAME="local_nika_ticket" COMMENT="What people report: something does not work, a mistake in a lesson, an idea. Files are in the file area ticket">
+      <FIELDS>
+        <FIELD NAME="id" TYPE="int" LENGTH="10" NOTNULL="true" SEQUENCE="true"/>
+        <FIELD NAME="userid" TYPE="int" LENGTH="10" NOTNULL="true" SEQUENCE="false" COMMENT="0 when the account is gone"/>
+        <FIELD NAME="role" TYPE="char" LENGTH="10" NOTNULL="true" SEQUENCE="false" COMMENT="student, teacher or owner when it was written"/>
+        <FIELD NAME="kind" TYPE="char" LENGTH="10" NOTNULL="true" SEQUENCE="false" COMMENT="bug, lesson or idea"/>
+        <FIELD NAME="text" TYPE="text" NOTNULL="true" SEQUENCE="false"/>
+        <FIELD NAME="page" TYPE="char" LENGTH="255" NOTNULL="true" SEQUENCE="false" COMMENT="Where it happened, a path on this website"/>
+        <FIELD NAME="device" TYPE="char" LENGTH="255" NOTNULL="true" SEQUENCE="false" COMMENT="Browser and size of the window"/>
+        <FIELD NAME="status" TYPE="char" LENGTH="10" NOTNULL="true" DEFAULT="new" SEQUENCE="false"/>
+        <FIELD NAME="assignee" TYPE="char" LENGTH="10" NOTNULL="true" SEQUENCE="false" COMMENT="claude, teacher or owner"/>
+        <FIELD NAME="answer" TYPE="text" NOTNULL="false" SEQUENCE="false" COMMENT="The author reads it"/>
+        <FIELD NAME="points" TYPE="int" LENGTH="5" NOTNULL="true" DEFAULT="0" SEQUENCE="false"/>
+        <FIELD NAME="timecreated" TYPE="int" LENGTH="10" NOTNULL="true" SEQUENCE="false"/>
+        <FIELD NAME="timemodified" TYPE="int" LENGTH="10" NOTNULL="true" SEQUENCE="false" COMMENT="Last change of status or answer"/>
+        <FIELD NAME="timedone" TYPE="int" LENGTH="10" NOTNULL="true" DEFAULT="0" SEQUENCE="false"/>
+        <FIELD NAME="timeconfirmed" TYPE="int" LENGTH="10" NOTNULL="true" DEFAULT="0" SEQUENCE="false" COMMENT="The author says it works"/>
+        <FIELD NAME="timeseen" TYPE="int" LENGTH="10" NOTNULL="true" DEFAULT="0" SEQUENCE="false" COMMENT="When the author last looked"/>
+      </FIELDS>
+      <KEYS><KEY NAME="primary" TYPE="primary" FIELDS="id"/></KEYS>
+      <INDEXES><INDEX NAME="userid" UNIQUE="false" FIELDS="userid"/><INDEX NAME="status" UNIQUE="false" FIELDS="status"/></INDEXES>
     </TABLE>
   </TABLES>
 </XMLDB>
